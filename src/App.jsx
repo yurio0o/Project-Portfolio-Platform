@@ -1,122 +1,79 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { useState } from 'react';
+
+// --- Components & Pages ---
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ForgotPassword from './pages/forgotPassword';
+import StudentProfile from './pages/StudentProfile';
+import InstructorProfile from './pages/InstructorProfile';
+import Projects from './pages/Projects'; 
 
 function App() {
-  const [count, setCount] = useState(0)
+  // 1. Core State: Tracks what page we are on and who is logged in
+  const [currentView, setCurrentView] = useState('home'); // Defaults to the new Home landing page
+  const [user, setUser] = useState(null); 
+
+  // 2. Authentication Handlers
+  const handleLogin = (email, role) => {
+    setUser({ email, role });
+    // After logging in, redirect them straight to their shiny new profile
+    setCurrentView('profile'); 
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setCurrentView('home'); // Send them back to the landing page on logout
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div style={{ backgroundColor: '#f9fafb', minHeight: '100vh', fontFamily: "'Space Grotesk', sans-serif" }}>
+      
+      {/* The top navigation bar stays visible everywhere */}
+      <Navbar user={user} setCurrentView={setCurrentView} />
 
-      <div className="ticks"></div>
+      {/* Main Content Area - We use simple conditional rendering to swap pages */}
+      <main>
+        {currentView === 'home' && (
+          <Home setCurrentView={setCurrentView} />
+        )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {currentView === 'login' && (
+          <Login 
+            onLogin={handleLogin} 
+            onSwitchToRegister={() => setCurrentView('register')} 
+            onForgotPassword={() => setCurrentView('forgotPassword')} 
+          />
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {currentView === 'register' && (
+          <Register 
+            onSwitchToLogin={() => setCurrentView('login')} 
+          />
+        )}
+
+        {currentView === 'forgotPassword' && (
+          <ForgotPassword 
+            onBackToLogin={() => setCurrentView('login')} 
+          />
+        )}
+
+        {currentView === 'projects' && (
+          <Projects setCurrentView={setCurrentView} />
+        )}
+
+        {/* Profile Routing: Shows the correct dashboard based on their role */}
+        {currentView === 'profile' && user && (
+          user.role === 'Student' 
+            ? <StudentProfile user={user} onLogout={handleLogout} />
+            : <InstructorProfile user={user} onLogout={handleLogout} /> 
+            // Note: Employers and Admins would also route here if you build dashboards for them!
+        )}
+      </main>
+
+    </div>
+  );
 }
 
-export default App
+export default App;
