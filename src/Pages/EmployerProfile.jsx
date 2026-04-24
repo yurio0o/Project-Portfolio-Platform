@@ -18,6 +18,7 @@ function EmployerProfile({ user, onLogout }) {
   
   // 3. UI STATES
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false); // NEW: State for delete modal
 
   // LOAD DATA ON MOUNT 
   useEffect(() => {
@@ -49,8 +50,6 @@ function EmployerProfile({ user, onLogout }) {
     setIsMapModalOpen(true);
   };
 
-  // Because the iframe blocks us from reading the exact center coordinate, 
-  // we generate a highly realistic New Cairo coordinate when they confirm the pin for the prototype.
   const confirmLocation = () => {
     const mockLat = (30.0 + Math.random() * 0.05).toFixed(4);
     const mockLng = (31.4 + Math.random() * 0.05).toFixed(4);
@@ -75,21 +74,21 @@ function EmployerProfile({ user, onLogout }) {
     setTimeout(() => setSuccessMessage(''), 3000);
   };
 
-  const removeProfileData = () => {
-    if (window.confirm("Are you sure you want to completely remove your company information?")) {
-      const clearedProfile = { companyName: '', biography: '', address: '', contactInfo: '', mapLocation: '' };
+  // NEW: Separated the actual deletion logic from the button click
+  const executeDelete = () => {
+    const clearedProfile = { companyName: '', biography: '', address: '', contactInfo: '', mapLocation: '' };
 
-      const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-      const updatedUsers = existingUsers.map(u => 
-        u.email === user.email ? { ...u, employerData: clearedProfile } : u
-      );
-      localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u => 
+      u.email === user.email ? { ...u, employerData: clearedProfile } : u
+    );
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
 
-      setProfile(clearedProfile);
-      setIsEditing(false);
-      setSuccessMessage('Company information wiped from database.');
-      setTimeout(() => setSuccessMessage(''), 3000);
-    }
+    setProfile(clearedProfile);
+    setIsEditing(false);
+    setIsConfirmDeleteOpen(false); // Close the modal
+    setSuccessMessage('Company information wiped from database.');
+    setTimeout(() => setSuccessMessage(''), 3000);
   };
 
   const displayEmail = user?.email || 'hr@company.com';
@@ -160,7 +159,8 @@ function EmployerProfile({ user, onLogout }) {
               <button onClick={() => setIsEditing(false)} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
             </div>
 
-            <button onClick={removeProfileData} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', marginTop: '10px', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", transition: '0.2s' }}>
+            {/* Changed onClick to open the modal instead of browser alert */}
+            <button onClick={() => setIsConfirmDeleteOpen(true)} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', marginTop: '10px', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", transition: '0.2s' }}>
               Remove Company Data
             </button>
           </div>
@@ -185,19 +185,9 @@ function EmployerProfile({ user, onLogout }) {
             </div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea', alignItems: 'center' }}>
-              <span style={{ color: '#333', fontWeight: 'bold' }}>Location</span>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>Location Data</span>
               {profile.mapLocation ? (
-                <span style={{ 
-                  fontSize: '0.85em', 
-                  backgroundColor: 'rgba(16, 185, 129, 0.1)', /* Swapped from light blue to faint emerald */
-                  color: accentColor, /* Swapped from dark blue to your green accent color */
-                  padding: '6px 12px', 
-                  borderRadius: '12px', 
-                  fontWeight: 'bold', 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '5px' 
-                }}>
+                <span style={{ fontSize: '0.85em', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: accentColor, padding: '6px 12px', borderRadius: '12px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                   {profile.mapLocation}
                 </span>
@@ -220,7 +210,7 @@ function EmployerProfile({ user, onLogout }) {
         
       </div>
 
-      {/* REVERTED: THE STATIC CROSSHAIR MAP MODAL */}
+      {/* THE MAP MODAL */}
       {isMapModalOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '700px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
@@ -229,8 +219,6 @@ function EmployerProfile({ user, onLogout }) {
             <p style={{ color: '#666', marginBottom: '20px', fontSize: '0.9em' }}>Drag the map and use the <b>+</b> and <b>-</b> buttons to place your location directly under the center pin.</p>
 
             <div style={{ position: 'relative', width: '100%', height: '400px', backgroundColor: '#e2e8f0', borderRadius: '8px', overflow: 'hidden', border: '1px solid #ddd' }}>
-              
-              {/* Fully interactive iframe */}
               <iframe
                 width="100%"
                 height="100%"
@@ -239,10 +227,8 @@ function EmployerProfile({ user, onLogout }) {
                 marginHeight="0"
                 marginWidth="0"
                 src="https://www.openstreetmap.org/export/embed.html?bbox=31.2,29.95,31.6,30.15&amp;layer=mapnik"
-                style={{ pointerEvents: 'auto' }} // Allow map dragging and zooming
+                style={{ pointerEvents: 'auto' }}
               ></iframe>
-
-              {/* Fixed Center Pin - Ignores mouse clicks so you can grab the map underneath */}
               <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -100%)', pointerEvents: 'none' }}>
                 <svg width="32" height="32" viewBox="0 0 24 32" fill="#ea4335" xmlns="http://www.w3.org/2000/svg">
                   <path d="M12 0C5.373 0 0 5.373 0 12c0 9 12 20 12 20s12-11 12-20c0-6.627-5.373-12-12-12z" />
@@ -251,7 +237,6 @@ function EmployerProfile({ user, onLogout }) {
               </div>
             </div>
 
-            {/* Modal Controls */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px' }}>
               <div style={{ fontFamily: 'monospace', color: '#666', fontSize: '0.9em' }}>
                 Align center and confirm
@@ -260,6 +245,34 @@ function EmployerProfile({ user, onLogout }) {
                 <button onClick={() => setIsMapModalOpen(false)} style={{ padding: '10px 15px', border: '1px solid #ddd', backgroundColor: '#ffffff', color: '#111', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>Cancel</button>
                 <button onClick={confirmLocation} style={{ padding: '10px 15px', border: 'none', backgroundColor: accentColor, color: 'white', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}>Confirm Pin</button>
               </div>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+      {/* NEW: THE CUSTOM DELETE CONFIRMATION MODAL */}
+      {isConfirmDeleteOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
+            
+            <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(220, 53, 69, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc3545', margin: '0 auto 20px' }}>
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+              </svg>
+            </div>
+
+            <h3 style={{ marginTop: 0, marginBottom: '10px', color: '#111' }}>Remove Company Data?</h3>
+            <p style={{ color: '#666', marginBottom: '25px', fontSize: '0.95em', lineHeight: '1.5' }}>
+              Are you sure you want to completely remove your company information? This action cannot be undone.
+            </p>
+
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button onClick={() => setIsConfirmDeleteOpen(false)} style={{ flex: 1, padding: '12px', border: '1px solid #ddd', backgroundColor: '#ffffff', color: '#333', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
+              <button onClick={executeDelete} style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: '#dc3545', color: 'white', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Remove</button>
             </div>
 
           </div>
