@@ -33,10 +33,10 @@ function StudentProfile({ user, onLogout }) {
   };
 
   const saveProfile = () => {
-    const idRegex = /^([1-9]|[1-5][0-9]|6[0-7])-\d{4}$/;
+    const idRegex = /^([1-9]|[1-5][0-9]|6[0-7])-\d{4,5}$/;
     
     if (profile.studentId && !idRegex.test(profile.studentId)) {
-      setError('Invalid GUC ID. Prefix must be between 1- and 67-, followed by 4 digits (e.g., 61-9282).');
+      setError('Invalid GUC ID. Prefix must be between 1- and 67-, followed by 4 or 5 digit');
       return;
     }
 
@@ -109,7 +109,7 @@ function StudentProfile({ user, onLogout }) {
           </div>
           <div>
             <h2 style={{ margin: '0 0 5px 0', color: '#111' }}>{displayName}</h2>
-            <p style={{ margin: '0', color: '#666', fontSize: '0.9em' }}>Student Portfolio | {displayEmail}</p>
+            <p style={{ margin: '0', color: '#666', fontSize: '0.9em' }}>{displayEmail}</p>
           </div>
         </div>
 

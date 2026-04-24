@@ -8,6 +8,7 @@ import Register from './Pages/Register';
 import ForgotPassword from './Pages/ForgotPassword';
 import StudentProfile from './Pages/StudentProfile';
 import InstructorProfile from './Pages/InstructorProfile';
+import EmployerProfile from './Pages/EmployerProfile';
 import Projects from './Pages/Projects'; 
 
 function App() {
@@ -65,13 +66,22 @@ function App() {
 
         {/* Profile Routing: Shows the correct dashboard based on their role */}
         {currentView === 'profile' && user && (
-          user.role === 'Student' 
-            ? <StudentProfile user={user} onLogout={handleLogout} />
-            : <InstructorProfile user={user} onLogout={handleLogout} /> 
-            // Note: Employers and Admins would also route here if you build dashboards for them!
-        )}
+  <>
+    {user.role === 'Student' && (
+      <StudentProfile user={user} onLogout={handleLogout} />
+    )}
+    
+    {user.role === 'Instructor' && (
+      <InstructorProfile user={user} onLogout={handleLogout} /> 
+    )}
+    
+    {/* Added the new Employer routing here! */}
+    {user.role === 'Employer' && (
+      <EmployerProfile user={user} onLogout={handleLogout} /> 
+    )}
+  </>
+)}
       </main>
-
     </div>
   );
 }
