@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MOCK_PROJECTS } from '../data/dummyData'; // Importing the centralized data
+import { MOCK_PROJECTS } from '../DummyData/dummy.jsx'; // Importing the centralized data
 
 function Projects() {
   const [searchTerm, setSearchTerm] = useState('');

@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 
 // --- Components & Pages ---
-import Navbar from './components/Navbar';
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/forgotPassword';
-import StudentProfile from './pages/StudentProfile';
-import InstructorProfile from './pages/InstructorProfile';
-import Projects from './pages/Projects'; 
+import Navbar from './Components/Navbar';
+import Home from './Pages/Home';
+import Login from './Pages/Login';
+import Register from './Pages/Register';
+import ForgotPassword from './Pages/ForgotPassword';
+import StudentProfile from './Pages/StudentProfile';
+import InstructorProfile from './Pages/InstructorProfile';
+import Projects from './Pages/Projects'; 
 
 function App() {
   // 1. Core State: Tracks what page we are on and who is logged in

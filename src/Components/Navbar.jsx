@@ -1,6 +1,6 @@
 import React from 'react';
 
-function Navbar({ user, setCurrentView }) {
+function NavBar({ user, setCurrentView }) {
   return (
     <nav style={{ 
       display: 'flex', 
@@ -66,4 +66,4 @@ function Navbar({ user, setCurrentView }) {
   );
 }
 
-export default Navbar;
+export default NavBar;
