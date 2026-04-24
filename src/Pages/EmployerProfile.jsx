@@ -18,19 +18,26 @@ function EmployerProfile({ user, onLogout }) {
   
   // 3. UI STATES
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
-  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false); // NEW: State for delete modal
+  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
 
-  // LOAD DATA ON MOUNT 
+  // LOAD DATA ON MOUNT (Fortified to protect the registered name)
   useEffect(() => {
     if (user && user.email) {
       const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
       const currentUser = existingUsers.find(u => u.email === user.email);
       
       if (currentUser) {
+        // Look for the name they used during registration
+        const registeredName = currentUser.companyName || currentUser.name || currentUser.username || '';
+        
         if (currentUser.employerData) {
-          setProfile(currentUser.employerData);
+          // If they saved data, load it. But if the saved name is blank, inject the registration name!
+          setProfile({
+            ...currentUser.employerData,
+            companyName: currentUser.employerData.companyName || registeredName
+          });
         } else {
-          const registeredName = currentUser.name || currentUser.companyName || currentUser.username || '';
+          // First time logging in
           setProfile(prev => ({ ...prev, companyName: registeredName }));
         }
       }
@@ -74,11 +81,23 @@ function EmployerProfile({ user, onLogout }) {
     setTimeout(() => setSuccessMessage(''), 3000);
   };
 
-  // NEW: Separated the actual deletion logic from the button click
+  // REMOVE DATA (Fortified so it doesn't delete the registration name)
   const executeDelete = () => {
-    const clearedProfile = { companyName: '', biography: '', address: '', contactInfo: '', mapLocation: '' };
-
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const currentUser = existingUsers.find(u => u.email === user.email);
+    
+    // Grab the baseline registration name again
+    const registeredName = currentUser ? (currentUser.companyName || currentUser.name || currentUser.username || '') : '';
+
+    // Wipe everything EXCEPT the baseline registered name
+    const clearedProfile = { 
+      companyName: registeredName, 
+      biography: '', 
+      address: '', 
+      contactInfo: '', 
+      mapLocation: '' 
+    };
+
     const updatedUsers = existingUsers.map(u => 
       u.email === user.email ? { ...u, employerData: clearedProfile } : u
     );
@@ -86,8 +105,8 @@ function EmployerProfile({ user, onLogout }) {
 
     setProfile(clearedProfile);
     setIsEditing(false);
-    setIsConfirmDeleteOpen(false); // Close the modal
-    setSuccessMessage('Company information wiped from database.');
+    setIsConfirmDeleteOpen(false); 
+    setSuccessMessage('Company information removed.');
     setTimeout(() => setSuccessMessage(''), 3000);
   };
 
@@ -124,7 +143,7 @@ function EmployerProfile({ user, onLogout }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             <div>
               <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Company Name</label>
-              <input type="text" name="companyName" value={draftProfile.companyName || ''} onChange={handleChange} placeholder="e.g. Siemens" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#111', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+              <input type="text" name="companyName" value={draftProfile.companyName || ''} onChange={handleChange} placeholder="e.g. Amazon" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#111', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
             </div>
 
             <div>
@@ -159,7 +178,6 @@ function EmployerProfile({ user, onLogout }) {
               <button onClick={() => setIsEditing(false)} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
             </div>
 
-            {/* Changed onClick to open the modal instead of browser alert */}
             <button onClick={() => setIsConfirmDeleteOpen(true)} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', marginTop: '10px', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", transition: '0.2s' }}>
               Remove Company Data
             </button>
@@ -185,7 +203,7 @@ function EmployerProfile({ user, onLogout }) {
             </div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea', alignItems: 'center' }}>
-              <span style={{ color: '#333', fontWeight: 'bold' }}>Location Data</span>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>Location</span>
               {profile.mapLocation ? (
                 <span style={{ fontSize: '0.85em', backgroundColor: 'rgba(16, 185, 129, 0.1)', color: accentColor, padding: '6px 12px', borderRadius: '12px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -251,7 +269,7 @@ function EmployerProfile({ user, onLogout }) {
         </div>
       )}
 
-      {/* NEW: THE CUSTOM DELETE CONFIRMATION MODAL */}
+      {/* THE CUSTOM DELETE CONFIRMATION MODAL */}
       {isConfirmDeleteOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
