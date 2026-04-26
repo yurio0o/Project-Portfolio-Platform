@@ -7,7 +7,9 @@ function EmployerProfile({ user, onLogout }) {
     biography: '',
     address: '',
     contactInfo: '',
-    mapLocation: '' 
+    mapLocation: '',
+    commercialRegister: null,
+    taxId: null
   });
 
   // 2. SCRATCHPAD 
@@ -20,25 +22,34 @@ function EmployerProfile({ user, onLogout }) {
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
 
-  // LOAD DATA ON MOUNT (Fortified to protect the registered name)
+  // LOAD DATA ON MOUNT (Now successfully grabs Registration Documents too!)
   useEffect(() => {
     if (user && user.email) {
       const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
       const currentUser = existingUsers.find(u => u.email === user.email);
       
       if (currentUser) {
-        // Look for the name they used during registration
+        // Grab all baseline data they might have provided during registration
         const registeredName = currentUser.companyName || currentUser.name || currentUser.username || '';
+        const registeredCommReg = currentUser.commercialRegister || null;
+        const registeredTaxId = currentUser.taxId || null;
         
         if (currentUser.employerData) {
-          // If they saved data, load it. But if the saved name is blank, inject the registration name!
+          // If they saved a profile, load it, but fallback to registration data if missing
           setProfile({
             ...currentUser.employerData,
-            companyName: currentUser.employerData.companyName || registeredName
+            companyName: currentUser.employerData.companyName || registeredName,
+            commercialRegister: currentUser.employerData.commercialRegister || registeredCommReg,
+            taxId: currentUser.employerData.taxId || registeredTaxId
           });
         } else {
-          // First time logging in
-          setProfile(prev => ({ ...prev, companyName: registeredName }));
+          // First time logging in: Inject all registration data
+          setProfile(prev => ({ 
+            ...prev, 
+            companyName: registeredName,
+            commercialRegister: registeredCommReg,
+            taxId: registeredTaxId
+          }));
         }
       }
     }
@@ -51,6 +62,13 @@ function EmployerProfile({ user, onLogout }) {
 
   const handleChange = (e) => {
     setDraftProfile({ ...draftProfile, [e.target.name]: e.target.value });
+  };
+
+  const handleFileUpload = (e, documentType) => {
+    const file = e.target.files[0];
+    if (file) {
+      setDraftProfile({ ...draftProfile, [documentType]: file.name });
+    }
   };
 
   const openMapModal = () => {
@@ -81,21 +99,21 @@ function EmployerProfile({ user, onLogout }) {
     setTimeout(() => setSuccessMessage(''), 3000);
   };
 
-  // REMOVE DATA (Fortified so it doesn't delete the registration name)
+  // REMOVE DATA
   const executeDelete = () => {
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const currentUser = existingUsers.find(u => u.email === user.email);
     
-    // Grab the baseline registration name again
     const registeredName = currentUser ? (currentUser.companyName || currentUser.name || currentUser.username || '') : '';
 
-    // Wipe everything EXCEPT the baseline registered name
     const clearedProfile = { 
       companyName: registeredName, 
       biography: '', 
       address: '', 
       contactInfo: '', 
-      mapLocation: '' 
+      mapLocation: '',
+      commercialRegister: null,
+      taxId: null
     };
 
     const updatedUsers = existingUsers.map(u => 
@@ -106,7 +124,7 @@ function EmployerProfile({ user, onLogout }) {
     setProfile(clearedProfile);
     setIsEditing(false);
     setIsConfirmDeleteOpen(false); 
-    setSuccessMessage('Company information removed.');
+    setSuccessMessage('Company information wiped from database.');
     setTimeout(() => setSuccessMessage(''), 3000);
   };
 
@@ -119,56 +137,13 @@ function EmployerProfile({ user, onLogout }) {
       <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', padding: '40px', width: '100%', maxWidth: '600px', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid #eaeaea', borderTop: `6px solid ${accentColor}`, textAlign: 'left', boxSizing: 'border-box' }}>
         
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '20px', marginBottom: '30px', borderBottom: '1px solid #eaeaea', paddingBottom: '20px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-  <div
-    style={{ position: 'relative', width: '70px', height: '70px', cursor: 'pointer' }}
-    onClick={() => document.getElementById('avatarInputEmployer').click()}
-    onMouseEnter={e => e.currentTarget.querySelector('.overlay').style.opacity = '1'}
-    onMouseLeave={e => e.currentTarget.querySelector('.overlay').style.opacity = '0'}
-  >
-    {profile.profilePic ? (
-      <img src={profile.profilePic} alt="Company Logo" style={{ width: '70px', height: '70px', borderRadius: '16px', objectFit: 'cover' }} />
-    ) : (
-      <div style={{ width: '70px', height: '70px', borderRadius: '16px', backgroundColor: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor }}>
-        <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-        </svg>
-      </div>
-    )}
-    <div className="overlay" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', borderRadius: '16px', backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-        <circle cx="12" cy="13" r="4"></circle>
-      </svg>
-    </div>
-    <input id="avatarInputEmployer" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const updatedProfile = { ...profile, profilePic: reader.result };
-        setProfile(updatedProfile);
-        const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-        const updatedUsers = existingUsers.map(u => u.email === user.email ? { ...u, employerData: updatedProfile } : u);
-        localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
-      };
-      reader.readAsDataURL(file);
-    }} />
-  </div>
-  {profile.profilePic && (
-    <span onClick={() => {
-      const updatedProfile = { ...profile, profilePic: null };
-      setProfile(updatedProfile);
-      const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-      const updatedUsers = existingUsers.map(u => u.email === user.email ? { ...u, employerData: updatedProfile } : u);
-      localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
-    }} style={{ fontSize: '11px', color: '#dc3545', cursor: 'pointer', textDecoration: 'underline', marginTop: '6px', textAlign: 'center', whiteSpace: 'nowrap' }}>
-      Remove photo
-    </span>
-  )}
-</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '30px', borderBottom: '1px solid #eaeaea', paddingBottom: '20px' }}>
+          <div style={{ width: '70px', height: '70px', borderRadius: '16px', backgroundColor: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor }}>
+            <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
           <div>
             <h2 style={{ margin: '0 0 5px 0', color: '#111' }}>{profile.companyName || 'Company Name Not Set'}</h2>
             <p style={{ margin: '0', color: '#666', fontSize: '0.9em' }}>{displayEmail}</p>
@@ -215,6 +190,32 @@ function EmployerProfile({ user, onLogout }) {
                 </button>
               </div>
             </div>
+
+            <div style={{ padding: '15px', border: '1px dashed #cbd5e1', borderRadius: '8px', backgroundColor: '#f8fafc' }}>
+              <label style={{ display: 'block', marginBottom: '12px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Upload Verification Documents</label>
+              
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <button type="button" onClick={() => document.getElementById('commRegInput').click()} style={{ padding: '8px 12px', backgroundColor: '#e2e8f0', color: '#333', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85em', fontWeight: 'bold' }}>
+                    Upload Commercial Register
+                  </button>
+                  <span style={{ fontSize: '0.85em', color: draftProfile.commercialRegister ? '#111' : '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '200px' }}>
+                    {draftProfile.commercialRegister || 'No file selected'}
+                  </span>
+                  <input id="commRegInput" type="file" accept=".pdf,.jpg,.png" style={{ display: 'none' }} onChange={(e) => handleFileUpload(e, 'commercialRegister')} />
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <button type="button" onClick={() => document.getElementById('taxIdInput').click()} style={{ padding: '8px 12px', backgroundColor: '#e2e8f0', color: '#333', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85em', fontWeight: 'bold' }}>
+                    Upload Tax ID
+                  </button>
+                  <span style={{ fontSize: '0.85em', color: draftProfile.taxId ? '#111' : '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '200px' }}>
+                    {draftProfile.taxId || 'No file selected'}
+                  </span>
+                  <input id="taxIdInput" type="file" accept=".pdf,.jpg,.png" style={{ display: 'none' }} onChange={(e) => handleFileUpload(e, 'taxId')} />
+                </div>
+              </div>
+            </div>
             
             <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
               <button onClick={saveProfile} style={{ flex: 1, padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Save Company Profile</button>
@@ -255,6 +256,26 @@ function EmployerProfile({ user, onLogout }) {
               ) : (
                 <span style={{ color: '#999' }}>Not selected</span>
               )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea', alignItems: 'flex-start' }}>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>Legal Documents</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
+                {profile.commercialRegister ? (
+                  <span style={{ fontSize: '0.85em', backgroundColor: '#f1f5f9', color: '#475569', padding: '4px 10px', borderRadius: '6px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    📄 {profile.commercialRegister}
+                  </span>
+                ) : (
+                  <span style={{ color: '#999', fontSize: '0.85em' }}>Comm. Register missing</span>
+                )}
+                {profile.taxId ? (
+                  <span style={{ fontSize: '0.85em', backgroundColor: '#f1f5f9', color: '#475569', padding: '4px 10px', borderRadius: '6px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    📄 {profile.taxId}
+                  </span>
+                ) : (
+                  <span style={{ color: '#999', fontSize: '0.85em' }}>Tax ID missing</span>
+                )}
+              </div>
             </div>
             
             <button onClick={handleEditClick} style={{ marginTop: '20px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
@@ -333,7 +354,7 @@ function EmployerProfile({ user, onLogout }) {
 
             <div style={{ display: 'flex', gap: '10px' }}>
               <button onClick={() => setIsConfirmDeleteOpen(false)} style={{ flex: 1, padding: '12px', border: '1px solid #ddd', backgroundColor: '#ffffff', color: '#333', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
-              <button onClick={executeDelete} style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: '#dc3545', color: 'white', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Remove</button>
+              <button onClick={executeDelete} style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: '#dc3545', color: 'white', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Yes, Remove</button>
             </div>
 
           </div>

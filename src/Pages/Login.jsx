@@ -24,8 +24,8 @@ const [showPassword, setShowPassword] = useState(false);
     }
 
     const hardcodedAdmin = {
-      email: 'admin@guc.edu.eg',
-      password: 'admin123',
+      email: 'admin.admin@guc.edu.eg',
+      password: 'admin1234',
       role: 'Administrator'
     };
 

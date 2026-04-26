@@ -1,15 +1,29 @@
 import React, { useState } from 'react';
 
 function AdminProfile({ user, onLogout }) {
+  // States for Create Admin
   const [isCreateAdminOpen, setIsCreateAdminOpen] = useState(false);
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  // States for Viewing Employers
+  const [isViewEmployersOpen, setIsViewEmployersOpen] = useState(false);
+  const [employersList, setEmployersList] = useState([]);
+  const [selectedEmployer, setSelectedEmployer] = useState(null);
+
+  // States for Custom Modals 
+  const [isApproveSuccessOpen, setIsApproveSuccessOpen] = useState(false);
+  const [isRejectConfirmOpen, setIsRejectConfirmOpen] = useState(false);
+  
+  // NEW STATE: Tracks the document currently being viewed
+  const [viewingDocument, setViewingDocument] = useState(null);
 
   const accentColor = '#6366F1';
 
+  // --- LOGIC: CREATE ADMIN ---
   const handleCreateAdmin = () => {
     setError('');
     setSuccess('');
@@ -46,8 +60,60 @@ const [showPassword, setShowPassword] = useState(false);
     setNewAdminPassword('');
   };
 
+  // --- LOGIC: FETCH EMPLOYERS ---
+  const openEmployersList = () => {
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const employers = existingUsers.filter(u => u.role === 'Employer');
+    setEmployersList(employers);
+    setIsViewEmployersOpen(true);
+    setSelectedEmployer(null); 
+  };
+
+  // --- LOGIC: APPROVE/REJECT EMPLOYER ---
+  const handleApproveEmployer = () => {
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u => 
+      u.email === selectedEmployer.email ? { ...u, applicationStatus: 'Approved' } : u
+    );
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    setEmployersList(updatedUsers.filter(u => u.role === 'Employer'));
+    setSelectedEmployer({ ...selectedEmployer, applicationStatus: 'Approved' });
+    setIsApproveSuccessOpen(true);
+  };
+
+  const openRejectConfirm = () => setIsRejectConfirmOpen(true);
+
+  const executeRejectEmployer = () => {
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.filter(u => u.email !== selectedEmployer.email);
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    setEmployersList(updatedUsers.filter(u => u.role === 'Employer'));
+    setSelectedEmployer(null);
+    setIsRejectConfirmOpen(false); 
+  };
+
+  // --- NEW LOGIC: DOWNLOAD DOCUMENT ---
+  const handleDownloadDocument = (fileName) => {
+    // We create a dummy text file on the fly to simulate a real download
+    const companyName = selectedEmployer?.employerData?.companyName || selectedEmployer?.email;
+    const fileContent = `This is a simulated document download for the prototype milestone.\n\nDocument Name: ${fileName}\nCompany Profile: ${companyName}\nStatus: ${selectedEmployer?.applicationStatus || 'Pending'}`;
+    
+    // Create a Blob (a file-like object of immutable, raw data)
+    const blob = new Blob([fileContent], { type: 'text/plain' });
+    
+    // Create an invisible hyperlink, attach the file, click it, and destroy it
+    const downloadLink = document.createElement("a");
+    downloadLink.href = URL.createObjectURL(blob);
+    downloadLink.download = `${fileName}_simulated.txt`; // Appending .txt so it opens easily
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+  };
+
   const closeModal = () => {
     setIsCreateAdminOpen(false);
+    setIsViewEmployersOpen(false);
+    setSelectedEmployer(null);
     setError('');
     setSuccess('');
     setNewAdminEmail('');
@@ -58,18 +124,7 @@ const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif" }}>
-      <div style={{
-        backgroundColor: '#ffffff',
-        borderRadius: '24px',
-        padding: '40px',
-        width: '100%',
-        maxWidth: '600px',
-        boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
-        border: '1px solid #eaeaea',
-        borderTop: `6px solid ${accentColor}`,
-        textAlign: 'left',
-        boxSizing: 'border-box'
-      }}>
+      <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', padding: '40px', width: '100%', maxWidth: '600px', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid #eaeaea', borderTop: `6px solid ${accentColor}`, textAlign: 'left', boxSizing: 'border-box' }}>
 
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '30px', borderBottom: '1px solid #eaeaea', paddingBottom: '20px' }}>
@@ -89,7 +144,6 @@ const [showPassword, setShowPassword] = useState(false);
         <h4 style={{ margin: '0 0 16px 0', color: '#333', fontSize: '0.95em', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Quick Actions</h4>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          
           <div onClick={() => setIsCreateAdminOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', cursor: 'pointer', transition: '0.2s' }}
             onMouseEnter={e => e.currentTarget.style.borderColor = accentColor}
             onMouseLeave={e => e.currentTarget.style.borderColor = '#eaeaea'}
@@ -108,6 +162,23 @@ const [showPassword, setShowPassword] = useState(false);
             </div>
           </div>
 
+          <div onClick={openEmployersList} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', cursor: 'pointer', transition: '0.2s' }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = accentColor}
+            onMouseLeave={e => e.currentTarget.style.borderColor = '#eaeaea'}
+          >
+            <div style={{ width: '42px', height: '42px', borderRadius: '10px', backgroundColor: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor, flexShrink: 0 }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div>
+              <p style={{ margin: '0 0 3px 0', fontWeight: 'bold', color: '#111', fontSize: '0.95em' }}>View Applying Employers</p>
+              <p style={{ margin: '0', color: '#666', fontSize: '0.82em' }}>Review and approve employer applications</p>
+            </div>
+          </div>
         </div>
 
         <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #eaeaea' }}>
@@ -115,16 +186,13 @@ const [showPassword, setShowPassword] = useState(false);
             Log Out
           </button>
         </div>
-
       </div>
 
       {/* Create Admin Modal */}
       {isCreateAdminOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '420px', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
-            
             <h3 style={{ marginTop: 0, marginBottom: '20px', color: '#111' }}>Create New Admin Account</h3>
-
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
                 <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Email</label>
@@ -133,31 +201,248 @@ const [showPassword, setShowPassword] = useState(false);
               <div>
                 <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Password</label>
                 <div style={{ position: 'relative' }}>
-  <input type={showPassword ? 'text' : 'password'} placeholder="Password" value={newAdminPassword} onChange={(e) => setNewAdminPassword(e.target.value)} style={{ width: '100%', padding: '12px', paddingRight: '48px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
-  <span onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#666' }}>
-    {showPassword ? (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-        <line x1="1" y1="1" x2="23" y2="23"></line>
-      </svg>
-    ) : (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      </svg>
-    )}
-  </span>
-</div>
+                  <input type={showPassword ? 'text' : 'password'} placeholder="Password" value={newAdminPassword} onChange={(e) => setNewAdminPassword(e.target.value)} style={{ width: '100%', padding: '12px', paddingRight: '48px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+                  <span onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#666' }}>
+                    {showPassword ? (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    ) : (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    )}
+                  </span>
+                </div>
               </div>
-
               {error && <p style={{ color: '#dc3545', margin: '0', fontWeight: 'bold', fontSize: '0.85em' }}>{error}</p>}
               {success && <p style={{ color: '#28a745', margin: '0', fontWeight: 'bold', fontSize: '0.85em' }}>{success}</p>}
-
               <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
                 <button onClick={closeModal} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
                 <button onClick={handleCreateAdmin} style={{ flex: 1, padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Create</button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* View Employers Modal */}
+      {isViewEmployersOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '500px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
+            
+            {!selectedEmployer ? (
+              /* --- 1. THE LIST VIEW --- */
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+                  <h3 style={{ margin: 0, color: '#111' }}>Applying Employers</h3>
+                  <span style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: accentColor, padding: '4px 10px', borderRadius: '12px', fontSize: '0.8em', fontWeight: 'bold' }}>
+                    Total: {employersList.length} accounts
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {employersList.length === 0 ? (
+                    <p style={{ textAlign: 'center', color: '#666', fontStyle: 'italic', margin: '20px 0' }}>No employers have registered yet.</p>
+                  ) : (
+                    employersList.map((emp, index) => {
+                      const companyName = emp.employerData?.companyName || emp.companyName || emp.name || 'Company Name Not Set';
+                      const isApproved = emp.applicationStatus === 'Approved';
+                      
+                      return (
+                        <div key={index} style={{ padding: '15px', borderRadius: '8px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                            <span style={{ fontWeight: 'bold', color: '#111', fontSize: '1.05em' }}>
+                              {companyName}
+                              {isApproved ? (
+                                <span style={{ marginLeft: '10px', fontSize: '0.7em', backgroundColor: '#d1fae5', color: '#059669', padding: '3px 8px', borderRadius: '12px', verticalAlign: 'middle' }}>Approved</span>
+                              ) : (
+                                <span style={{ marginLeft: '10px', fontSize: '0.7em', backgroundColor: '#fef3c7', color: '#d97706', padding: '3px 8px', borderRadius: '12px', verticalAlign: 'middle' }}>Pending</span>
+                              )}
+                            </span>
+                            <span style={{ color: '#666', fontSize: '0.9em' }}>{emp.email}</span>
+                          </div>
+                          
+                          <button 
+                            onClick={() => setSelectedEmployer(emp)} 
+                            style={{ padding: '8px 14px', backgroundColor: 'transparent', color: accentColor, border: `1px solid ${accentColor}`, borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', transition: '0.2s' }}
+                          >
+                            Review
+                          </button>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                <button onClick={closeModal} style={{ width: '100%', marginTop: '20px', padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+                  Close
+                </button>
+              </>
+            ) : (
+              /* --- 2. THE DETAILED VIEW --- */
+              <>
+                <button 
+                  onClick={() => setSelectedEmployer(null)} 
+                  style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', padding: '0 0 15px 0', fontSize: '0.9em', fontWeight: 'bold' }}
+                >
+                  ← Back to List
+                </button>
+                
+                <div style={{ paddingBottom: '20px', borderBottom: '1px solid #eaeaea', marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <div>
+                    <h2 style={{ margin: '0 0 5px 0', color: '#111' }}>
+                      {selectedEmployer.employerData?.companyName || selectedEmployer.companyName || selectedEmployer.name || 'Company Name Not Set'}
+                    </h2>
+                    <p style={{ margin: '0', color: '#666', fontSize: '0.95em' }}>{selectedEmployer.email}</p>
+                  </div>
+                  {selectedEmployer.applicationStatus === 'Approved' && (
+                    <span style={{ fontSize: '0.8em', backgroundColor: '#d1fae5', color: '#059669', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold' }}>✓ Approved</span>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+                  
+                  <div>
+                    <span style={{ display: 'block', color: '#333', fontWeight: 'bold', marginBottom: '5px', fontSize: '0.9em', textTransform: 'uppercase' }}>Company Biography</span>
+                    <p style={{ margin: 0, color: selectedEmployer.employerData?.biography ? '#555' : '#999', lineHeight: '1.5', fontSize: '0.95em' }}>
+                      {selectedEmployer.employerData?.biography || 'No biography provided.'}
+                    </p>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea' }}>
+                    <span style={{ color: '#333', fontWeight: 'bold', fontSize: '0.9em' }}>Contact Info</span>
+                    <span style={{ color: selectedEmployer.employerData?.contactInfo ? '#555' : '#999', fontSize: '0.9em' }}>
+                      {selectedEmployer.employerData?.contactInfo || 'Not specified'}
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea' }}>
+                    <span style={{ color: '#333', fontWeight: 'bold', fontSize: '0.9em' }}>Address</span>
+                    <span style={{ color: selectedEmployer.employerData?.address ? '#555' : '#999', fontSize: '0.9em' }}>
+                      {selectedEmployer.employerData?.address || 'Not specified'}
+                    </span>
+                  </div>
+
+                  <div style={{ marginTop: '10px', padding: '15px', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                    <span style={{ display: 'block', color: '#333', fontWeight: 'bold', marginBottom: '10px', fontSize: '0.9em', textTransform: 'uppercase' }}>Uploaded Documents</span>
+                    
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      
+                      {/* Commercial Register Row */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', padding: '10px', borderRadius: '6px', border: '1px solid #ddd' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: selectedEmployer.employerData?.commercialRegister ? '#111' : '#999', fontSize: '0.9em', fontWeight: '500' }}>
+                          📄 {selectedEmployer.employerData?.commercialRegister || 'Missing Commercial Register'}
+                        </span>
+                        {selectedEmployer.employerData?.commercialRegister && (
+                          <div style={{ display: 'flex', gap: '10px' }}>
+                            <button onClick={() => setViewingDocument(selectedEmployer.employerData.commercialRegister)} style={{ background: 'none', border: 'none', color: accentColor, cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em' }}>View</button>
+                            <button onClick={() => handleDownloadDocument(selectedEmployer.employerData.commercialRegister)} style={{ background: 'none', border: 'none', color: '#10B981', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em' }}>Download</button>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {/* Tax ID Row */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', padding: '10px', borderRadius: '6px', border: '1px solid #ddd' }}>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: selectedEmployer.employerData?.taxId ? '#111' : '#999', fontSize: '0.9em', fontWeight: '500' }}>
+                          📄 {selectedEmployer.employerData?.taxId || 'Missing Tax ID'}
+                        </span>
+                        {selectedEmployer.employerData?.taxId && (
+                          <div style={{ display: 'flex', gap: '10px' }}>
+                            <button onClick={() => setViewingDocument(selectedEmployer.employerData.taxId)} style={{ background: 'none', border: 'none', color: accentColor, cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em' }}>View</button>
+                            <button onClick={() => handleDownloadDocument(selectedEmployer.employerData.taxId)} style={{ background: 'none', border: 'none', color: '#10B981', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em' }}>Download</button>
+                          </div>
+                        )}
+                      </div>
+
+                    </div>
+                  </div>
+
+                  {selectedEmployer.applicationStatus !== 'Approved' && (
+                    <div style={{ display: 'flex', gap: '10px', marginTop: '10px', paddingTop: '20px', borderTop: '1px solid #eaeaea' }}>
+                      <button onClick={openRejectConfirm} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Reject Application</button>
+                      <button onClick={handleApproveEmployer} style={{ flex: 1, padding: '12px', backgroundColor: '#10B981', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Approve Employer</button>
+                    </div>
+                  )}
+
+                </div>
+              </>
+            )}
+
+          </div>
+        </div>
+      )}
+
+      {/* --- MODAL: APPROVE SUCCESS --- */}
+      {isApproveSuccessOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
+            <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10B981', margin: '0 auto 20px' }}>
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <h3 style={{ marginTop: 0, marginBottom: '10px', color: '#111' }}>Success!</h3>
+            <p style={{ color: '#666', marginBottom: '25px', fontSize: '0.95em', lineHeight: '1.5' }}>
+              Employer application successfully approved.
+            </p>
+            <button onClick={() => setIsApproveSuccessOpen(false)} style={{ width: '100%', padding: '12px', border: 'none', backgroundColor: '#10B981', color: 'white', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* --- MODAL: REJECT CONFIRMATION --- */}
+      {isRejectConfirmOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
+            <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(220, 53, 69, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc3545', margin: '0 auto 20px' }}>
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+              </svg>
+            </div>
+            <h3 style={{ marginTop: 0, marginBottom: '10px', color: '#111' }}>Reject Application?</h3>
+            <p style={{ color: '#666', marginBottom: '25px', fontSize: '0.95em', lineHeight: '1.5' }}>
+              Are you sure you want to reject and delete this employer's application? This action cannot be undone.
+            </p>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button onClick={() => setIsRejectConfirmOpen(false)} style={{ flex: 1, padding: '12px', border: '1px solid #ddd', backgroundColor: '#ffffff', color: '#333', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
+              <button onClick={executeRejectEmployer} style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: '#dc3545', color: 'white', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Reject</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* --- NEW MODAL: DOCUMENT VIEWER --- */}
+      {viewingDocument && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200 }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '25px', borderRadius: '12px', width: '90%', maxWidth: '800px', height: '75vh', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
+            
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #eaeaea', paddingBottom: '15px', marginBottom: '20px' }}>
+              <div>
+                <h3 style={{ margin: '0 0 5px 0', color: '#111' }}>Document Viewer</h3>
+                <p style={{ margin: 0, color: '#666', fontSize: '0.9em', fontFamily: 'monospace' }}>{viewingDocument}</p>
+              </div>
+              <button onClick={() => setViewingDocument(null)} style={{ background: 'none', border: 'none', fontSize: '2em', cursor: 'pointer', color: '#999', lineHeight: '1' }}>&times;</button>
+            </div>
+
+            <div style={{ flex: 1, backgroundColor: '#f8fafc', borderRadius: '8px', border: '2px dashed #cbd5e1', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '20px' }}>
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '20px' }}>
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+              <h4 style={{ margin: '0 0 10px 0', color: '#334155', fontSize: '1.2em' }}>Previewing: {viewingDocument}</h4>
+              <p style={{ margin: 0, color: '#64748b', fontSize: '0.95em', maxWidth: '450px', lineHeight: '1.5' }}>
+                Because this is a prototype utilizing local browser storage, raw PDF/Image data is not saved to a server. In a full production environment, the actual file contents would be rendered within this frame.
+              </p>
+              
+              <button onClick={() => handleDownloadDocument(viewingDocument)} style={{ marginTop: '25px', padding: '10px 20px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px', fontFamily: "'Space Grotesk', sans-serif" }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download Test File Instead
+              </button>
             </div>
 
           </div>
