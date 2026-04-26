@@ -11,6 +11,7 @@ import InstructorProfile from './Pages/InstructorProfile';
 import EmployerProfile from './Pages/EmployerProfile';
 import AdminProfile from './Pages/AdminProfile';
 import Projects from './Pages/Projects'; 
+import CourseManagement from './Pages/CourseManagement';
 
 function App() {
   // 1. Core State: Tracks what page we are on and who is logged in
@@ -65,6 +66,13 @@ function App() {
           <Projects setCurrentView={setCurrentView} />
         )}
 
+        {currentView === 'courses' && (
+          <CourseManagement 
+             user={user} 
+             onBack={() => setCurrentView('profile')} 
+                  />
+       )}
+
         {/* Profile Routing: Shows the correct dashboard based on their role */}
         {currentView === 'profile' && user && (
   <>
@@ -77,7 +85,11 @@ function App() {
 )}
 
 {user.role === 'Administrator' && (
-  <AdminProfile user={user} onLogout={handleLogout} />
+    <AdminProfile 
+        user={user} 
+        onLogout={handleLogout}
+        setCurrentView={setCurrentView}
+    />
 )}
     
     {/* Added the new Employer routing here! */}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-function AdminProfile({ user, onLogout }) {
+function AdminProfile({ user, onLogout, setCurrentView }) {
   // States for Create Admin
   const [isCreateAdminOpen, setIsCreateAdminOpen] = useState(false);
   const [newAdminEmail, setNewAdminEmail] = useState('');
@@ -22,6 +22,9 @@ function AdminProfile({ user, onLogout }) {
   const [viewingDocument, setViewingDocument] = useState(null);
 
   const accentColor = '#6366F1';
+
+  const [isViewUsersOpen, setIsViewUsersOpen] = useState(false);
+  const [usersList, setUsersList] = useState([]);
 
   // --- LOGIC: CREATE ADMIN ---
   const handleCreateAdmin = () => {
@@ -119,6 +122,25 @@ function AdminProfile({ user, onLogout }) {
     setNewAdminEmail('');
     setNewAdminPassword('');
   };
+  const handleToggleActive = (targetEmail) => {
+    const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    
+    const updatedUsers = allUsers.map(u => {
+        if (u.email === targetEmail) {
+            return { ...u, isActive: u.isActive === false ? true : false };
+        }
+        return u;
+    });
+    
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    setUsersList(updatedUsers);
+};
+
+const openUsersList = () => {
+    const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    setUsersList(allUsers);
+    setIsViewUsersOpen(true);
+};
 
   const displayEmail = user?.email || 'admin@guc.edu.eg';
 
@@ -179,7 +201,44 @@ function AdminProfile({ user, onLogout }) {
               <p style={{ margin: '0', color: '#666', fontSize: '0.82em' }}>Review and approve employer applications</p>
             </div>
           </div>
+          <div onClick={openUsersList} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', cursor: 'pointer', transition: '0.2s' }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = accentColor}
+            onMouseLeave={e => e.currentTarget.style.borderColor = '#eaeaea'}
+>
+            <div style={{ width: '42px', height: '42px', borderRadius: '10px', backgroundColor: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor, flexShrink: 0 }}>
+              {/* person list icon */}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+               <line x1="8" y1="6" x2="21" y2="6"></line>
+               <line x1="8" y1="12" x2="21" y2="12"></line>
+               <line x1="8" y1="18" x2="21" y2="18"></line>
+               <line x1="3" y1="6" x2="3.01" y2="6"></line>
+               <line x1="3" y1="12" x2="3.01" y2="12"></line>
+               <line x1="3" y1="18" x2="3.01" y2="18"></line>
+             </svg>
+           </div>
+           <div>
+             <p style={{ margin: '0 0 3px 0', fontWeight: 'bold', color: '#111', fontSize: '0.95em' }}>View All Users</p>
+             <p style={{ margin: '0', color: '#666', fontSize: '0.82em' }}>See all registered members and their roles</p>
+           </div>
+         </div>
+         <div onClick={() => setCurrentView('courses')} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', cursor: 'pointer', transition: '0.2s' }}
+    onMouseEnter={e => e.currentTarget.style.borderColor = accentColor}
+    onMouseLeave={e => e.currentTarget.style.borderColor = '#eaeaea'}
+>
+    <div style={{ width: '42px', height: '42px', borderRadius: '10px', backgroundColor: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor, flexShrink: 0 }}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+        </svg>
+    </div>
+    <div>
+        <p style={{ margin: '0 0 3px 0', fontWeight: 'bold', color: '#111', fontSize: '0.95em' }}>Manage Courses</p>
+        <p style={{ margin: '0', color: '#666', fontSize: '0.82em' }}>Create, view, edit and delete courses</p>
+    </div>
+</div>
         </div>
+
+        
 
         <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #eaeaea' }}>
           <button onClick={onLogout} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '1em', fontFamily: "'Space Grotesk', sans-serif" }}>
@@ -369,6 +428,7 @@ function AdminProfile({ user, onLogout }) {
         </div>
       )}
 
+
       {/* --- MODAL: APPROVE SUCCESS --- */}
       {isApproveSuccessOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
@@ -448,6 +508,76 @@ function AdminProfile({ user, onLogout }) {
           </div>
         </div>
       )}
+      {isViewUsersOpen && (
+  <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+    <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '600px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
+      
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h3 style={{ margin: 0, color: '#111' }}>All Registered Users</h3>
+        <span style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: accentColor, padding: '4px 10px', borderRadius: '12px', fontSize: '0.8em', fontWeight: 'bold' }}>
+          Total: {usersList.length}
+        </span>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {usersList.length === 0 ? (
+          <p style={{ textAlign: 'center', color: '#666', fontStyle: 'italic' }}>No users registered yet.</p>
+        ) : (
+          usersList.map((u, index) => {
+    const isActive = u.isActive !== false;
+    return (
+        <div key={index} style={{ padding: '15px', borderRadius: '8px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            
+            {/* Left side - user info */}
+            <div>
+                <p style={{ margin: '0 0 4px 0', fontWeight: 'bold', color: '#111' }}>
+                    {u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.companyName || 'N/A'}
+                </p>
+                <p style={{ margin: '0', color: '#666', fontSize: '0.85em' }}>{u.email}</p>
+            </div>
+
+            {/* Right side - role badge + toggle button */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                
+                {/* Role badge */}
+                <span style={{ fontSize: '0.8em', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold',
+                    backgroundColor: u.role === 'Administrator' ? 'rgba(99,102,241,0.1)' : u.role === 'Employer' ? 'rgba(16,185,129,0.1)' : 'rgba(245,158,11,0.1)',
+                    color: u.role === 'Administrator' ? accentColor : u.role === 'Employer' ? '#10B981' : '#d97706'
+                }}>
+                    {u.role}
+                </span>
+
+                {/* Active/Inactive badge */}
+                <span style={{ fontSize: '0.8em', padding: '4px 10px', borderRadius: '12px', fontWeight: 'bold',
+                    backgroundColor: isActive ? 'rgba(16,185,129,0.1)' : 'rgba(220,53,69,0.1)',
+                    color: isActive ? '#10B981' : '#dc3545'
+                }}>
+                    {isActive ? 'Active' : 'Inactive'}
+                </span>
+
+                {/* Toggle button */}
+                <button 
+                    onClick={() => handleToggleActive(u.email)}
+                    style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.8em', fontFamily: "'Space Grotesk', sans-serif",
+                        backgroundColor: isActive ? '#dc3545' : '#10B981',
+                        color: 'white'
+                    }}>
+                    {isActive ? 'Deactivate' : 'Activate'}
+                </button>
+
+            </div>
+        </div>
+    );
+}))
+        }
+      </div>
+
+      <button onClick={() => setIsViewUsersOpen(false)} style={{ width: '100%', marginTop: '20px', padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+        Close
+      </button>
+    </div>
+  </div>
+)}
 
     </div>
   );

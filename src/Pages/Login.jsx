@@ -48,6 +48,12 @@ const [showPassword, setShowPassword] = useState(false);
        return;
     }
 
+    const isActive = userAccount.isActive !== false;
+    if (!isActive) {
+    setError('Your account has been deactivated. Please contact an administrator.');
+    return;
+    }
+    
     setSuccessMessage('Login successful! Redirecting...');
     setTimeout(() => {
       onLogin(userAccount.email, userAccount.role);
