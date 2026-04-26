@@ -6,6 +6,7 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
   const [role, setRole] = useState('Student'); 
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -22,8 +23,15 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
       return;
     }
 
+    const hardcodedAdmin = {
+      email: 'admin@guc.edu.eg',
+      password: 'admin123',
+      role: 'Administrator'
+    };
+
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-    const userAccount = existingUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+    const allUsers = [...existingUsers, hardcodedAdmin];
+    const userAccount = allUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
 
     if (!userAccount) {
       setError('No account found with that email.');
@@ -71,7 +79,23 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
 
           {/* Dynamic Placeholder Applied Here */}
           <input type="email" placeholder={getEmailPlaceholder()} value={email} onChange={(e) => setEmail(e.target.value)} required style={{ padding: '14px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1em', boxSizing: 'border-box' }} />
-          <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ padding: '14px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1em', boxSizing: 'border-box' }} />
+          <div style={{ position: 'relative' }}>
+  <input type={showPassword ? 'text' : 'password'} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%', padding: '14px', paddingRight: '48px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1em', boxSizing: 'border-box' }} />
+  <span onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#666' }}>
+    {showPassword ? (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+        <line x1="1" y1="1" x2="23" y2="23"></line>
+      </svg>
+    ) : (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    )}
+  </span>
+</div>
           
           <button type="submit" style={{ padding: '14px', backgroundColor: '#6366F1', color: 'white', border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1.05em', transition: '0.2s', marginTop: '5px' }}>Login</button>
           

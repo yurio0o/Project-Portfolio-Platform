@@ -119,13 +119,56 @@ function EmployerProfile({ user, onLogout }) {
       <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', padding: '40px', width: '100%', maxWidth: '600px', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid #eaeaea', borderTop: `6px solid ${accentColor}`, textAlign: 'left', boxSizing: 'border-box' }}>
         
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '30px', borderBottom: '1px solid #eaeaea', paddingBottom: '20px' }}>
-          <div style={{ width: '70px', height: '70px', borderRadius: '16px', backgroundColor: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor }}>
-            <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-            </svg>
-          </div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '20px', marginBottom: '30px', borderBottom: '1px solid #eaeaea', paddingBottom: '20px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+  <div
+    style={{ position: 'relative', width: '70px', height: '70px', cursor: 'pointer' }}
+    onClick={() => document.getElementById('avatarInputEmployer').click()}
+    onMouseEnter={e => e.currentTarget.querySelector('.overlay').style.opacity = '1'}
+    onMouseLeave={e => e.currentTarget.querySelector('.overlay').style.opacity = '0'}
+  >
+    {profile.profilePic ? (
+      <img src={profile.profilePic} alt="Company Logo" style={{ width: '70px', height: '70px', borderRadius: '16px', objectFit: 'cover' }} />
+    ) : (
+      <div style={{ width: '70px', height: '70px', borderRadius: '16px', backgroundColor: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor }}>
+        <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+      </div>
+    )}
+    <div className="overlay" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', borderRadius: '16px', backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+        <circle cx="12" cy="13" r="4"></circle>
+      </svg>
+    </div>
+    <input id="avatarInputEmployer" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const updatedProfile = { ...profile, profilePic: reader.result };
+        setProfile(updatedProfile);
+        const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+        const updatedUsers = existingUsers.map(u => u.email === user.email ? { ...u, employerData: updatedProfile } : u);
+        localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+      };
+      reader.readAsDataURL(file);
+    }} />
+  </div>
+  {profile.profilePic && (
+    <span onClick={() => {
+      const updatedProfile = { ...profile, profilePic: null };
+      setProfile(updatedProfile);
+      const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+      const updatedUsers = existingUsers.map(u => u.email === user.email ? { ...u, employerData: updatedProfile } : u);
+      localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    }} style={{ fontSize: '11px', color: '#dc3545', cursor: 'pointer', textDecoration: 'underline', marginTop: '6px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+      Remove photo
+    </span>
+  )}
+</div>
           <div>
             <h2 style={{ margin: '0 0 5px 0', color: '#111' }}>{profile.companyName || 'Company Name Not Set'}</h2>
             <p style={{ margin: '0', color: '#666', fontSize: '0.9em' }}>{displayEmail}</p>

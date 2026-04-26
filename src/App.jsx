@@ -9,6 +9,7 @@ import ForgotPassword from './Pages/ForgotPassword';
 import StudentProfile from './Pages/StudentProfile';
 import InstructorProfile from './Pages/InstructorProfile';
 import EmployerProfile from './Pages/EmployerProfile';
+import AdminProfile from './Pages/AdminProfile';
 import Projects from './Pages/Projects'; 
 
 function App() {
@@ -71,9 +72,13 @@ function App() {
       <StudentProfile user={user} onLogout={handleLogout} />
     )}
     
-    {user.role === 'Instructor' && (
-      <InstructorProfile user={user} onLogout={handleLogout} /> 
-    )}
+    {user.role === 'Course Instructor' && (
+  <InstructorProfile user={user} onLogout={handleLogout} /> 
+)}
+
+{user.role === 'Administrator' && (
+  <AdminProfile user={user} onLogout={handleLogout} />
+)}
     
     {/* Added the new Employer routing here! */}
     {user.role === 'Employer' && (
