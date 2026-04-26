@@ -9,31 +9,45 @@ function InstructorProfile({ user }) {
             biography: '',
             researchInterests: '',
             education: '',
-            linkedCourses: ['']
+            // Ensure Bachelor Project is always there by default if no data exists
+            linkedCourses: ['Bachelor Project'] 
         };
     });
 
-    const availableCourses = [
-        'CSEN 401: Computer Science 1',
-        'CSEN 603: Software Engineering',
-        'CSEN 501: Advanced Databases',
-        'COMM 1001: Introduction to Robotics',
-        'CSEN 702: Machine Learning'
-    ];
-
     const [isEditing, setIsEditing] = useState(false);
-   const [successMessage, setSuccessMessage] = useState('');
-const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
+    const [successMessage, setSuccessMessage] = useState('');
+    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
+    
+    // NEW: State to track what the user is typing in the Add Course box
+    const [newCourseInput, setNewCourseInput] = useState('');
 
     const handleChange = (e) => {
         setProfile({ ...profile, [e.target.name]: e.target.value });
     };
 
-    const toggleCourse = (courseName) => {
-        if (courseName === 'Bachelor Project') return;
-        const updatedCourses = profile.linkedCourses.includes(courseName)
-            ? profile.linkedCourses.filter(c => c !== courseName)
-            : [...profile.linkedCourses, courseName];
+    // NEW: Function to handle adding a typed course
+    const handleAddCourse = (e) => {
+        e.preventDefault();
+        const trimmedCourse = newCourseInput.trim();
+        
+        if (!trimmedCourse) return; // Don't add blank courses
+        if (profile.linkedCourses.includes(trimmedCourse)) {
+            alert('This course is already linked!');
+            return;
+        }
+
+        setProfile({ 
+            ...profile, 
+            linkedCourses: [...profile.linkedCourses, trimmedCourse] 
+        });
+        setNewCourseInput(''); // Clear the input box after adding
+    };
+
+    // UPDATED: Function to handle removing a course (replaced toggleCourse)
+    const removeCourse = (courseName) => {
+        if (courseName === 'Bachelor Project') return; // Protect Bachelor Project
+        
+        const updatedCourses = profile.linkedCourses.filter(c => c !== courseName);
         setProfile({ ...profile, linkedCourses: updatedCourses });
     };
 
@@ -80,12 +94,12 @@ const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
     const handleLogout = () => { window.location.reload(); };
 
     const displayEmail = user?.email || 'instructor@guc.edu.eg';
-const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-const currentUserData = existingUsers.find(u => u.email === user?.email);
-const baseName = currentUserData?.firstName && currentUserData?.lastName
-  ? `${currentUserData.firstName} ${currentUserData.lastName}`
-  : displayEmail.split('@')[0].split('.').map(word => word ? word.charAt(0).toUpperCase() + word.slice(1) : '').join(' ');
-const displayName = `Dr. ${baseName}`;
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const currentUserData = existingUsers.find(u => u.email === user?.email);
+    const baseName = currentUserData?.firstName && currentUserData?.lastName
+      ? `${currentUserData.firstName} ${currentUserData.lastName}`
+      : displayEmail.split('@')[0].split('.').map(word => word ? word.charAt(0).toUpperCase() + word.slice(1) : '').join(' ');
+    const displayName = `Dr. ${baseName}`;
     const accentColor = '#0056b3';
 
     return (
@@ -167,30 +181,36 @@ const displayName = `Dr. ${baseName}`;
                 {/* Linked Courses */}
                 <div style={{ marginBottom: '30px' }}>
                     <h4 style={{ margin: '0 0 10px 0', color: '#333', fontWeight: 'bold', fontSize: '0.95em' }}>Linked Courses</h4>
+                    
+                    {/* Display currently linked courses */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        {profile.linkedCourses.map(course => (
+                        {profile.linkedCourses.filter(c => c).map(course => (
                             <span key={course} style={{ backgroundColor: 'rgba(0, 86, 179, 0.08)', color: accentColor, padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 'bold', border: '1px solid rgba(0, 86, 179, 0.2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 {course}
                                 {course !== 'Bachelor Project' && isEditing && (
-                                    <span onClick={() => toggleCourse(course)} style={{ cursor: 'pointer', fontSize: '1.2em', lineHeight: '1' }}>×</span>
+                                    <span onClick={() => removeCourse(course)} style={{ cursor: 'pointer', fontSize: '1.2em', lineHeight: '1' }}>×</span>
                                 )}
                             </span>
                         ))}
                     </div>
+
+                    {/* NEW: Input Box to manually type and add a course */}
                     {isEditing && (
-                        <div style={{ backgroundColor: '#f9fafb', padding: '15px', borderRadius: '12px', border: '1px solid #eee', marginTop: '15px' }}>
-                            <p style={{ margin: '0 0 10px 0', fontSize: '0.85em', color: '#666', fontWeight: 'bold' }}>Available to Link:</p>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                {availableCourses.filter(c => !profile.linkedCourses.includes(c)).map(course => (
-                                    <div key={course} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.9em', color: '#333' }}>
-                                        <span>{course}</span>
-                                        <button onClick={() => toggleCourse(course)} style={{ padding: '4px 10px', backgroundColor: 'transparent', border: `1px solid ${accentColor}`, color: accentColor, borderRadius: '6px', cursor: 'pointer', fontSize: '0.8em', fontWeight: 'bold' }}>+ Link</button>
-                                    </div>
-                                ))}
-                                {availableCourses.filter(c => !profile.linkedCourses.includes(c)).length === 0 && (
-                                    <span style={{ fontSize: '0.85em', color: '#999' }}>All available courses are linked.</span>
-                                )}
-                            </div>
+                        <div style={{ marginTop: '15px', display: 'flex', gap: '10px' }}>
+                            <input
+                                type="text"
+                                value={newCourseInput}
+                                onChange={(e) => setNewCourseInput(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleAddCourse(e)}
+                                placeholder="e.g. CSEN 401: Computer Science 1"
+                                style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#111', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }}
+                            />
+                            <button
+                                onClick={handleAddCourse}
+                                style={{ padding: '10px 15px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}
+                            >
+                                Add Course
+                            </button>
                         </div>
                     )}
                 </div>
