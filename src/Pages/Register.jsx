@@ -49,6 +49,8 @@ const [showPassword, setShowPassword] = useState(false);
       companyName: role === 'Employer' ? companyName : undefined,
       verificationDoc: role === 'Employer' ? companyDoc : undefined,
       verificationDocName: role === 'Employer' ? companyDocName : undefined,
+      taxId: role === 'Employer' ? companyDocName : undefined, // Added this so it matches your EmployerProfile code seamlessly!
+      applicationStatus: role === 'Employer' ? 'Pending' : 'Approved'
     };
 
     existingUsers.push(newUser);
@@ -121,7 +123,7 @@ const [showPassword, setShowPassword] = useState(false);
                   <polyline points="14 2 14 8 20 8"></polyline>
                 </svg>
                 <span style={{ fontSize: '0.9em', color: companyDoc ? '#28a745' : '#666', fontWeight: companyDoc ? 'bold' : 'normal' }}>
-                  {companyDocName || 'Upload PDF (Tax cert, Company registration...)'}
+                  {companyDocName || 'Upload PDF (Tax certificate, Company registration...)'}
                 </span>
                 <input type="file" accept=".pdf" style={{ display: 'none' }} onChange={(e) => {
                   const file = e.target.files[0];
