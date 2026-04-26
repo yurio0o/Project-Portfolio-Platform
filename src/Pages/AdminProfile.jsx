@@ -530,10 +530,10 @@ const openUsersList = () => {
             
             {/* Left side - user info */}
             <div>
-                <p style={{ margin: '0 0 4px 0', fontWeight: 'bold', color: '#111' }}>
+                <p style={{ margin: '0 0 4px 0', fontWeight: 'bold', color: '#111' , textAlign: 'left'}}>
                     {u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.companyName || 'N/A'}
                 </p>
-                <p style={{ margin: '0', color: '#666', fontSize: '0.85em' }}>{u.email}</p>
+                <p style={{ margin: '0', color: '#666', fontSize: '0.85em', textAlign: 'left' }}>{u.email}</p>
             </div>
 
             {/* Right side - role badge + toggle button */}
