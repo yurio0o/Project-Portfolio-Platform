@@ -26,6 +26,15 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
   const [isViewUsersOpen, setIsViewUsersOpen] = useState(false);
   const [usersList, setUsersList] = useState([]);
 
+  const [isViewCourseRequestsOpen, setIsViewCourseRequestsOpen] = useState(false);
+  const [courseRequests, setCourseRequests] = useState([]);
+const [pendingRequestsCount, setPendingRequestsCount] = useState(() => {
+    const reqs = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+    const lastSeen = parseInt(localStorage.getItem('guc_course_requests_last_seen') || '0');
+    const newCount = reqs.filter(r => r.status === 'pending' && r.id > lastSeen).length;
+    return newCount;
+  });
+
   // --- LOGIC: CREATE ADMIN ---
   const handleCreateAdmin = () => {
     setError('');
@@ -221,6 +230,29 @@ const openUsersList = () => {
              <p style={{ margin: '0', color: '#666', fontSize: '0.82em' }}>See all registered members and their roles</p>
            </div>
          </div>
+        <div onClick={() => { const reqs = JSON.parse(localStorage.getItem('guc_course_requests')) || []; setCourseRequests(reqs); setIsViewCourseRequestsOpen(true); setPendingRequestsCount(0); const maxId = reqs.length > 0 ? Math.max(...reqs.map(r => r.id)) : 0; localStorage.setItem('guc_course_requests_last_seen', maxId.toString()); }} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', cursor: 'pointer', transition: '0.2s' }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = accentColor}
+            onMouseLeave={e => e.currentTarget.style.borderColor = '#eaeaea'}
+          >
+            <div style={{ width: '42px', height: '42px', borderRadius: '10px', backgroundColor: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor, flexShrink: 0 }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <p style={{ margin: '0 0 3px 0', fontWeight: 'bold', color: '#111', fontSize: '0.95em' }}>Course Link Requests</p>
+                {pendingRequestsCount > 0 && (
+                  <span style={{ backgroundColor: '#dc3545', color: 'white', borderRadius: '12px', padding: '2px 8px', fontSize: '0.75em', fontWeight: 'bold' }}>
+                    {pendingRequestsCount}
+                  </span>
+                )}
+              </div>
+              <p style={{ margin: '0', color: '#666', fontSize: '0.82em' }}>Review instructor course link/unlink requests</p>
+            </div>
+          </div>
          <div onClick={() => setCurrentView('courses')} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', cursor: 'pointer', transition: '0.2s' }}
     onMouseEnter={e => e.currentTarget.style.borderColor = accentColor}
     onMouseLeave={e => e.currentTarget.style.borderColor = '#eaeaea'}
@@ -578,6 +610,85 @@ const openUsersList = () => {
     </div>
   </div>
 )}
+{isViewCourseRequestsOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '550px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h3 style={{ margin: 0, color: '#111' }}>Course Link Requests</h3>
+              <span style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: accentColor, padding: '4px 10px', borderRadius: '12px', fontSize: '0.8em', fontWeight: 'bold' }}>
+                {courseRequests.filter(r => r.status === 'pending').length} pending
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {courseRequests.length === 0 ? (
+                <p style={{ textAlign: 'center', color: '#666', fontStyle: 'italic', margin: '20px 0' }}>No requests yet.</p>
+              ) : (
+                courseRequests.map((req) => (
+                  <div key={req.id} style={{ padding: '15px', borderRadius: '8px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+                      <div>
+                        <p style={{ margin: '0 0 4px 0', fontWeight: 'bold', color: '#111' }}>{req.instructorName}</p>
+                        <p style={{ margin: '0', color: '#666', fontSize: '0.85em' }}>{req.instructorEmail}</p>
+                      </div>
+                      <span style={{ fontSize: '0.8em', padding: '3px 10px', borderRadius: '12px', fontWeight: 'bold',
+                        backgroundColor: req.status === 'pending' ? 'rgba(245,158,11,0.1)' : req.status === 'approved' ? 'rgba(16,185,129,0.1)' : 'rgba(220,53,69,0.1)',
+                        color: req.status === 'pending' ? '#d97706' : req.status === 'approved' ? '#10B981' : '#dc3545'
+                      }}>
+                        {req.status.charAt(0).toUpperCase() + req.status.slice(1)}
+                      </span>
+                    </div>
+                    <p style={{ margin: '0 0 10px 0', fontSize: '0.9em', color: '#333' }}>
+                      Wants to <strong>{req.type}</strong> course: <strong>{req.course}</strong>
+                    </p>
+                    {req.status === 'pending' && (
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button onClick={() => {
+                          const allReqs = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+                          const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+                          const updatedReqs = allReqs.map(r => r.id === req.id ? { ...r, status: 'approved' } : r);
+                          localStorage.setItem('guc_course_requests', JSON.stringify(updatedReqs));
+
+                          const updatedUsers = allUsers.map(u => {
+                            if (u.email === req.instructorEmail) {
+                              const currentData = u.profileData || {};
+                              const currentCourses = currentData.linkedCourses || ['Bachelor Project'];
+                              let newCourses;
+                              if (req.type === 'link') {
+                                newCourses = currentCourses.includes(req.course) ? currentCourses : [...currentCourses, req.course];
+                              } else {
+                                newCourses = currentCourses.filter(c => c !== req.course);
+                              }
+                              return { ...u, profileData: { ...currentData, linkedCourses: newCourses } };
+                            }
+                            return u;
+                          });
+                          localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+                          setCourseRequests(updatedReqs);
+                        }} style={{ flex: 1, padding: '8px', backgroundColor: '#10B981', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>
+                          Accept
+                        </button>
+                        <button onClick={() => {
+                          const allReqs = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+                          const updatedReqs = allReqs.map(r => r.id === req.id ? { ...r, status: 'rejected' } : r);
+                          localStorage.setItem('guc_course_requests', JSON.stringify(updatedReqs));
+                          setCourseRequests(updatedReqs);
+                        }} style={{ flex: 1, padding: '8px', backgroundColor: '#ffffff', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>
+                          Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <button onClick={() => setIsViewCourseRequestsOpen(false)} style={{ width: '100%', marginTop: '20px', padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
     </div>
   );

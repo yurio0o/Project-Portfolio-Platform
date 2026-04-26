@@ -19,7 +19,27 @@ function InstructorProfile({ user }) {
     const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
     
     // NEW: State to track what the user is typing in the Add Course box
-    const [newCourseInput, setNewCourseInput] = useState('');
+ const [newCourseInput, setNewCourseInput] = useState('');
+const [notification, setNotification] = useState(() => {
+    const reqs = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+    const unseen = reqs.filter(r => r.instructorEmail === user?.email && r.status === 'rejected' && !r.seenByInstructor);
+    if (unseen.length === 0) return null;
+    const updated = reqs.map(r => unseen.find(u => u.id === r.id) ? { ...r, seenByInstructor: true } : r);
+    localStorage.setItem('guc_course_requests', JSON.stringify(updated));
+    const names = unseen.map(r => `• ${r.course} (${r.type})`).join('\n');
+    return { message: `Admin rejected the following requests:\n${names}`, isError: true, autoDismiss: true };
+});
+const [showAllCourses, setShowAllCourses] = useState(false);
+    React.useEffect(() => {
+        if (notification?.autoDismiss) {
+            const t = setTimeout(() => setNotification(null), 5000);
+            return () => clearTimeout(t);
+        }
+    }, []);
+const allCourses = JSON.parse(localStorage.getItem('guc_courses')) || [];
+const courseRequests = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+const myRequests = courseRequests.filter(r => r.instructorEmail === user?.email);
+const rejectedRequests = myRequests.filter(r => r.status === 'rejected' && !r.seenByInstructor);
 
     const handleChange = (e) => {
         setProfile({ ...profile, [e.target.name]: e.target.value });
@@ -29,26 +49,64 @@ function InstructorProfile({ user }) {
     const handleAddCourse = (e) => {
         e.preventDefault();
         const trimmedCourse = newCourseInput.trim();
-        
-        if (!trimmedCourse) return; // Don't add blank courses
+        if (!trimmedCourse) return;
+        const matchedCourse = allCourses.find(c => 
+    `${c.code}: ${c.name}`.toLowerCase() === trimmedCourse.toLowerCase()
+);
+if (!matchedCourse) {
+    setNotification({ message: 'This course does not exist in the system. Please enter an exact match from the available courses list.', isError: true });
+    return;
+}
+
         if (profile.linkedCourses.includes(trimmedCourse)) {
-            alert('This course is already linked!');
+            setNotification({ message: 'This course is already linked.', isError: true });
             return;
         }
 
-        setProfile({ 
-            ...profile, 
-            linkedCourses: [...profile.linkedCourses, trimmedCourse] 
-        });
-        setNewCourseInput(''); // Clear the input box after adding
-    };
+        const existingRequests = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+        const alreadyRequested = existingRequests.some(r => r.instructorEmail === user?.email && r.course === trimmedCourse && r.status === 'pending');
+        if (alreadyRequested) {
+           setNotification({ message: 'You already have a pending request for this course.', isError: true });
+            return;
+        }
 
+        const newRequest = {
+            id: Date.now(),
+            instructorEmail: user?.email,
+            instructorName: displayName,
+            course: trimmedCourse,
+            type: 'link',
+            status: 'pending'
+        };
+        existingRequests.push(newRequest);
+        localStorage.setItem('guc_course_requests', JSON.stringify(existingRequests));
+        setNewCourseInput('');
+        setNotification({ message: 'Link request sent to admin for approval.', isError: false });
+setTimeout(() => setNotification(null), 4000);
+    };
     // UPDATED: Function to handle removing a course (replaced toggleCourse)
     const removeCourse = (courseName) => {
-        if (courseName === 'Bachelor Project') return; // Protect Bachelor Project
-        
-        const updatedCourses = profile.linkedCourses.filter(c => c !== courseName);
-        setProfile({ ...profile, linkedCourses: updatedCourses });
+        if (courseName === 'Bachelor Project') return;
+
+        const existingRequests = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+        const alreadyRequested = existingRequests.some(r => r.instructorEmail === user?.email && r.course === courseName && r.type === 'unlink' && r.status === 'pending');
+        if (alreadyRequested) {
+           setNotification({ message: 'You already have a pending unlink request for this course.', isError: true });
+            return;
+        }
+
+        const newRequest = {
+            id: Date.now(),
+            instructorEmail: user?.email,
+            instructorName: displayName,
+            course: courseName,
+            type: 'unlink',
+            status: 'pending'
+        };
+        existingRequests.push(newRequest);
+        localStorage.setItem('guc_course_requests', JSON.stringify(existingRequests));
+        setNotification({ message: 'Unlink request sent to admin for approval.', isError: false });
+setTimeout(() => setNotification(null), 4000);
     };
 
     const saveProfile = () => {
@@ -58,6 +116,7 @@ function InstructorProfile({ user }) {
         );
         localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
         setIsEditing(false);
+        setNotification(null);
         setSuccessMessage('Instructor profile updated successfully!');
         setTimeout(() => setSuccessMessage(''), 3000);
     };
@@ -173,26 +232,79 @@ function InstructorProfile({ user }) {
                 </div>
 
                 {successMessage && (
-                    <div style={{ backgroundColor: 'rgba(40, 167, 69, 0.1)', border: '1px solid #28a745', color: '#28a745', padding: '12px', borderRadius: '8px', marginBottom: '20px', textAlign: 'center', fontWeight: 'bold' }}>
-                        {successMessage}
-                    </div>
-                )}
+    <div style={{ backgroundColor: 'rgba(40, 167, 69, 0.1)', border: '1px solid #28a745', color: '#28a745', padding: '12px', borderRadius: '8px', marginBottom: '20px', textAlign: 'center', fontWeight: 'bold' }}>
+        {successMessage}
+    </div>
+)}
+{notification && (
+    <div style={{
+        backgroundColor: notification.isError ? 'rgba(220, 53, 69, 0.1)' : 'rgba(217, 119, 6, 0.1)',
+        border: `1px solid ${notification.isError ? '#dc3545' : '#d97706'}`,
+        color: notification.isError ? '#dc3545' : '#d97706',
+        padding: '12px',
+        borderRadius: '8px',
+        marginBottom: '20px',
+        textAlign: 'center',
+        fontWeight: 'bold'
+   }}>
+        {notification.message.split('\n').map((line, i) => (
+            <div key={i} style={{ textAlign: 'left' }}>{line}</div>
+        ))}
+    </div>
+)}
 
                 {/* Linked Courses */}
                 <div style={{ marginBottom: '30px' }}>
+                    
+                   {/* All Available Courses */}
+                    {(
+                        <div style={{ marginBottom: '20px', paddingBottom: '20px', borderBottom: '1px dashed #eaeaea' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                                <h4 style={{ margin: 0, color: '#333', fontWeight: 'bold', fontSize: '0.95em' }}>All Available Courses</h4>
+                                <span onClick={() => setShowAllCourses(!showAllCourses)} style={{ fontSize: '0.82em', color: accentColor, cursor: 'pointer', fontWeight: 'bold', padding: '4px 10px', border: `1px solid ${accentColor}`, borderRadius: '8px' }}>
+                                    {showAllCourses ? 'Hide ▲' : 'Show ▼'}
+                                </span>
+                            </div>
+                            {showAllCourses && (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    {allCourses.length === 0 ? (
+                                        <span style={{ fontSize: '0.85em', color: '#999', fontStyle: 'italic' }}>No courses have been added yet.</span>
+                                    ) : (
+                                        allCourses.map(course => (
+                                            <div key={course.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', backgroundColor: '#f9fafb', borderRadius: '10px', border: '1px solid #eaeaea' }}>
+                                                <span style={{ fontSize: '0.9em', color: '#333', fontWeight: '500' }}>{course.name}</span>
+                                                <span style={{ color: accentColor, fontWeight: 'bold', backgroundColor: 'rgba(0,86,179,0.08)', padding: '3px 10px', borderRadius: '8px', fontSize: '0.85em' }}>{course.code}</span>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            )}
+                       </div>
+                    )}
+
                     <h4 style={{ margin: '0 0 10px 0', color: '#333', fontWeight: 'bold', fontSize: '0.95em' }}>Linked Courses</h4>
                     
                     {/* Display currently linked courses */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                        {profile.linkedCourses.filter(c => c).map(course => (
-                            <span key={course} style={{ backgroundColor: 'rgba(0, 86, 179, 0.08)', color: accentColor, padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 'bold', border: '1px solid rgba(0, 86, 179, 0.2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                {course}
-                                {course !== 'Bachelor Project' && isEditing && (
-                                    <span onClick={() => removeCourse(course)} style={{ cursor: 'pointer', fontSize: '1.2em', lineHeight: '1' }}>×</span>
-                                )}
+                        {profile.linkedCourses.filter(c => c).map(course => {
+                            const unlinkPending = myRequests.some(r => r.course === course && r.type === 'unlink' && r.status === 'pending');
+                            return (
+                                <span key={course} style={{ backgroundColor: 'rgba(0, 86, 179, 0.08)', color: accentColor, padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 'bold', border: '1px solid rgba(0, 86, 179, 0.2)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    {course}
+                                    {unlinkPending && <span style={{ fontSize: '0.75em', color: '#d97706', fontWeight: 'bold', backgroundColor: 'rgba(217,119,6,0.12)', border: '1px solid #d97706', borderRadius: '6px', padding: '2px 7px' }}>unlink pending</span>}
+                                    {course !== 'Bachelor Project' && isEditing && !unlinkPending && (
+                                        <span onClick={() => removeCourse(course)} style={{ cursor: 'pointer', fontSize: '1.2em', lineHeight: '1' }}>×</span>
+                                    )}
+                                </span>
+                            );
+                        })}
+                        {myRequests.filter(r => r.type === 'link' && r.status === 'pending').map(r => (
+                            <span key={r.id} style={{ backgroundColor: 'rgba(245,158,11,0.08)', color: '#d97706', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 'bold', border: '1px dashed #d97706', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                {r.course} <span style={{ fontSize: '0.75em', fontWeight: 'normal' }}>(pending)</span>
                             </span>
                         ))}
                     </div>
+ 
 
                     {/* NEW: Input Box to manually type and add a course */}
                     {isEditing && (
@@ -231,7 +343,7 @@ function InstructorProfile({ user }) {
                         </div>
                         <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
                             <button onClick={saveProfile} style={{ flex: 1, padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Save Changes</button>
-                            <button onClick={() => setIsEditing(false)} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
+                            <button onClick={() => { setIsEditing(false); setNotification(null); }} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
                         </div>
                        <button onClick={() => setIsConfirmDeleteOpen(true)} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', marginTop: '10px', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", transition: '0.2s' }}>
                             Remove Profile Data
@@ -262,6 +374,7 @@ function InstructorProfile({ user }) {
                         Log Out
                     </button>
                 </div>
+                 
 
             {isConfirmDeleteOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
