@@ -229,7 +229,7 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
             </div>
           </div>
 
-          <div onClick={() => { const reqs = JSON.parse(localStorage.getItem('guc_course_requests')) || []; setCourseRequests(reqs); setIsViewCourseRequestsOpen(true); setPendingRequestsCount(0); const maxId = reqs.length > 0 ? Math.max(...reqs.map(r => r.id)) : 0; localStorage.setItem('guc_course_requests_last_seen', maxId.toString()); }} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', cursor: 'pointer', transition: '0.2s' }}
+          <div onClick={() => { const reqs = JSON.parse(localStorage.getItem('guc_course_requests')) || []; const pendingOnly = reqs.filter(r => r.status === 'pending'); setCourseRequests(pendingOnly); setIsViewCourseRequestsOpen(true); setPendingRequestsCount(0); const maxId = reqs.length > 0 ? Math.max(...reqs.map(r => r.id)) : 0; localStorage.setItem('guc_course_requests_last_seen', maxId.toString()); }} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', borderRadius: '12px', border: '1px solid #eaeaea', backgroundColor: '#f9fafb', cursor: 'pointer', transition: '0.2s' }}
             onMouseEnter={e => e.currentTarget.style.borderColor = accentColor}
             onMouseLeave={e => e.currentTarget.style.borderColor = '#eaeaea'}
           >
@@ -512,7 +512,7 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
                             return u;
                           });
                           localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
-                          setCourseRequests(updatedReqs);
+                          setCourseRequests(updatedReqs.filter(r => r.status === 'pending'));
                         }} style={{ flex: 1, padding: '8px', backgroundColor: '#10B981', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>
                           Accept
                         </button>
@@ -520,7 +520,7 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
                           const allReqs = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
                           const updatedReqs = allReqs.map(r => r.id === req.id ? { ...r, status: 'rejected' } : r);
                           localStorage.setItem('guc_course_requests', JSON.stringify(updatedReqs));
-                          setCourseRequests(updatedReqs);
+                          setCourseRequests(updatedReqs.filter(r => r.status === 'pending'));
                         }} style={{ flex: 1, padding: '8px', backgroundColor: '#ffffff', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>
                           Reject
                         </button>

@@ -20,6 +20,9 @@ function InstructorProfile({ user }) {
     
     // NEW: State to track what the user is typing in the Add Course box
  const [newCourseInput, setNewCourseInput] = useState('');
+ const [isBrowseCoursesOpen, setIsBrowseCoursesOpen] = useState(false);
+ const [courseSearchQuery, setCourseSearchQuery] = useState('');
+ const [confirmUnlinkCourse, setConfirmUnlinkCourse] = useState(null);
 const [notification, setNotification] = useState(() => {
     const reqs = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
     const unseen = reqs.filter(r => r.instructorEmail === user?.email && r.status === 'rejected' && !r.seenByInstructor);
@@ -293,7 +296,7 @@ setTimeout(() => setNotification(null), 4000);
                                     {course}
                                     {unlinkPending && <span style={{ fontSize: '0.75em', color: '#d97706', fontWeight: 'bold', backgroundColor: 'rgba(217,119,6,0.12)', border: '1px solid #d97706', borderRadius: '6px', padding: '2px 7px' }}>unlink pending</span>}
                                     {course !== 'Bachelor Project' && isEditing && !unlinkPending && (
-                                        <span onClick={() => removeCourse(course)} style={{ cursor: 'pointer', fontSize: '1.2em', lineHeight: '1' }}>×</span>
+                                        <span onClick={() => setConfirmUnlinkCourse(course)} style={{ cursor: 'pointer', fontSize: '1.2em', lineHeight: '1' }}>×</span>
                                     )}
                                 </span>
                             );
@@ -306,24 +309,13 @@ setTimeout(() => setNotification(null), 4000);
                     </div>
  
 
-                    {/* NEW: Input Box to manually type and add a course */}
-                    {isEditing && (
-                        <div style={{ marginTop: '15px', display: 'flex', gap: '10px' }}>
-                            <input
-                                type="text"
-                                value={newCourseInput}
-                                onChange={(e) => setNewCourseInput(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleAddCourse(e)}
-                                placeholder="e.g. CSEN 401: Computer Science 1"
-                                style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#111', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }}
-                            />
-                            <button
-                                onClick={handleAddCourse}
-                                style={{ padding: '10px 15px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}
-                            >
-                                Add Course
-                            </button>
-                        </div>
+                   {isEditing && (
+                        <button
+                            onClick={() => { setIsBrowseCoursesOpen(true); setCourseSearchQuery(''); }}
+                            style={{ marginTop: '15px', width: '100%', padding: '12px', backgroundColor: '#f9fafb', color: accentColor, border: `1px dashed ${accentColor}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.9em' }}
+                        >
+                            + Browse & Add Course
+                        </button>
                     )}
                 </div>
 
@@ -375,6 +367,93 @@ setTimeout(() => setNotification(null), 4000);
                     </button>
                 </div>
                  
+
+            {confirmUnlinkCourse && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
+                    <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '380px', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
+                        <div style={{ width: '52px', height: '52px', borderRadius: '50%', backgroundColor: 'rgba(220,53,69,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc3545', margin: '0 auto 16px' }}>
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                        </div>
+                        <h3 style={{ margin: '0 0 10px 0', color: '#111' }}>Unlink Course?</h3>
+                        <p style={{ color: '#666', fontSize: '0.9em', lineHeight: '1.5', marginBottom: '24px' }}>
+                            Are you sure you want to request unlinking <strong>{confirmUnlinkCourse}</strong>? This will be sent to the admin for approval.
+                        </p>
+                        <div style={{ display: 'flex', gap: '10px' }}>
+                            <button onClick={() => setConfirmUnlinkCourse(null)} style={{ flex: 1, padding: '11px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
+                            <button onClick={() => { removeCourse(confirmUnlinkCourse); setConfirmUnlinkCourse(null); }} style={{ flex: 1, padding: '11px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Yes, Unlink</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {isBrowseCoursesOpen && (
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
+                    <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '480px', maxHeight: '80vh', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <h3 style={{ margin: 0, color: '#111' }}>Browse Courses</h3>
+                            <span onClick={() => setIsBrowseCoursesOpen(false)} style={{ cursor: 'pointer', fontSize: '1.5em', color: '#999', lineHeight: '1' }}>&times;</span>
+                        </div>
+                        <input
+                            type="text"
+                            placeholder="Search by name or code..."
+                            value={courseSearchQuery}
+                            onChange={(e) => setCourseSearchQuery(e.target.value)}
+                            style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#111', fontFamily: "'Space Grotesk', sans-serif", marginBottom: '12px', fontSize: '0.9em' }}
+                            autoFocus
+                        />
+                        <div style={{ overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            {allCourses
+                                .filter(c => {
+                                    const q = courseSearchQuery.toLowerCase();
+                                    return c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q);
+                                })
+                                .map(course => {
+                                    const fullName = `${course.code}: ${course.name}`;
+                                    const alreadyLinked = profile.linkedCourses.includes(fullName);
+                                    const alreadyPending = myRequests.some(r => r.course === fullName && r.type === 'link' && r.status === 'pending');
+                                    return (
+                                        <div key={course.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 14px', backgroundColor: '#f9fafb', borderRadius: '10px', border: '1px solid #eaeaea' }}>
+                                            <div>
+                                                <div style={{ fontWeight: 'bold', color: '#111', fontSize: '0.9em' }}>{course.name}</div>
+                                                <div style={{ color: accentColor, fontSize: '0.82em', fontWeight: '500' }}>{course.code}</div>
+                                            </div>
+                                            {alreadyLinked ? (
+                                                <span style={{ fontSize: '0.78em', color: '#10B981', fontWeight: 'bold', backgroundColor: 'rgba(16,185,129,0.1)', padding: '4px 10px', borderRadius: '8px' }}>Linked</span>
+                                            ) : alreadyPending ? (
+                                                <span style={{ fontSize: '0.78em', color: '#d97706', fontWeight: 'bold', backgroundColor: 'rgba(217,119,6,0.1)', padding: '4px 10px', borderRadius: '8px' }}>Pending</span>
+                                            ) : (
+                                                <button onClick={() => {
+                                                    const trimmedCourse = fullName;
+                                                    const existingRequests = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+                                                    const alreadyRequested = existingRequests.some(r => r.instructorEmail === user?.email && r.course === trimmedCourse && r.status === 'pending');
+                                                    if (alreadyRequested) { setNotification({ message: 'You already have a pending request for this course.', isError: true }); setIsBrowseCoursesOpen(false); return; }
+                                                    const newRequest = { id: Date.now(), instructorEmail: user?.email, instructorName: displayName, course: trimmedCourse, type: 'link', status: 'pending' };
+                                                    existingRequests.push(newRequest);
+                                                    localStorage.setItem('guc_course_requests', JSON.stringify(existingRequests));
+                                                    setNotification({ message: 'Link request sent to admin for approval.', isError: false });
+                                                    setTimeout(() => setNotification(null), 4000);
+                                                    setIsBrowseCoursesOpen(false);
+                                                }} style={{ padding: '6px 14px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                                    Add
+                                                </button>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            {allCourses.filter(c => { const q = courseSearchQuery.toLowerCase(); return c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q); }).length === 0 && (
+                                <p style={{ textAlign: 'center', color: '#999', fontStyle: 'italic', margin: '20px 0' }}>No courses match your search.</p>
+                            )}
+                        </div>
+                        <button onClick={() => setIsBrowseCoursesOpen(false)} style={{ marginTop: '16px', padding: '11px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+                            Close
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {isConfirmDeleteOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
