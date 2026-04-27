@@ -1,6 +1,6 @@
 import React from 'react';
 
-function NavBar({ user, setCurrentView }) {
+function Navbar({ user, setCurrentView }) {
   return (
     <nav style={{ 
       display: 'flex', 
@@ -41,6 +41,16 @@ function NavBar({ user, setCurrentView }) {
           Projects
         </span>
 
+        {/* NEW INSTRUCTORS LINK ADDED HERE */}
+        <span 
+          onClick={() => setCurrentView('instructors')} 
+          style={{ color: '#555', cursor: 'pointer', transition: 'color 0.2s', fontWeight: '500' }}
+          onMouseOver={(e) => e.target.style.color = '#000'}
+          onMouseOut={(e) => e.target.style.color = '#555'}
+        >
+          Instructors
+        </span>
+
         {/* Dynamic Link - Show profile if logged in, otherwise show login option */}
         {user ? (
           <span 
@@ -66,4 +76,4 @@ function NavBar({ user, setCurrentView }) {
   );
 }
 
-export default NavBar;
+export default Navbar;

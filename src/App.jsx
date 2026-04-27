@@ -12,92 +12,68 @@ import EmployerProfile from './Pages/EmployerProfile';
 import AdminProfile from './Pages/AdminProfile';
 import Projects from './Pages/Projects'; 
 import CourseManagement from './Pages/CourseManagement';
+import InstructorSearch from './Pages/InstructorSearch'; // NEW
+import PublicInstructorProfile from './Pages/PublicInstructorProfile'; // NEW
 
 function App() {
-  // 1. Core State: Tracks what page we are on and who is logged in
-  const [currentView, setCurrentView] = useState('home'); // Defaults to the new Home landing page
+  const [currentView, setCurrentView] = useState('home');
   const [user, setUser] = useState(null); 
+  const [viewedInstructor, setViewedInstructor] = useState(null); // NEW: Tracks which instructor you clicked on
 
-  // 2. Authentication Handlers
   const handleLogin = (email, role) => {
     setUser({ email, role });
-    // After logging in, redirect them straight to their shiny new profile
     setCurrentView('profile'); 
   };
 
   const handleLogout = () => {
     setUser(null);
-    setCurrentView('home'); // Send them back to the landing page on logout
+    setCurrentView('home'); 
   };
 
   return (
     <div style={{ backgroundColor: '#f9fafb', minHeight: '100vh', fontFamily: "'Space Grotesk', sans-serif" }}>
       
-      {/* The top navigation bar stays visible everywhere */}
       <Navbar user={user} setCurrentView={setCurrentView} />
 
-      {/* Main Content Area - We use simple conditional rendering to swap pages */}
       <main>
-        {currentView === 'home' && (
-          <Home setCurrentView={setCurrentView} />
-        )}
+        {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
 
         {currentView === 'login' && (
-          <Login 
-            onLogin={handleLogin} 
-            onSwitchToRegister={() => setCurrentView('register')} 
-            onForgotPassword={() => setCurrentView('forgotPassword')} 
+          <Login onLogin={handleLogin} onSwitchToRegister={() => setCurrentView('register')} onForgotPassword={() => setCurrentView('forgotPassword')} />
+        )}
+
+        {currentView === 'register' && <Register onSwitchToLogin={() => setCurrentView('login')} />}
+
+        {currentView === 'forgotPassword' && <ForgotPassword onBackToLogin={() => setCurrentView('login')} />}
+
+        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} />}
+
+        {currentView === 'courses' && <CourseManagement user={user} onBack={() => setCurrentView('profile')} />}
+
+        {/* --- NEW ROUTES FOR PHASE 4 --- */}
+        {currentView === 'instructors' && (
+          <InstructorSearch 
+            setCurrentView={setCurrentView} 
+            setViewedInstructor={setViewedInstructor} 
           />
         )}
 
-        {currentView === 'register' && (
-          <Register 
-            onSwitchToLogin={() => setCurrentView('login')} 
+        {currentView === 'public-instructor-profile' && (
+          <PublicInstructorProfile 
+            instructor={viewedInstructor} 
+            onBack={() => setCurrentView('instructors')} 
           />
         )}
+        {/* ------------------------------ */}
 
-        {currentView === 'forgotPassword' && (
-          <ForgotPassword 
-            onBackToLogin={() => setCurrentView('login')} 
-          />
-        )}
-
-        {currentView === 'projects' && (
-          <Projects setCurrentView={setCurrentView} />
-        )}
-
-        {currentView === 'courses' && (
-          <CourseManagement 
-             user={user} 
-             onBack={() => setCurrentView('profile')} 
-                  />
-       )}
-
-        {/* Profile Routing: Shows the correct dashboard based on their role */}
         {currentView === 'profile' && user && (
-  <>
-    {user.role === 'Student' && (
-      <StudentProfile user={user} onLogout={handleLogout} />
-    )}
-    
-    {user.role === 'Course Instructor' && (
-  <InstructorProfile user={user} onLogout={handleLogout} /> 
-)}
-
-{user.role === 'Administrator' && (
-    <AdminProfile 
-        user={user} 
-        onLogout={handleLogout}
-        setCurrentView={setCurrentView}
-    />
-)}
-    
-    {/* Added the new Employer routing here! */}
-    {user.role === 'Employer' && (
-      <EmployerProfile user={user} onLogout={handleLogout} /> 
-    )}
-  </>
-)}
+          <>
+            {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} />}
+            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} />}
+            {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
+            {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} />}
+          </>
+        )}
       </main>
     </div>
   );
