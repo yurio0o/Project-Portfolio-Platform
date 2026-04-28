@@ -14,6 +14,7 @@ import Projects from './Pages/Projects';
 import CourseManagement from './Pages/CourseManagement';
 import InstructorSearch from './Pages/InstructorSearch'; // NEW
 import PublicInstructorProfile from './Pages/PublicInstructorProfile'; // NEW
+import StudentProjects from './Pages/StudentProjects';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
@@ -66,9 +67,13 @@ function App() {
         )}
         {/* ------------------------------ */}
 
+       {currentView === 'student-projects' && user && (
+          <StudentProjects user={user} onBack={() => setCurrentView('profile')} />
+        )}
+
         {currentView === 'profile' && user && (
           <>
-            {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} />}
+            {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} />}
             {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} />}

@@ -1,15 +1,37 @@
 import React, { useState } from 'react';
-import { MOCK_PROJECTS } from '../DummyData/dummy.jsx'; // Importing the centralized data
+import { MOCK_PROJECTS } from '../DummyData/dummy.jsx';
 
 function Projects() {
   const [searchTerm, setSearchTerm] = useState('');
 
-  // Filtering logic
-  const filteredProjects = MOCK_PROJECTS.filter(project => 
+  // Load public projects from all students in localStorage
+  const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+  const realProjects = allUsers
+    .filter(u => u.role === 'Student' && u.projects)
+    .flatMap(u => u.projects
+      .filter(p => p.visibility === 'public')
+      .map(p => ({
+        id: p.id,
+        title: p.title,
+        author: u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email,
+        course: p.course,
+        tags: p.programmingLanguages ? p.programmingLanguages.split(',').map(l => l.trim()) : [],
+        description: [p.githubLink ? '🔗 GitHub' : '', p.demoVideoLink ? '🎬 Demo available' : ''].filter(Boolean).join(' · ') || 'No description provided.',
+        githubLink: p.githubLink,
+        demoVideoLink: p.demoVideoLink,
+        reportLink: p.reportLink,
+      }))
+    );
+
+  // Use dummy data only if the student has created no projects at all
+  const hasAnyRealProjects = allUsers.some(u => u.role === 'Student' && u.projects && u.projects.length > 0);
+  const allProjects = hasAnyRealProjects ? realProjects : MOCK_PROJECTS;
+
+  const filteredProjects = allProjects.filter(project =>
     project.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    project.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (project.tags && project.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()))) ||
     project.course.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    project.author.toLowerCase().includes(searchTerm.toLowerCase()) // Added author search
+    project.author.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const accentColor = '#6366F1'; 
@@ -75,10 +97,10 @@ function Projects() {
             >
               
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
-                <span style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: accentColor, padding: '4px 10px', borderRadius: '6px', fontSize: '0.8em', fontWeight: 'bold' }}>
+                <span style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: accentColor, padding: '4px 10px', borderRadius: '6px', fontSize: '0.8em', fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '60%' }}>
                   {project.course}
                 </span>
-                <span style={{ color: '#888', fontSize: '0.9em' }}>{project.author}</span> {/* Changed to project.author based on dummyData */}
+                <span style={{ color: '#888', fontSize: '0.9em', whiteSpace: 'nowrap' }}>{project.author}</span> {/* Changed to project.author based on dummyData */}
               </div>
               
               <h3 style={{ margin: '0 0 10px 0', color: '#222', fontSize: '1.4em' }}>{project.title}</h3>

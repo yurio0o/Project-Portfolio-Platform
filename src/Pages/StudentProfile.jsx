@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-function StudentProfile({ user, onLogout }) {
+function StudentProfile({ user, onLogout, setCurrentView }) {
   const [profile, setProfile] = useState({
     studentId: '',
     faculty: '',
@@ -243,13 +243,16 @@ const displayName = currentUserData?.firstName && currentUserData?.lastName
                 <span style={{ color: '#999' }}>Not provided</span>
               )}
             </div>
-            <button onClick={() => setIsEditing(true)} style={{ marginTop: '20px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+          <button onClick={() => setCurrentView('student-projects')} style={{ marginTop: '20px', padding: '12px', backgroundColor: '#f9fafb', color: accentColor, border: `1px solid ${accentColor}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+              My Projects
+            </button>
+            <button onClick={() => setIsEditing(true)} style={{ marginTop: '10px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
               Edit Portfolio
             </button>
           </div>
         )}
 
-        <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #eaeaea' }}>
+       <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #eaeaea' }}>
           <button onClick={onLogout} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '1em', fontFamily: "'Space Grotesk', sans-serif" }}>
             Log Out
           </button>
