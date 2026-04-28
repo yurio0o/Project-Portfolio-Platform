@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MOCK_PROJECTS } from '../DummyData/dummy.jsx';
 
-function Projects() {
+function Projects({ user, setCurrentView }) {
   const [searchTerm, setSearchTerm] = useState('');
 
   // Load public projects from all students in localStorage
@@ -20,6 +20,8 @@ function Projects() {
         githubLink: p.githubLink,
         demoVideoLink: p.demoVideoLink,
         reportLink: p.reportLink,
+        thesisDraft: p.thesisDraft,
+        thesisDraftName: p.thesisDraftName
       }))
     );
 
@@ -100,7 +102,7 @@ function Projects() {
                 <span style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: accentColor, padding: '4px 10px', borderRadius: '6px', fontSize: '0.8em', fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '60%' }}>
                   {project.course}
                 </span>
-                <span style={{ color: '#888', fontSize: '0.9em', whiteSpace: 'nowrap' }}>{project.author}</span> {/* Changed to project.author based on dummyData */}
+                <span style={{ color: '#888', fontSize: '0.9em', whiteSpace: 'nowrap' }}>{project.author}</span>
               </div>
               
               <h3 style={{ margin: '0 0 10px 0', color: '#222', fontSize: '1.4em' }}>{project.title}</h3>
@@ -113,6 +115,40 @@ function Projects() {
                   </span>
                 ))}
               </div>
+
+              {/* Requirement 24: Instructor Download Authorization */}
+              {project.course === 'Bachelor Project' && project.thesisDraft && user?.role === 'Course Instructor' && (
+                  <button
+                      onClick={(e) => {
+                          e.stopPropagation(); // Prevents triggering any potential card click events later
+                          const link = document.createElement('a');
+                          link.href = project.thesisDraft;
+                          link.download = project.thesisDraftName || 'Thesis_Draft.pdf';
+                          document.body.appendChild(link);
+                          link.click();
+                          document.body.removeChild(link);
+                      }}
+                      style={{ 
+                        marginTop: '20px', 
+                        padding: '10px 15px', 
+                        backgroundColor: '#10B981', 
+                        color: 'white', 
+                        border: 'none', 
+                        borderRadius: '8px', 
+                        cursor: 'pointer', 
+                        fontWeight: 'bold', 
+                        fontSize: '0.9em', 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'center',
+                        gap: '8px', 
+                        fontFamily: "'Space Grotesk', sans-serif" 
+                      }}
+                  >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                      Download Thesis Draft
+                  </button>
+              )}
 
             </div>
           ))

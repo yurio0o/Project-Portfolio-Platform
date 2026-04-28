@@ -12,14 +12,14 @@ import EmployerProfile from './Pages/EmployerProfile';
 import AdminProfile from './Pages/AdminProfile';
 import Projects from './Pages/Projects'; 
 import CourseManagement from './Pages/CourseManagement';
-import InstructorSearch from './Pages/InstructorSearch'; // NEW
-import PublicInstructorProfile from './Pages/PublicInstructorProfile'; // NEW
+import InstructorSearch from './Pages/InstructorSearch';
+import PublicInstructorProfile from './Pages/PublicInstructorProfile';
 import StudentProjects from './Pages/StudentProjects';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
   const [user, setUser] = useState(null); 
-  const [viewedInstructor, setViewedInstructor] = useState(null); // NEW: Tracks which instructor you clicked on
+  const [viewedInstructor, setViewedInstructor] = useState(null);
 
   const handleLogin = (email, role) => {
     setUser({ email, role });
@@ -47,11 +47,11 @@ function App() {
 
         {currentView === 'forgotPassword' && <ForgotPassword onBackToLogin={() => setCurrentView('login')} />}
 
-        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} />}
+        {/* MODIFIED: Passed user prop to Projects to identify instructors for thesis downloads */}
+        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} />}
 
         {currentView === 'courses' && <CourseManagement user={user} onBack={() => setCurrentView('profile')} />}
 
-        {/* --- NEW ROUTES FOR PHASE 4 --- */}
         {currentView === 'instructors' && (
           <InstructorSearch 
             setCurrentView={setCurrentView} 
@@ -65,7 +65,6 @@ function App() {
             onBack={() => setCurrentView('instructors')} 
           />
         )}
-        {/* ------------------------------ */}
 
        {currentView === 'student-projects' && user && (
           <StudentProjects user={user} onBack={() => setCurrentView('profile')} />
