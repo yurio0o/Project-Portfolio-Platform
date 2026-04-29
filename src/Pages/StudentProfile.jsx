@@ -26,44 +26,31 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
   }, [user]);
 
   const handleChange = (e) => {
-    // We update the state so the user can actually type
     setProfile({ ...profile, [e.target.name]: e.target.value });
     setError(''); 
   };
 
   const saveProfile = () => {
-    // 1. Validate GUC ID
     if (profile.studentId && !/^\d{1,2}-\d+$/.test(profile.studentId)) {
-      setError('Invalid GUC ID format. Expected format: 61-1234');
-      return; // Stop execution
+      setError('Invalid GUC ID format. Expected format: 61-1234 (digits-dash-digits).');
+      return;
     }
-
-    // 2. Validate LinkedIn URL
-    const isLinkedInValid = !profile.linkedin || profile.linkedin.match(/^(https?:\/\/)?(www\.)?linkedin\.com\/.+/i);
-    
-    if (!isLinkedInValid) {
+    if (profile.linkedin && !profile.linkedin.match(/^(https?:\/\/)?(www\.)?linkedin\.com\/.+/i)) {
       setError('Please enter a valid LinkedIn URL (e.g. linkedin.com/in/username)');
-      
-      // OPTIONAL: Reset the field to blank or the last saved version if it's invalid
-      // setProfile(prev => ({ ...prev, linkedin: '' })); 
-      
-      return; // Stop execution - This prevents the localStorage.setItem below from running
+      return;
     }
 
-    // 3. ONLY run this if all validations above pass
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const updatedUsers = existingUsers.map(u => 
       u.email === user.email ? { ...u, profileData: profile } : u
     );
-    
     localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
-    
-    // Success handling
     setError('');
     setIsEditing(false);
     setSuccessMessage('Profile permanently saved!');
     setTimeout(() => setSuccessMessage(''), 3000);
   };
+
   const executeDelete = () => {
     const clearedProfile = {
       studentId: '',
