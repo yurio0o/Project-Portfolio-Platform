@@ -16,6 +16,7 @@ import InstructorSearch from './Pages/InstructorSearch';
 import PublicInstructorProfile from './Pages/PublicInstructorProfile';
 import StudentProjects from './Pages/StudentProjects';
 import ManageInternshipsE from './Pages/ManageInternshipsE';
+import StudentInternshipSearch from './Pages/StudentInternshipSearch';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
@@ -48,26 +49,19 @@ function App() {
 
         {currentView === 'forgotPassword' && <ForgotPassword onBackToLogin={() => setCurrentView('login')} />}
 
-        {/* MODIFIED: Passed user prop to Projects to identify instructors for thesis downloads */}
         {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} />}
 
         {currentView === 'courses' && <CourseManagement user={user} onBack={() => setCurrentView('profile')} />}
 
         {currentView === 'instructors' && (
-          <InstructorSearch 
-            setCurrentView={setCurrentView} 
-            setViewedInstructor={setViewedInstructor} 
-          />
+          <InstructorSearch setCurrentView={setCurrentView} setViewedInstructor={setViewedInstructor} />
         )}
 
         {currentView === 'public-instructor-profile' && (
-          <PublicInstructorProfile 
-            instructor={viewedInstructor} 
-            onBack={() => setCurrentView('instructors')} 
-          />
+          <PublicInstructorProfile instructor={viewedInstructor} onBack={() => setCurrentView('instructors')} />
         )}
 
-       {currentView === 'student-projects' && user && (
+        {currentView === 'student-projects' && user && (
           <StudentProjects user={user} onBack={() => setCurrentView('profile')} />
         )}
 
@@ -75,14 +69,22 @@ function App() {
           <ManageInternshipsE user={user} onBack={() => setCurrentView('profile')} />
         )}
 
-        {currentView === 'profile' && user && (
-          <>
-            {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} />}
-            {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-          </>
-        )}
+        
+        {/* Student Internship Search */}
+          {currentView === 'search-internships' && user && user.role === 'Student' && (
+          <StudentInternshipSearch 
+           user={user} 
+            setCurrentView={setCurrentView} 
+                />
+        )}
+        {currentView === 'profile' && user && (
+          <>
+            {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
+            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} />}
+            {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
+            {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
+          </>
+        )}
       </main>
     </div>
   );
