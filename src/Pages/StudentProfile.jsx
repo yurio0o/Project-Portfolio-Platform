@@ -1,299 +1,290 @@
 import React, { useState, useEffect } from 'react';
 
-function StudentProjects({ user, onBack }) {
-    const [projects, setProjects] = useState([]);
-    const [isFormOpen, setIsFormOpen] = useState(false);
-    const [editingProject, setEditingProject] = useState(null);
-    const [confirmDeleteId, setConfirmDeleteId] = useState(null);
-    const [successMessage, setSuccessMessage] = useState('');
+function StudentProfile({ user, onLogout, setCurrentView }) {
+  const [profile, setProfile] = useState({
+    studentId: '',
+    faculty: '',
+    major: '',
+    skills: '',
+    linkedin: '',
+    status: 'Active'
+  });
 
-    const emptyForm = {
-        title: '',
-        course: '',
-        githubLink: '',
-        reportLink: '',
-        programmingLanguages: '',
-        demoVideoLink: '',
-        visibility: 'public',
-        thesisDraft: null,
-        thesisDraftName: ''
-    };
-    const [form, setForm] = useState(emptyForm);
-    const [formError, setFormError] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+  const [error, setError] = useState('');
+  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
 
-    const accentColor = '#0056b3';
+  useEffect(() => {
+    if (user && user.email) {
+      const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+      const currentUser = existingUsers.find(u => u.email === user.email);
+      if (currentUser && currentUser.profileData) {
+        setProfile(currentUser.profileData);
+      }
+    }
+  }, [user]);
 
-    const allCourses = JSON.parse(localStorage.getItem('guc_courses')) || [];
+  const handleChange = (e) => {
+    setProfile({ ...profile, [e.target.name]: e.target.value });
+    setError(''); 
+  };
 
-    useEffect(() => {
-        const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-        const currentUser = existingUsers.find(u => u.email === user?.email);
-        setProjects(currentUser?.projects || []);
-    }, [user]);
+  const saveProfile = () => {
+    if (profile.studentId && !/^\d{1,2}-\d+$/.test(profile.studentId)) {
+      setError('Invalid GUC ID format. Expected format: 61-1234 (digits-dash-digits).');
+      return;
+    }
+    if (profile.linkedin && !profile.linkedin.match(/^(https?:\/\/)?(www\.)?linkedin\.com\/.+/i)) {
+      setError('Please enter a valid LinkedIn URL (e.g. linkedin.com/in/username)');
+      return;
+    }
 
-    const saveToStorage = (updatedProjects) => {
-        const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-        const updatedUsers = existingUsers.map(u =>
-            u.email === user.email ? { ...u, projects: updatedProjects } : u
-        );
-        localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
-        setProjects(updatedProjects);
-    };
-
-    const handleFormChange = (e) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
-        setFormError('');
-    };
-
-    const isValidUrl = (string) => {
-        try {
-            new URL(string);
-            return true;
-        } catch (_) {
-            return false;
-        }
-    };
-
-    const handleSubmit = () => {
-        if (!form.title.trim()) { setFormError('Project title is required.'); return; }
-        if (!form.course) { setFormError('Please select a course.'); return; }
-
-        if (form.githubLink && !isValidUrl(form.githubLink)) { setFormError('Please enter a valid GitHub URL (including http/https).'); return; }
-        if (form.reportLink && !isValidUrl(form.reportLink)) { setFormError('Please enter a valid Project Report URL (including http/https).'); return; }
-        if (form.demoVideoLink && !isValidUrl(form.demoVideoLink)) { setFormError('Please enter a valid Demo Video URL (including http/https).'); return; }
-
-        let updatedProjects = [...projects];
-
-        if (editingProject) {
-            // Update existing project
-            updatedProjects = updatedProjects.map(p => p.id === editingProject.id ? { ...form, id: p.id, createdAt: p.createdAt } : p);
-            saveToStorage(updatedProjects);
-            setSuccessMessage('Project updated successfully!');
-        } else {
-            // --- NEW LOGIC: Make old Bachelor Projects private ---
-            if (form.course === 'Bachelor Project') {
-                updatedProjects = updatedProjects.map(p => 
-                    p.course === 'Bachelor Project' ? { ...p, visibility: 'private' } : p
-                );
-            }
-            // -----------------------------------------------------
-
-            const newProject = { ...form, id: Date.now(), createdAt: new Date().toLocaleDateString('en-GB') };
-            updatedProjects.push(newProject);
-            
-            saveToStorage(updatedProjects);
-            setSuccessMessage('Project created successfully!');
-        }
-
-        setIsFormOpen(false);
-        setEditingProject(null);
-        setForm(emptyForm);
-        setTimeout(() => setSuccessMessage(''), 3000);
-    };
-
-    const handleEdit = (project) => {
-        setForm({ ...project });
-        setEditingProject(project);
-        setIsFormOpen(true);
-        setFormError('');
-    };
-
-    const handleDelete = (id) => {
-        const updated = projects.filter(p => p.id !== id);
-        saveToStorage(updated);
-        setConfirmDeleteId(null);
-        setSuccessMessage('Project deleted.');
-        setTimeout(() => setSuccessMessage(''), 3000);
-    };
-
-    const toggleVisibility = (id) => {
-        const updated = projects.map(p => p.id === id ? { ...p, visibility: p.visibility === 'public' ? 'private' : 'public' } : p);
-        saveToStorage(updated);
-    };
-
-    return (
-        <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif" }}>
-            <div style={{ width: '100%', maxWidth: '680px' }}>
-
-                {/* Header */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '30px' }}>
-                    <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#666', display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.9em', padding: 0 }}>
-                        ← Back
-                    </button>
-                    <h2 style={{ margin: 0, color: '#111', fontSize: '1.6em' }}>My Projects</h2>
-                </div>
-
-                {successMessage && (
-                    <div style={{ backgroundColor: 'rgba(40,167,69,0.1)', border: '1px solid #28a745', color: '#28a745', padding: '12px', borderRadius: '8px', marginBottom: '20px', textAlign: 'center', fontWeight: 'bold' }}>
-                        {successMessage}
-                    </div>
-                )}
-
-                {/* Add Project Button */}
-                <button
-                    onClick={() => { setForm(emptyForm); setEditingProject(null); setIsFormOpen(true); setFormError(''); }}
-                    style={{ width: '100%', padding: '14px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1em', marginBottom: '24px' }}
-                >
-                    + Add New Project
-                </button>
-
-                {/* Projects List */}
-                {projects.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '60px 20px', color: '#999', backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #eaeaea' }}>
-                        <p style={{ fontSize: '1.1em', margin: 0 }}>No projects yet. Add your first one!</p>
-                    </div>
-                ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        {projects.map(project => (
-                            <div key={project.id} style={{ backgroundColor: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #eaeaea', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                                    <div style={{ flex: 1 }}>
-                                        <h3 style={{ margin: '0 0 4px 0', color: '#111', fontSize: '1.1em' }}>{project.title}</h3>
-                                        <span style={{ fontSize: '0.82em', backgroundColor: 'rgba(0,86,179,0.08)', color: accentColor, padding: '3px 10px', borderRadius: '8px', fontWeight: 'bold' }}>{project.course}</span>
-                                    </div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: '12px' }}>
-                                        {/* Visibility Toggle */}
-                                        <button
-                                            onClick={() => toggleVisibility(project.id)}
-                                            style={{ fontSize: '0.75em', padding: '4px 10px', borderRadius: '8px', border: `1px solid ${project.visibility === 'public' ? '#28a745' : '#aaa'}`, backgroundColor: project.visibility === 'public' ? 'rgba(40,167,69,0.08)' : '#f9fafb', color: project.visibility === 'public' ? '#28a745' : '#666', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}
-                                        >
-                                            {project.visibility === 'public' ? '🌐 Public' : '🔒 Private'}
-                                        </button>
-                                        <button onClick={() => handleEdit(project)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: accentColor, fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>Edit</button>
-                                        <button onClick={() => setConfirmDeleteId(project.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc3545', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>Delete</button>
-                                    </div>
-                                </div>
-
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.88em', color: '#555' }}>
-                                    {project.programmingLanguages && <span>🛠 {project.programmingLanguages}</span>}
-                                    {project.githubLink && <a href={project.githubLink} target="_blank" rel="noreferrer" style={{ color: accentColor, textDecoration: 'none' }}>🔗 GitHub</a>}
-                                    {project.reportLink && <a href={project.reportLink} target="_blank" rel="noreferrer" style={{ color: accentColor, textDecoration: 'none' }}>📄 Project Report</a>}
-                                    {project.demoVideoLink && <a href={project.demoVideoLink} target="_blank" rel="noreferrer" style={{ color: accentColor, textDecoration: 'none' }}>🎬 Demo Video</a>}
-                                    
-                                    {/* Display Attached Thesis Draft */}
-                                    {project.course === 'Bachelor Project' && project.thesisDraft && (
-                                        <span style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px', color: '#10B981', fontWeight: 'bold' }}>
-                                            📄 Thesis Draft Attached ({project.thesisDraftName})
-                                        </span>
-                                    )}
-
-                                    <span style={{ color: '#aaa', fontSize: '0.85em', marginTop: '4px' }}>Created: {project.createdAt}</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-
-                {/* Form Modal */}
-                {isFormOpen && (
-                    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-                        <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '500px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
-                            <h3 style={{ margin: '0 0 20px 0', color: '#111' }}>{editingProject ? 'Edit Project' : 'Add New Project'}</h3>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Project Title *</label>
-                                    <input type="text" name="title" value={form.title} onChange={handleFormChange} placeholder="e.g. Smart Traffic Optimizer" style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
-                                </div>
-
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Course *</label>
-                                    <select name="course" value={form.course} onChange={handleFormChange} style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: form.course ? '#333' : '#999', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }}>
-                                        <option value="">Select a course</option>
-                                        <option value="Bachelor Project">Bachelor Project</option>
-                                        {allCourses.map(c => (
-                                            <option key={c.id} value={`${c.code}: ${c.name}`}>{c.code}: {c.name}</option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                {/* Dynamic Thesis Draft Field specifically for Bachelor Projects */}
-                                {form.course === 'Bachelor Project' && (
-                                    <div style={{ padding: '12px', border: '1px dashed #cbd5e1', borderRadius: '8px', backgroundColor: '#f8fafc' }}>
-                                        <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Thesis Draft (PDF) - Requirement</label>
-                                        
-                                        {/* Using actual File Reader implementation as requested */}
-                                        <input type="file" accept=".pdf" onChange={(e) => {
-                                            const file = e.target.files[0];
-                                            if (!file) return;
-                                            const reader = new FileReader();
-                                            reader.onloadend = () => {
-                                                setForm(prev => ({ ...prev, thesisDraft: reader.result, thesisDraftName: file.name }));
-                                            };
-                                            reader.readAsDataURL(file);
-                                        }} style={{ width: '100%', fontSize: '0.85em', color: '#666', boxSizing: 'border-box' }} />
-                                        
-                                        {form.thesisDraftName && <p style={{ margin: '8px 0 0 0', fontSize: '0.85em', color: '#10B981', fontWeight: 'bold' }}>📄 {form.thesisDraftName}</p>}
-                                    </div>
-                                )}
-
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Programming Languages</label>
-                                    <input type="text" name="programmingLanguages" value={form.programmingLanguages} onChange={handleFormChange} placeholder="e.g. Python, React, Node.js" style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
-                                </div>
-
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>GitHub Link</label>
-                                    <input type="text" name="githubLink" value={form.githubLink} onChange={handleFormChange} placeholder="https://github.com/..." style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
-                                </div>
-
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Project Report Link</label>
-                                    <input type="text" name="reportLink" value={form.reportLink} onChange={handleFormChange} placeholder="https://drive.google.com/..." style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
-                                </div>
-
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Demo Video Link</label>
-                                    <input type="text" name="demoVideoLink" value={form.demoVideoLink} onChange={handleFormChange} placeholder="https://youtube.com/..." style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
-                                </div>
-
-                                <div>
-                                    <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Visibility</label>
-                                    <select name="visibility" value={form.visibility} onChange={handleFormChange} style={{ width: '100%', padding: '11px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }}>
-                                        <option value="public">🌐 Public — visible to everyone</option>
-                                        <option value="private">🔒 Private — only visible to you</option>
-                                    </select>
-                                </div>
-
-                                {formError && (
-                                    <div style={{ backgroundColor: 'rgba(220,53,69,0.1)', border: '1px solid #dc3545', color: '#dc3545', padding: '10px', borderRadius: '8px', fontWeight: 'bold', fontSize: '0.88em' }}>
-                                        {formError}
-                                    </div>
-                                )}
-
-                                <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
-                                    <button onClick={() => { setIsFormOpen(false); setEditingProject(null); }} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
-                                    <button onClick={handleSubmit} style={{ flex: 1, padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
-                                        {editingProject ? 'Save Changes' : 'Create Project'}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Delete Confirm Modal */}
-                {confirmDeleteId && (
-                    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
-                        <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '380px', textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
-                            <div style={{ width: '52px', height: '52px', borderRadius: '50%', backgroundColor: 'rgba(220,53,69,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc3545', margin: '0 auto 16px' }}>
-                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M3 6h18"></path>
-                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                </svg>
-                            </div>
-                            <h3 style={{ margin: '0 0 10px 0', color: '#111' }}>Delete Project?</h3>
-                            <p style={{ color: '#666', fontSize: '0.9em', lineHeight: '1.5', marginBottom: '24px' }}>This will permanently delete the project. This action cannot be undone.</p>
-                            <div style={{ display: 'flex', gap: '10px' }}>
-                                <button onClick={() => setConfirmDeleteId(null)} style={{ flex: 1, padding: '11px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
-                                <button onClick={() => handleDelete(confirmDeleteId)} style={{ flex: 1, padding: '11px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Delete</button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u => 
+      u.email === user.email ? { ...u, profileData: profile } : u
     );
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    setError('');
+    setIsEditing(false);
+    setSuccessMessage('Profile permanently saved!');
+    setTimeout(() => setSuccessMessage(''), 3000);
+  };
+
+  const executeDelete = () => {
+    const clearedProfile = {
+      studentId: '',
+      faculty: '',
+      major: '',
+      skills: '',
+      linkedin: '',
+      status: 'Inactive'
+    };
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u =>
+      u.email === user.email ? { ...u, profileData: clearedProfile } : u
+    );
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    setProfile(clearedProfile);
+    setIsEditing(false);
+    setIsConfirmDeleteOpen(false);
+    setSuccessMessage('Portfolio information wiped.');
+    setTimeout(() => setSuccessMessage(''), 3000);
+  };
+
+  const removePic = () => {
+    const updatedProfile = { ...profile, profilePic: null };
+    setProfile(updatedProfile);
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u =>
+      u.email === user.email ? { ...u, profileData: updatedProfile } : u
+    );
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+  };
+
+  const displayEmail = user?.email || 'student@guc.edu.eg';
+  const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+  const currentUserData = existingUsers.find(u => u.email === user?.email);
+  const displayName = currentUserData?.firstName && currentUserData?.lastName
+    ? `${currentUserData.firstName} ${currentUserData.lastName}`
+    : displayEmail.split('@')[0].split('.').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '); 
+  
+  const accentColor = '#0056b3';
+
+  return (
+    <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif" }}>
+      
+      <div style={{ 
+        backgroundColor: '#ffffff', 
+        borderRadius: '24px', 
+        padding: '40px', 
+        width: '100%', 
+        maxWidth: '550px',
+        boxShadow: '0 4px 24px rgba(0,0,0,0.06)', 
+        border: '1px solid #eaeaea',
+        borderTop: `6px solid ${accentColor}`, 
+        textAlign: 'left',
+        boxSizing: 'border-box'
+      }}>
+        
+        {/* Header */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '20px', marginBottom: '30px', borderBottom: '1px solid #eaeaea', paddingBottom: '20px' }}>
+          
+          {/* Avatar + Remove below */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <div
+              style={{ position: 'relative', width: '70px', height: '70px', cursor: 'pointer' }}
+              onClick={() => document.getElementById('avatarInput').click()}
+              onMouseEnter={e => e.currentTarget.querySelector('.overlay').style.opacity = '1'}
+              onMouseLeave={e => e.currentTarget.querySelector('.overlay').style.opacity = '0'}
+            >
+              {profile.profilePic ? (
+                <img src={profile.profilePic} alt="Profile" style={{ width: '70px', height: '70px', borderRadius: '50%', objectFit: 'cover' }} />
+              ) : (
+                <div style={{ width: '70px', height: '70px', borderRadius: '50%', backgroundColor: 'rgba(0, 86, 179, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor }}>
+                  <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </div>
+              )}
+              <div className="overlay" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', borderRadius: '50%', backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+              <input id="avatarInput" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                  const updatedProfile = { ...profile, profilePic: reader.result };
+                  setProfile(updatedProfile);
+                  const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+                  const updatedUsers = existingUsers.map(u => u.email === user.email ? { ...u, profileData: updatedProfile } : u);
+                  localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+                };
+                reader.readAsDataURL(file);
+              }} />
+            </div>
+            {profile.profilePic && (
+              <span onClick={removePic} style={{ fontSize: '11px', color: '#dc3545', cursor: 'pointer', textDecoration: 'underline', marginTop: '6px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+                Remove photo
+              </span>
+            )}
+          </div>
+
+          {/* Name + Email */}
+          <div style={{ paddingTop: '8px' }}>
+            <h2 style={{ margin: '0 0 5px 0', color: '#111' }}>{displayName}</h2>
+            <p style={{ margin: '0', color: '#666', fontSize: '0.9em' }}>Student Portfolio | {displayEmail}</p>
+          </div>
+        </div>
+
+        {successMessage && (
+          <div style={{ backgroundColor: 'rgba(40, 167, 69, 0.1)', border: '1px solid #28a745', color: '#28a745', padding: '12px', borderRadius: '8px', marginBottom: '20px', textAlign: 'center', fontWeight: 'bold' }}>
+            {successMessage}
+          </div>
+        )}
+        
+        {error && (
+          <div style={{ backgroundColor: 'rgba(220, 53, 69, 0.1)', border: '1px solid #dc3545', color: '#dc3545', padding: '12px', borderRadius: '8px', marginBottom: '20px', textAlign: 'center', fontWeight: 'bold' }}>
+            {error}
+          </div>
+        )}
+
+        {isEditing ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            <div style={{ display: 'flex', gap: '15px' }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>GUC ID</label>
+                <input type="text" name="studentId" value={profile.studentId} onChange={handleChange} placeholder="e.g. 61-9282" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Status</label>
+                <select name="status" value={profile.status} onChange={handleChange} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }}>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Faculty</label>
+              <input type="text" name="faculty" value={profile.faculty} onChange={handleChange} placeholder="e.g. Engineering" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Major</label>
+              <input type="text" name="major" value={profile.major} onChange={handleChange} placeholder="e.g. Computer Science" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Top Skills</label>
+              <input type="text" name="skills" value={profile.skills} onChange={handleChange} placeholder="e.g. Java, React, SQL" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+            </div>
+            <div>
+              <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>LinkedIn URL (Acts as CV)</label>
+              <input type="text" name="linkedin" value={profile.linkedin} onChange={handleChange} placeholder="linkedin.com/in/username" style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+            </div>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
+              <button onClick={saveProfile} style={{ flex: 1, padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Save Changes</button>
+              <button onClick={() => { setIsEditing(false); setError(''); }} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
+            </div>
+            <button onClick={() => setIsConfirmDeleteOpen(true)} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', marginTop: '10px', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", transition: '0.2s' }}>
+              Remove Portfolio Data
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea', alignItems: 'center' }}>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>Status</span>
+              <span style={{ fontWeight: 'bold', fontSize: '0.85em', padding: '6px 12px', borderRadius: '12px', backgroundColor: profile.status === 'Active' ? 'rgba(40, 167, 69, 0.15)' : 'rgba(220, 53, 69, 0.15)', color: profile.status === 'Active' ? '#198754' : '#dc3545' }}>
+                {profile.status || 'Unknown'}
+              </span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea' }}>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>GUC ID</span>
+              <span style={{ fontWeight: 'normal', color: profile.studentId ? '#555' : '#999', fontFamily: 'monospace', fontSize: '1.1em' }}>{profile.studentId || 'Not specified'}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea' }}>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>Faculty</span>
+              <span style={{ fontWeight: 'normal', color: profile.faculty ? '#555' : '#999' }}>{profile.faculty || 'Not specified'}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea' }}>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>Major</span>
+              <span style={{ fontWeight: 'normal', color: profile.major ? '#555' : '#999' }}>{profile.major || 'Not specified'}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea' }}>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>Skills</span>
+              <span style={{ fontWeight: 'normal', textAlign: 'right', color: profile.skills ? '#555' : '#999' }}>{profile.skills || 'Not specified'}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea' }}>
+              <span style={{ color: '#333', fontWeight: 'bold' }}>LinkedIn (CV)</span>
+              {profile.linkedin ? (
+                <a href={profile.linkedin.startsWith('http') ? profile.linkedin : `https://${profile.linkedin}`} target="_blank" rel="noreferrer" style={{ color: accentColor, textDecoration: 'none', fontWeight: 'normal' }}>{profile.linkedin}</a>
+              ) : (
+                <span style={{ color: '#999' }}>Not provided</span>
+              )}
+            </div>
+          <button onClick={() => setCurrentView('student-projects')} style={{ marginTop: '20px', padding: '12px', backgroundColor: '#f9fafb', color: accentColor, border: `1px solid ${accentColor}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+              My Projects
+            </button>
+            <button onClick={() => setIsEditing(true)} style={{ marginTop: '10px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+              Edit Portfolio
+            </button>
+          </div>
+        )}
+
+       <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #eaeaea' }}>
+          <button onClick={onLogout} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '1em', fontFamily: "'Space Grotesk', sans-serif" }}>
+            Log Out
+          </button>
+        </div>
+        
+      </div>
+    {isConfirmDeleteOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
+            <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(220, 53, 69, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc3545', margin: '0 auto 20px' }}>
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+              </svg>
+            </div>
+            <h3 style={{ marginTop: 0, marginBottom: '10px', color: '#111' }}>Remove Portfolio Data?</h3>
+            <p style={{ color: '#666', marginBottom: '25px', fontSize: '0.95em', lineHeight: '1.5' }}>
+              Are you sure you want to completely remove your portfolio information? This action cannot be undone.
+            </p>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button onClick={() => setIsConfirmDeleteOpen(false)} style={{ flex: 1, padding: '12px', border: '1px solid #ddd', backgroundColor: '#ffffff', color: '#333', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
+              <button onClick={executeDelete} style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: '#dc3545', color: 'white', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Remove</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
-export default StudentProjects;
+export default StudentProfile;
