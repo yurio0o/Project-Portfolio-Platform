@@ -51,9 +51,27 @@ function Navbar({ user, setCurrentView, currentView }) {
           );
         })}
 
-        {user ? (
+        {user && user.role === 'Employer' && (
           <span
-            onClick={() => setCurrentView('profile')}
+            onClick={() => setCurrentView('manage-internships')}
+            style={{
+              color: currentView === 'manage-internships' ? '#6366F1' : '#555',
+              cursor: 'pointer',
+              fontWeight: currentView === 'manage-internships' ? 'bold' : '500',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              backgroundColor: currentView === 'manage-internships' ? 'rgba(99,102,241,0.08)' : 'transparent',
+              border: currentView === 'manage-internships' ? '1px solid rgba(99,102,241,0.2)' : '1px solid transparent',
+              transition: 'all 0.2s'
+            }}
+          >
+            My Jobs
+          </span>
+        )}
+
+        {user ? (
+          <span
+            onClick={() => setCurrentView('profile')}
             style={{
               color: currentView === 'profile' ? '#6366F1' : '#555',
               cursor: 'pointer',
