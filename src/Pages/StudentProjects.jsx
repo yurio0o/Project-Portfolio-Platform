@@ -45,9 +45,22 @@ function StudentProjects({ user, onBack }) {
         setFormError('');
     };
 
+    const isValidUrl = (string) => {
+        try {
+            new URL(string);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    };
+
     const handleSubmit = () => {
         if (!form.title.trim()) { setFormError('Project title is required.'); return; }
         if (!form.course) { setFormError('Please select a course.'); return; }
+
+        if (form.githubLink && !isValidUrl(form.githubLink)) { setFormError('Please enter a valid GitHub URL (including http/https).'); return; }
+        if (form.reportLink && !isValidUrl(form.reportLink)) { setFormError('Please enter a valid Project Report URL (including http/https).'); return; }
+        if (form.demoVideoLink && !isValidUrl(form.demoVideoLink)) { setFormError('Please enter a valid Demo Video URL (including http/https).'); return; }
 
         let updatedProjects = [...projects];
 

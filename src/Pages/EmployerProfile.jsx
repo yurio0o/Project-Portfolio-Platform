@@ -2,13 +2,12 @@ import React, { useState, useEffect } from 'react';
 
 function EmployerProfile({ user, onLogout }) {
   // 1. OFFICIAL PROFILE (Commercial Register removed)
-  const [profile, setProfile] = useState({
+ const [profile, setProfile] = useState({
     companyName: '',
     biography: '',
     address: '',
     contactInfo: '',
-    mapLocation: '',
-    verificationPdf: null
+    mapLocation: ''
   });
 
   // 2. SCRATCHPAD 
@@ -28,20 +27,17 @@ function EmployerProfile({ user, onLogout }) {
       const currentUser = existingUsers.find(u => u.email === user.email);
       
       if (currentUser) {
-        const registeredName = currentUser.companyName || currentUser.name || currentUser.username || '';
-        const registeredVerificationPdf = currentUser.verificationPdf|| null;
+       const registeredName = currentUser.companyName || currentUser.name || currentUser.username || '';
         
         if (currentUser.employerData) {
           setProfile({
             ...currentUser.employerData,
-            companyName: currentUser.employerData.companyName || registeredName,
-            verificationPdf: currentUser.employerData.verificationPdf || registeredVerificationPdf
+            companyName: currentUser.employerData.companyName || registeredName
           });
         } else {
           setProfile(prev => ({ 
             ...prev, 
-            companyName: registeredName,
-            verificationPdf: registeredVerificationPdf
+            companyName: registeredName
           }));
         }
       }
@@ -57,12 +53,7 @@ function EmployerProfile({ user, onLogout }) {
     setDraftProfile({ ...draftProfile, [e.target.name]: e.target.value });
   };
 
-  const handleFileUpload = (e, documentType) => {
-    const file = e.target.files[0];
-    if (file) {
-      setDraftProfile({ ...draftProfile, [documentType]: file.name });
-    }
-  };
+  
 
   const openMapModal = () => {
     setIsMapModalOpen(true);
@@ -104,8 +95,7 @@ function EmployerProfile({ user, onLogout }) {
       biography: '', 
       address: '', 
       contactInfo: '', 
-      mapLocation: '',
-      verificationPdf: null
+      mapLocation: ''
     };
 
     const updatedUsers = existingUsers.map(u => 
@@ -226,22 +216,7 @@ function EmployerProfile({ user, onLogout }) {
               </div>
             </div>
 
-            {/* UPDATED: Verification PDF Upload (Tax ID Only) */}
-            <div style={{ padding: '15px', border: '1px dashed #cbd5e1', borderRadius: '8px', backgroundColor: '#f8fafc' }}>
-              <label style={{ display: 'block', marginBottom: '12px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Verification PDF</label>
-              
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <button type="button" onClick={() => document.getElementById('verificationPdfInput').click()} style={{ padding: '8px 12px', backgroundColor: '#e2e8f0', color: '#333', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '0.85em', fontWeight: 'bold' }}>
-                    Upload Verification PDF
-                  </button>
-                  <span style={{ fontSize: '0.85em', color: draftProfile.verificationPdf ? '#111' : '#666', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '200px' }}>
-                    {draftProfile.verificationPdf || 'No file selected'}
-                  </span>
-                  <input id="verificationPdfInput" type="file" accept=".pdf,.jpg,.png" style={{ display: 'none' }} onChange={(e) => handleFileUpload(e, 'verificationPdf')} />
-                </div>
-              </div>
-            </div>
+           
             
             <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
               <button onClick={saveProfile} style={{ flex: 1, padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Save Company Profile</button>
@@ -284,19 +259,7 @@ function EmployerProfile({ user, onLogout }) {
               )}
             </div>
 
-            {/* UPDATED: Verification PDF Display (Tax ID Only) */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea', alignItems: 'flex-start' }}>
-              <span style={{ color: '#333', fontWeight: 'bold' }}>Verification PDF</span>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
-                {profile.verificationPdf ? (
-                  <span style={{ fontSize: '0.85em', backgroundColor: '#f1f5f9', color: '#475569', padding: '4px 10px', borderRadius: '6px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    📄 {profile.verificationPdf}
-                  </span>
-                ) : (
-                  <span style={{ color: '#999', fontSize: '0.85em' }}>Tax ID missing</span>
-                )}
-              </div>
-            </div>
+            
             
             <button onClick={handleEditClick} style={{ marginTop: '20px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
               Edit Company Profile

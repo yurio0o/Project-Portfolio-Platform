@@ -34,7 +34,7 @@ function App() {
   return (
     <div style={{ backgroundColor: '#f9fafb', minHeight: '100vh', fontFamily: "'Space Grotesk', sans-serif" }}>
       
-      <Navbar user={user} setCurrentView={setCurrentView} />
+      <Navbar user={user} setCurrentView={setCurrentView} currentView={currentView} />
 
       <main>
         {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
