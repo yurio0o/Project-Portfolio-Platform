@@ -14,6 +14,7 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
   const [successMessage, setSuccessMessage] = useState('');
   const [error, setError] = useState('');
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
+    const [notifRefresh, setNotifRefresh] = useState(0);
 
   useEffect(() => {
     if (user && user.email) {
@@ -81,7 +82,14 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
     );
     localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
   };
-
+  const markAllRead = () => {
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u =>
+      u.email === user.email ? { ...u, notifications: (u.notifications || []).map(n => ({ ...n, isRead: true })) } : u
+    );
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    setNotifRefresh(k => k + 1);
+  };
   const displayEmail = user?.email || 'student@guc.edu.eg';
   const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
   const currentUserData = existingUsers.find(u => u.email === user?.email);
@@ -90,7 +98,19 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
     : displayEmail.split('@')[0].split('.').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '); 
   
   const accentColor = '#0056b3';
-
+  // REQ 89 + 90: fresh read so notifRefresh triggers re-computation
+  const _freshUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+  const _freshMe = _freshUsers.find(u => u.email === user?.email);
+  const unreadNotifications = (_freshMe?.notifications || []).filter(n => !n.isRead);
+  const myApplications = _freshMe?.applications || [];
+  const _allInternships = JSON.parse(localStorage.getItem('guc_internships')) || [];
+  const completedInternships = myApplications
+    .filter(app => app.status === 'Accepted')
+    .map(app => {
+      const internship = _allInternships.find(i => i.id === app.internshipId);
+      return internship?.isCompleted ? { title: app.title, companyName: app.companyName, duration: internship.duration } : null;
+    })
+    .filter(Boolean);
   return (
     <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif" }}>
       
@@ -286,8 +306,35 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
                 </div>
               </div>
             </div>
+                        
+            {unreadNotifications.length > 0 && (
+              <div style={{ marginTop: '15px', padding: '16px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                  <span style={{ fontWeight: 'bold', color: '#92400e', fontSize: '0.95em' }}>🔔 Notifications ({unreadNotifications.length})</span>
+                  <button onClick={markAllRead} style={{ background: 'none', border: 'none', color: '#d97706', cursor: 'pointer', fontSize: '0.8em', fontWeight: '600' }}>Mark all read</button>
+                </div>
+                {unreadNotifications.slice(0, 3).map(n => (
+                  <div key={n.id} style={{ padding: '8px 0', borderBottom: '1px solid #fde68a', fontSize: '0.88em', color: n.type === 'accepted' ? '#166534' : '#991b1b', lineHeight: '1.4' }}>
+                    {n.message}
+                    <div style={{ fontSize: '0.8em', color: '#78716c', marginTop: '2px' }}>{new Date(n.date).toLocaleDateString()}</div>
+                  </div>
+                ))}
+              </div>
+            )}
 
-            <button 
+            
+            {completedInternships.length > 0 && (
+              <div style={{ marginTop: '15px', padding: '16px', backgroundColor: '#f0fdf4', border: '1px solid #86efac', borderRadius: '12px' }}>
+                <div style={{ fontWeight: 'bold', color: '#15803d', fontSize: '0.95em', marginBottom: '10px' }}>✓ Completed Internships</div>
+                {completedInternships.map((item, i) => (
+                  <div key={i} style={{ padding: '8px 0', borderBottom: i < completedInternships.length - 1 ? '1px solid #bbf7d0' : 'none' }}>
+                    <div style={{ fontWeight: '600', color: '#0f172a', fontSize: '0.95em' }}>{item.title}</div>
+                    <div style={{ color: '#475569', fontSize: '0.85em' }}>{item.companyName}{item.duration ? ` · ${item.duration}` : ''}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+             <button
               onClick={() => setIsEditing(true)} 
               style={{ marginTop: '15px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}
             >
