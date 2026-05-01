@@ -346,11 +346,11 @@ function ManageInternshipsE({ user, onBack }) {
                           </div>
                           <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                             <span style={{ fontSize: '0.8em', padding: '4px 12px', borderRadius: '20px', fontWeight: '700', backgroundColor: sc.bg, color: sc.color, border: `1px solid ${sc.border}` }}>{applicant.status}</span>
-                            <select value={applicant.status} onChange={e => handleUpdateStatus(applicant.email, e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '0.85em', cursor: 'pointer', backgroundColor: 'white', fontFamily: "'Space Grotesk', sans-serif" }}>
-                              <option value="Pending">Pending</option>
-                              <option value="Nominated">Nominated</option>
-                              <option value="Accepted">Accepted</option>
-                              <option value="Rejected">Rejected</option>
+                            <select value={applicant.status} onChange={e => handleUpdateStatus(applicant.email, e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: '1px solid #e2e8f0', fontSize: '0.85em', cursor: 'pointer', backgroundColor: 'white', color: '#1e293b', fontFamily: "'Space Grotesk', sans-serif" }}>
+                              <option value="Pending" style={{ color: '#1e293b' }}>Pending</option>
+                              <option value="Nominated" style={{ color: '#1e293b' }}>Nominated</option>
+                              <option value="Accepted" style={{ color: '#1e293b' }}>Accepted</option>
+                              <option value="Rejected" style={{ color: '#1e293b' }}>Rejected</option>
                             </select>
                           </div>
                         </div>
