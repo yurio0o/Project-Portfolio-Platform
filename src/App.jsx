@@ -19,6 +19,7 @@ import InstructorSidebar from './Components/Instructorsidebar';
 import ManageInternshipsE from './Pages/ManageInternshipsE';
 import StudentInternshipSearch from './Pages/StudentInternshipSearch';
 import HomeInstructor from './Pages/HomeInstructor';
+import Settings from './Pages/Settings';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
@@ -41,6 +42,9 @@ function App() {
       {!(user?.role === 'Course Instructor') && <Navbar user={user} setCurrentView={setCurrentView} currentView={currentView} />}
 
       <main>
+        {currentView === 'settings' && user && (
+  <Settings user={user} />
+)}
         {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
 
         {currentView === 'login' && (
