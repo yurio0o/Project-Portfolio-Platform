@@ -15,8 +15,10 @@ import CourseManagement from './Pages/CourseManagement';
 import InstructorSearch from './Pages/InstructorSearch';
 import PublicInstructorProfile from './Pages/PublicInstructorProfile';
 import StudentProjects from './Pages/StudentProjects';
+import InstructorSidebar from './Components/Instructorsidebar';
 import ManageInternshipsE from './Pages/ManageInternshipsE';
 import StudentInternshipSearch from './Pages/StudentInternshipSearch';
+import HomeInstructor from './Pages/HomeInstructor';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
@@ -36,7 +38,7 @@ function App() {
   return (
     <div style={{ backgroundColor: '#f9fafb', minHeight: '100vh', fontFamily: "'Space Grotesk', sans-serif" }}>
       
-      <Navbar user={user} setCurrentView={setCurrentView} currentView={currentView} />
+      {!(user?.role === 'Course Instructor') && <Navbar user={user} setCurrentView={setCurrentView} currentView={currentView} />}
 
       <main>
         {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
@@ -48,6 +50,14 @@ function App() {
         {currentView === 'register' && <Register onSwitchToLogin={() => setCurrentView('login')} />}
 
         {currentView === 'forgotPassword' && <ForgotPassword onBackToLogin={() => setCurrentView('login')} />}
+
+          {/* Student/Instructor Home Page */}
+  {currentView === 'student-home' && user && (
+    <HomeInstructor user={user} />
+  )}
+
+  {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} />}
+  {/* ... the rest of your views ... */}
 
         {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} />}
 
@@ -70,21 +80,26 @@ function App() {
         )}
 
         
-        {/* Student Internship Search */}
-          {currentView === 'search-internships' && user && user.role === 'Student' && (
-          <StudentInternshipSearch 
-           user={user} 
-            setCurrentView={setCurrentView} 
-                />
-        )}
+       {/* Internship Search - Accessible by Students and Instructors */}
+{currentView === 'search-internships' && user && (user.role === 'Student' || user.role === 'Course Instructor') && (
+  <StudentInternshipSearch 
+    user={user} 
+    setCurrentView={setCurrentView} 
+  />
+)}
         {currentView === 'profile' && user && (
           <>
             {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} />}
+            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
           </>
         )}
+
+{/* Instructor sidebar - shows whenever an instructor is logged in and not on basic auth pages */}
+{user?.role === 'Course Instructor' && !['home', 'login', 'register', 'forgotPassword'].includes(currentView) && (
+  <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} />
+)}
       </main>
     </div>
   );
