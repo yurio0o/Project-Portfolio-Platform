@@ -96,7 +96,7 @@ function App() {
           />
         )}
 
-        {currentView === 'my-invitations' && user && (
+        {(currentView === 'my-invitations' || currentView === 'notifications') && user && (
           <MyInvitations
             user={user}
             onBack={() => setCurrentView('profile')}
@@ -123,7 +123,7 @@ function App() {
         )}
 
         {user?.role === 'Course Instructor' && !['home', 'login', 'register', 'forgotPassword'].includes(currentView) && (
-          <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} />
+          <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
         )}
       </main>
     </div>

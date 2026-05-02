@@ -16,6 +16,8 @@ function Projects({ user, setCurrentView }) {
         // Req 24: only the final draft is visible publicly
         const finalDraft = (p.thesisDrafts || []).find(d => d.isFinal)
           || (p.thesisDraft ? { data: p.thesisDraft, name: p.thesisDraftName || 'thesis.pdf' } : null);
+        const ratings = p.ratings || [];
+        const avgRating = ratings.length ? Math.round((ratings.reduce((s, r) => s + r.stars, 0) / ratings.length) * 10) / 10 : null;
         return {
           id: p.id,
           title: p.title,
@@ -28,6 +30,8 @@ function Projects({ user, setCurrentView }) {
           demoVideoLink: p.demoVideoLink,
           reportLink: p.reportLink,
           finalDraft,
+          avgRating,
+          ratingCount: ratings.length,
         };
       })
     );
@@ -140,6 +144,21 @@ function Projects({ user, setCurrentView }) {
                     {tag}
                   </span>
                 ))}
+              </div>
+
+              {/* Public rating display */}
+              <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {project.avgRating ? (
+                  <>
+                    {[1,2,3,4,5].map(s => (
+                      <span key={s} style={{ fontSize: '1em', color: Math.round(project.avgRating) >= s ? '#f59e0b' : '#d1d5db', lineHeight: 1 }}>★</span>
+                    ))}
+                    <span style={{ color: '#92400e', fontSize: '0.78em', fontWeight: 'bold' }}>{project.avgRating}/5</span>
+                    <span style={{ color: '#aaa', fontSize: '0.75em' }}>({project.ratingCount} {project.ratingCount === 1 ? 'rating' : 'ratings'})</span>
+                  </>
+                ) : (
+                  <span style={{ color: '#ccc', fontSize: '0.78em', fontStyle: 'italic' }}>Not yet rated</span>
+                )}
               </div>
 
               {/* Employer: Save student to favorites */}
