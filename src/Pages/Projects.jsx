@@ -9,20 +9,25 @@ function Projects({ user, setCurrentView }) {
   const realProjects = allUsers
     .filter(u => u.role === 'Student' && u.projects)
     .flatMap(u => u.projects
-      .filter(p => p.visibility === 'public')
-      .map(p => ({
-        id: p.id,
-        title: p.title,
-        author: u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email,
-        course: p.course,
-        tags: p.programmingLanguages ? p.programmingLanguages.split(',').map(l => l.trim()) : [],
-        description: [p.githubLink ? '🔗 GitHub' : '', p.demoVideoLink ? '🎬 Demo available' : ''].filter(Boolean).join(' · ') || 'No description provided.',
-        githubLink: p.githubLink,
-        demoVideoLink: p.demoVideoLink,
-        reportLink: p.reportLink,
-        thesisDraft: p.thesisDraft,
-        thesisDraftName: p.thesisDraftName
-      }))
+      // Req 20: only public projects; Req 22: only those marked to show on portfolio
+      .filter(p => p.visibility === 'public' && p.showOnPortfolio !== false)
+      .map(p => {
+        // Req 24: only the final draft is visible publicly
+        const finalDraft = (p.thesisDrafts || []).find(d => d.isFinal)
+          || (p.thesisDraft ? { data: p.thesisDraft, name: p.thesisDraftName || 'thesis.pdf' } : null);
+        return {
+          id: p.id,
+          title: p.title,
+          author: u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email,
+          course: p.course,
+          tags: p.programmingLanguages ? p.programmingLanguages.split(',').map(l => l.trim()) : [],
+          description: [p.githubLink ? '🔗 GitHub' : '', p.demoVideoLink ? '🎬 Demo available' : ''].filter(Boolean).join(' · ') || 'No description provided.',
+          githubLink: p.githubLink,
+          demoVideoLink: p.demoVideoLink,
+          reportLink: p.reportLink,
+          finalDraft,
+        };
+      })
     );
 
   // Use dummy data only if the student has created no projects at all
@@ -116,14 +121,14 @@ function Projects({ user, setCurrentView }) {
                 ))}
               </div>
 
-              {/* Requirement 24: Instructor Download Authorization */}
-              {project.course === 'Bachelor Project' && project.thesisDraft && user?.role === 'Course Instructor' && (
+              {/* Req 24: Only the final draft is downloadable by instructors */}
+              {project.course === 'Bachelor Project' && project.finalDraft && user?.role === 'Course Instructor' && (
                   <button
                       onClick={(e) => {
-                          e.stopPropagation(); // Prevents triggering any potential card click events later
+                          e.stopPropagation();
                           const link = document.createElement('a');
-                          link.href = project.thesisDraft;
-                          link.download = project.thesisDraftName || 'Thesis_Draft.pdf';
+                          link.href = project.finalDraft.data;
+                          link.download = project.finalDraft.name || 'Thesis_Draft.pdf';
                           document.body.appendChild(link);
                           link.click();
                           document.body.removeChild(link);

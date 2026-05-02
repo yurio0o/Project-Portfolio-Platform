@@ -1,3 +1,64 @@
+export const MOCK_INVITATIONS = [
+  {
+    id: 1,
+    projectId: 1,
+    projectTitle: 'AI Traffic Optimizer',
+    fromEmail: 'omar.tarek@student.guc.edu.eg',
+    fromName: 'Omar Tarek',
+    toEmail: 'maya.elnaggar@student.guc.edu.eg',
+    toName: 'Maya Elnaggar',
+    role: 'Collaborator',
+    status: 'Pending'
+  },
+  {
+    id: 2,
+    projectId: 1,
+    projectTitle: 'AI Traffic Optimizer',
+    fromEmail: 'omar.tarek@student.guc.edu.eg',
+    fromName: 'Omar Tarek',
+    toEmail: 'dr.ahmed@guc.edu.eg',
+    toName: 'Dr. Ahmed Hassan',
+    role: 'Course Instructor',
+    status: 'Accepted'
+  }
+];
+
+export const MOCK_TASKS = [
+  {
+    id: 1,
+    projectId: 1,
+    title: 'Build the login page',
+    description: 'Implement login screen with email validation',
+    assignedTo: 'maya.elnaggar@student.guc.edu.eg',
+    status: 'Completed',
+    deadline: '2026-04-20',
+    order: 1,
+    instructorComment: ''
+  },
+  {
+    id: 2,
+    projectId: 1,
+    title: 'Connect to backend API',
+    description: 'Integrate REST endpoints for user authentication',
+    assignedTo: 'omar.tarek@student.guc.edu.eg',
+    status: 'Pending',
+    deadline: '2026-05-01',
+    order: 2,
+    instructorComment: ''
+  },
+  {
+    id: 3,
+    projectId: 1,
+    title: 'Write project documentation',
+    description: 'Document all components and their props',
+    assignedTo: 'maya.elnaggar@student.guc.edu.eg',
+    status: 'Postponed',
+    deadline: '2026-05-05',
+    order: 3,
+    instructorComment: ''
+  }
+];
+
 export const MOCK_PROJECTS = [
     {
         id: 1,

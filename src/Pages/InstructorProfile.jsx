@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-function InstructorProfile({ user }) {
+function InstructorProfile({ user, setCurrentView }) {
     const [profile, setProfile] = useState(() => {
         const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
         const currentUser = existingUsers.find(u => u.email === user?.email);
@@ -355,6 +355,11 @@ setTimeout(() => setNotification(null), 4000);
                             <h4 style={{ margin: '0 0 8px 0', color: '#333', fontWeight: 'bold', fontSize: '0.95em', borderBottom: '1px dashed #eaeaea', paddingBottom: '5px' }}>Research Interests</h4>
                             <p style={{ margin: '0', color: profile.researchInterests ? '#555' : '#999', fontWeight: 'normal', lineHeight: '1.6' }}>{profile.researchInterests || 'Not specified'}</p>
                         </div>
+                        {setCurrentView && (
+                            <button onClick={() => setCurrentView('my-invitations')} style={{ marginTop: '10px', padding: '12px', backgroundColor: '#f9fafb', color: '#6366f1', border: '1px solid #6366f1', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                My Invitations
+                            </button>
+                        )}
                         <button onClick={() => setIsEditing(true)} style={{ marginTop: '10px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
                             Edit Profile & Courses
                         </button>

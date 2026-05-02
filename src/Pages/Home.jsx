@@ -1,6 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { seedTestData } from '../utils/seedTestData';
 
 function Home({ setCurrentView }) {
+  const [seeded, setSeeded] = useState(false);
+
+  const handleSeed = () => {
+    seedTestData();
+    setSeeded(true);
+    setTimeout(() => setSeeded(false), 3000);
+  };
   // Dummy data for the "Top Rated" projects
   const featuredProjects = [
     { id: 1, title: 'AI Traffic Optimizer', author: 'Youssef Ahmed', faculty: 'MET'},
@@ -88,6 +96,35 @@ function Home({ setCurrentView }) {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Dev seed panel */}
+      <div style={{ marginTop: '60px', padding: '24px', backgroundColor: '#ffffff', borderRadius: '16px', border: '1px dashed #d1d5db', textAlign: 'center' }}>
+        <p style={{ margin: '0 0 6px 0', color: '#888', fontSize: '0.82em', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Testing / Dev</p>
+        <p style={{ margin: '0 0 14px 0', color: '#555', fontSize: '0.9em' }}>
+          Seed localStorage with three ready-to-use test accounts (safe to re-run — only replaces seed users).
+        </p>
+        <button
+          onClick={handleSeed}
+          style={{ padding: '10px 24px', backgroundColor: seeded ? '#10B981' : '#6366f1', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.9em', transition: 'background-color 0.3s' }}
+        >
+          {seeded ? '✓ Test Data Loaded!' : 'Load Test Data'}
+        </button>
+        {seeded && (
+          <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            {[
+              { label: 'Student (Creator)',     email: 'omar@student.guc.edu.eg',  role: 'Student' },
+              { label: 'Student (Collaborator)', email: 'maya@student.guc.edu.eg', role: 'Student' },
+              { label: 'Course Instructor',      email: 'dr.ahmed@guc.edu.eg',     role: 'Instructor' },
+            ].map(u => (
+              <div key={u.email} style={{ padding: '10px 16px', backgroundColor: '#f9fafb', borderRadius: '10px', border: '1px solid #e5e7eb', textAlign: 'left', minWidth: '220px' }}>
+                <div style={{ fontWeight: 'bold', color: '#111', fontSize: '0.85em' }}>{u.label}</div>
+                <div style={{ color: '#555', fontSize: '0.82em', fontFamily: 'monospace', marginTop: '2px' }}>{u.email}</div>
+                <div style={{ color: '#888', fontSize: '0.78em', marginTop: '2px' }}>Password: <span style={{ fontFamily: 'monospace', color: '#333' }}>Test1234</span></div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
     </div>

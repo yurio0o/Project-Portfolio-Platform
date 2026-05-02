@@ -15,11 +15,14 @@ import CourseManagement from './Pages/CourseManagement';
 import InstructorSearch from './Pages/InstructorSearch';
 import PublicInstructorProfile from './Pages/PublicInstructorProfile';
 import StudentProjects from './Pages/StudentProjects';
+import ProjectDetail from './Pages/ProjectDetail';
+import MyInvitations from './Pages/MyInvitations';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
-  const [user, setUser] = useState(null); 
+  const [user, setUser] = useState(null);
   const [viewedInstructor, setViewedInstructor] = useState(null);
+  const [selectedProject, setSelectedProject] = useState(null); // { projectId, ownerEmail }
 
   const handleLogin = (email, role) => {
     setUser({ email, role });
@@ -66,14 +69,37 @@ function App() {
           />
         )}
 
-       {currentView === 'student-projects' && user && (
-          <StudentProjects user={user} onBack={() => setCurrentView('profile')} />
+        {currentView === 'student-projects' && user && (
+          <StudentProjects
+            user={user}
+            onBack={() => setCurrentView('profile')}
+            setCurrentView={setCurrentView}
+            setSelectedProject={setSelectedProject}
+          />
+        )}
+
+        {currentView === 'project-detail' && user && selectedProject && (
+          <ProjectDetail
+            projectId={selectedProject.projectId}
+            ownerEmail={selectedProject.ownerEmail}
+            user={user}
+            onBack={() => setCurrentView(selectedProject.ownerEmail === user.email ? 'student-projects' : 'my-invitations')}
+          />
+        )}
+
+        {currentView === 'my-invitations' && user && (
+          <MyInvitations
+            user={user}
+            onBack={() => setCurrentView('profile')}
+            setCurrentView={setCurrentView}
+            setSelectedProject={setSelectedProject}
+          />
         )}
 
         {currentView === 'profile' && user && (
           <>
             {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} />}
+            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} />}
           </>

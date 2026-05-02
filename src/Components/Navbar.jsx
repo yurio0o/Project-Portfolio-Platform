@@ -1,6 +1,12 @@
 import React from 'react';
 
 function Navbar({ user, setCurrentView, currentView }) {
+  const unreadCount = React.useMemo(() => {
+    if (!user?.email) return 0;
+    const notifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    return notifs.filter(n => n.toEmail === user.email && !n.read).length;
+  }, [user, currentView]);
+
   return (
     <nav style={{ 
       display: 'flex', 
@@ -50,6 +56,32 @@ function Navbar({ user, setCurrentView, currentView }) {
             </span>
           );
         })}
+
+        {(user?.role === 'Student' || user?.role === 'Course Instructor') && (
+          <span
+            onClick={() => setCurrentView('my-invitations')}
+            style={{
+              color: currentView === 'my-invitations' ? '#6366F1' : '#555',
+              cursor: 'pointer',
+              fontWeight: currentView === 'my-invitations' ? 'bold' : '500',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              backgroundColor: currentView === 'my-invitations' ? 'rgba(99,102,241,0.08)' : 'transparent',
+              border: currentView === 'my-invitations' ? '1px solid rgba(99,102,241,0.2)' : '1px solid transparent',
+              transition: 'all 0.2s',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
+          >
+            Invitations
+            {unreadCount > 0 && (
+              <span style={{ backgroundColor: '#dc3545', color: 'white', fontSize: '0.7em', padding: '1px 6px', borderRadius: '10px', fontWeight: 'bold' }}>
+                {unreadCount}
+              </span>
+            )}
+          </span>
+        )}
 
         {user ? (
           <span

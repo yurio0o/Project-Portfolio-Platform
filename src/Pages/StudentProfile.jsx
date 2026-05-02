@@ -248,6 +248,9 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
           <button onClick={() => setCurrentView('student-projects')} style={{ marginTop: '20px', padding: '12px', backgroundColor: '#f9fafb', color: accentColor, border: `1px solid ${accentColor}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
               My Projects
             </button>
+            <button onClick={() => setCurrentView('my-invitations')} style={{ marginTop: '8px', padding: '12px', backgroundColor: '#f9fafb', color: '#6366f1', border: '1px solid #6366f1', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+              My Invitations
+            </button>
             <button onClick={() => setIsEditing(true)} style={{ marginTop: '10px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
               Edit Portfolio
             </button>
