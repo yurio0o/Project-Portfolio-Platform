@@ -3,6 +3,7 @@ import { MOCK_PROJECTS } from '../DummyData/dummy.jsx';
 
 function Projects({ user, setCurrentView }) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [favoriteToggle, setFavoriteToggle] = useState(0);
 
   // Load public projects from all students in localStorage
   const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
@@ -19,6 +20,7 @@ function Projects({ user, setCurrentView }) {
           id: p.id,
           title: p.title,
           author: u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email,
+          authorEmail: u.email,
           course: p.course,
           tags: p.programmingLanguages ? p.programmingLanguages.split(',').map(l => l.trim()) : [],
           description: [p.githubLink ? '🔗 GitHub' : '', p.demoVideoLink ? '🎬 Demo available' : ''].filter(Boolean).join(' · ') || 'No description provided.',
@@ -29,6 +31,25 @@ function Projects({ user, setCurrentView }) {
         };
       })
     );
+
+  const getEmployerFavorites = () => {
+    if (!user || user.role !== 'Employer') return [];
+    const users = JSON.parse(localStorage.getItem('guc_users')) || [];
+    return users.find(u => u.email === user.email)?.favorites || [];
+  };
+
+  const toggleFavorite = (studentEmail) => {
+    const users = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updated = users.map(u => {
+      if (u.email === user.email) {
+        const favs = u.favorites || [];
+        return { ...u, favorites: favs.includes(studentEmail) ? favs.filter(e => e !== studentEmail) : [...favs, studentEmail] };
+      }
+      return u;
+    });
+    localStorage.setItem('guc_users', JSON.stringify(updated));
+    setFavoriteToggle(k => k + 1);
+  };
 
   // Use dummy data only if the student has created no projects at all
   const hasAnyRealProjects = allUsers.some(u => u.role === 'Student' && u.projects && u.projects.length > 0);
@@ -120,6 +141,19 @@ function Projects({ user, setCurrentView }) {
                   </span>
                 ))}
               </div>
+
+              {/* Employer: Save student to favorites */}
+              {user?.role === 'Employer' && project.authorEmail && (() => {
+                const isFav = getEmployerFavorites().includes(project.authorEmail);
+                return (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); toggleFavorite(project.authorEmail); }}
+                    style={{ marginTop: '16px', padding: '10px 15px', backgroundColor: isFav ? '#f5f3ff' : '#f9fafb', color: isFav ? '#7c3aed' : '#64748b', border: `1px solid ${isFav ? '#ddd6fe' : '#e5e7eb'}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9em', width: '100%', fontFamily: "'Space Grotesk', sans-serif" }}
+                  >
+                    {isFav ? '★ Saved to Favorites' : '☆ Save Student to Favorites'}
+                  </button>
+                );
+              })()}
 
               {/* Req 24: Only the final draft is downloadable by instructors */}
               {project.course === 'Bachelor Project' && project.finalDraft && user?.role === 'Course Instructor' && (

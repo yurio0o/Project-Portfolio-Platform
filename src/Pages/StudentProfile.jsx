@@ -14,6 +14,7 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
   const [successMessage, setSuccessMessage] = useState('');
   const [error, setError] = useState('');
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
+    const [notifRefresh, setNotifRefresh] = useState(0);
 
   useEffect(() => {
     if (user && user.email) {
@@ -81,7 +82,14 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
     );
     localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
   };
-
+  const markAllRead = () => {
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u =>
+      u.email === user.email ? { ...u, notifications: (u.notifications || []).map(n => ({ ...n, isRead: true })) } : u
+    );
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    setNotifRefresh(k => k + 1);
+  };
   const displayEmail = user?.email || 'student@guc.edu.eg';
   const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
   const currentUserData = existingUsers.find(u => u.email === user?.email);
@@ -90,7 +98,19 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
     : displayEmail.split('@')[0].split('.').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '); 
   
   const accentColor = '#0056b3';
-
+  // REQ 89 + 90: fresh read so notifRefresh triggers re-computation
+  const _freshUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+  const _freshMe = _freshUsers.find(u => u.email === user?.email);
+  const unreadNotifications = (_freshMe?.notifications || []).filter(n => !n.isRead);
+  const myApplications = _freshMe?.applications || [];
+  const _allInternships = JSON.parse(localStorage.getItem('guc_internships')) || [];
+  const completedInternships = myApplications
+    .filter(app => app.status === 'Accepted')
+    .map(app => {
+      const internship = _allInternships.find(i => i.id === app.internshipId);
+      return internship?.isCompleted ? { title: app.title, companyName: app.companyName, duration: internship.duration } : null;
+    })
+    .filter(Boolean);
   return (
     <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif" }}>
       
@@ -109,15 +129,11 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
         
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '20px', marginBottom: '30px', borderBottom: '1px solid #eaeaea', paddingBottom: '20px' }}>
-          
-          {/* Avatar + Remove below */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div
-              style={{ position: 'relative', width: '70px', height: '70px', cursor: 'pointer' }}
+            <div style={{ position: 'relative', width: '70px', height: '70px', cursor: 'pointer' }}
               onClick={() => document.getElementById('avatarInput').click()}
               onMouseEnter={e => e.currentTarget.querySelector('.overlay').style.opacity = '1'}
-              onMouseLeave={e => e.currentTarget.querySelector('.overlay').style.opacity = '0'}
-            >
+              onMouseLeave={e => e.currentTarget.querySelector('.overlay').style.opacity = '0'}>
               {profile.profilePic ? (
                 <img src={profile.profilePic} alt="Profile" style={{ width: '70px', height: '70px', borderRadius: '50%', objectFit: 'cover' }} />
               ) : (
@@ -149,13 +165,12 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
               }} />
             </div>
             {profile.profilePic && (
-              <span onClick={removePic} style={{ fontSize: '11px', color: '#dc3545', cursor: 'pointer', textDecoration: 'underline', marginTop: '6px', textAlign: 'center', whiteSpace: 'nowrap' }}>
+              <span onClick={removePic} style={{ fontSize: '11px', color: '#dc3545', cursor: 'pointer', textDecoration: 'underline', marginTop: '6px' }}>
                 Remove photo
               </span>
             )}
           </div>
 
-          {/* Name + Email */}
           <div style={{ paddingTop: '8px' }}>
             <h2 style={{ margin: '0 0 5px 0', color: '#111' }}>{displayName}</h2>
             <p style={{ margin: '0', color: '#666', fontSize: '0.9em' }}>Student Portfolio | {displayEmail}</p>
@@ -175,7 +190,9 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
         )}
 
         {isEditing ? (
+          /* Editing Mode - unchanged */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            {/* ... your existing editing form ... */}
             <div style={{ display: 'flex', gap: '15px' }}>
               <div style={{ flex: 1 }}>
                 <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>GUC ID</label>
@@ -215,6 +232,7 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            {/* Your existing profile view fields */}
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea', alignItems: 'center' }}>
               <span style={{ color: '#333', fontWeight: 'bold' }}>Status</span>
               <span style={{ fontWeight: 'bold', fontSize: '0.85em', padding: '6px 12px', borderRadius: '12px', backgroundColor: profile.status === 'Active' ? 'rgba(40, 167, 69, 0.15)' : 'rgba(220, 53, 69, 0.15)', color: profile.status === 'Active' ? '#198754' : '#dc3545' }}>
@@ -245,26 +263,103 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
                 <span style={{ color: '#999' }}>Not provided</span>
               )}
             </div>
-          <button onClick={() => setCurrentView('student-projects')} style={{ marginTop: '20px', padding: '12px', backgroundColor: '#f9fafb', color: accentColor, border: `1px solid ${accentColor}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+
+            {/* === QUICK ACTION BUTTONS === */}
+            <button
+              onClick={() => setCurrentView('student-projects')}
+              style={{ marginTop: '25px', padding: '12px', backgroundColor: '#f9fafb', color: accentColor, border: `1px solid ${accentColor}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}
+            >
               My Projects
             </button>
-            <button onClick={() => setCurrentView('my-invitations')} style={{ marginTop: '8px', padding: '12px', backgroundColor: '#f9fafb', color: '#6366f1', border: '1px solid #6366f1', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+
+            <button
+              onClick={() => setCurrentView('my-invitations')}
+              style={{ marginTop: '8px', padding: '12px', backgroundColor: '#f9fafb', color: '#6366f1', border: '1px solid #6366f1', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}
+            >
               My Invitations
             </button>
-            <button onClick={() => setIsEditing(true)} style={{ marginTop: '10px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+
+                        {/* Internship Button - Smaller & Better Fit */}
+            <div 
+              onClick={() => setCurrentView('search-internships')}
+              style={{
+                marginTop: '15px',
+                padding: '16px 20px',
+                backgroundColor: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '14px'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#f1f5f9';
+                e.currentTarget.style.borderColor = '#10b981';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#f8fafc';
+                e.currentTarget.style.borderColor = '#e2e8f0';
+              }}
+            >
+              <div style={{ fontSize: '28px' }}>🔍</div>
+              <div>
+                <div style={{ fontWeight: '600', color: '#0f172a', fontSize: '1.1em' }}>
+                  Browse Internships
+                </div>
+                <div style={{ fontSize: '0.9em', color: '#64748b' }}>
+                  Find opportunities from companies
+                </div>
+              </div>
+            </div>
+                        
+            {unreadNotifications.length > 0 && (
+              <div style={{ marginTop: '15px', padding: '16px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', borderRadius: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                  <span style={{ fontWeight: 'bold', color: '#92400e', fontSize: '0.95em' }}>🔔 Notifications ({unreadNotifications.length})</span>
+                  <button onClick={markAllRead} style={{ background: 'none', border: 'none', color: '#d97706', cursor: 'pointer', fontSize: '0.8em', fontWeight: '600' }}>Mark all read</button>
+                </div>
+                {unreadNotifications.slice(0, 3).map(n => (
+                  <div key={n.id} style={{ padding: '8px 0', borderBottom: '1px solid #fde68a', fontSize: '0.88em', color: n.type === 'accepted' ? '#166534' : '#991b1b', lineHeight: '1.4' }}>
+                    {n.message}
+                    <div style={{ fontSize: '0.8em', color: '#78716c', marginTop: '2px' }}>{new Date(n.date).toLocaleDateString()}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            
+            {completedInternships.length > 0 && (
+              <div style={{ marginTop: '15px', padding: '16px', backgroundColor: '#f0fdf4', border: '1px solid #86efac', borderRadius: '12px' }}>
+                <div style={{ fontWeight: 'bold', color: '#15803d', fontSize: '0.95em', marginBottom: '10px' }}>✓ Completed Internships</div>
+                {completedInternships.map((item, i) => (
+                  <div key={i} style={{ padding: '8px 0', borderBottom: i < completedInternships.length - 1 ? '1px solid #bbf7d0' : 'none' }}>
+                    <div style={{ fontWeight: '600', color: '#0f172a', fontSize: '0.95em' }}>{item.title}</div>
+                    <div style={{ color: '#475569', fontSize: '0.85em' }}>{item.companyName}{item.duration ? ` · ${item.duration}` : ''}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+             <button
+              onClick={() => setIsEditing(true)} 
+              style={{ marginTop: '15px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}
+            >
               Edit Portfolio
             </button>
           </div>
         )}
 
-       <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #eaeaea' }}>
+        <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #eaeaea' }}>
           <button onClick={onLogout} style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: '#dc3545', border: 'none', cursor: 'pointer', fontWeight: 'bold', fontSize: '1em', fontFamily: "'Space Grotesk', sans-serif" }}>
             Log Out
           </button>
         </div>
         
       </div>
-    {isConfirmDeleteOpen && (
+
+      {/* Delete Confirmation Modal */}
+      {isConfirmDeleteOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
             <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(220, 53, 69, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc3545', margin: '0 auto 20px' }}>

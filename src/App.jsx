@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 
-// --- Components & Pages ---
 import Navbar from './Components/Navbar';
 import Home from './Pages/Home';
 import Login from './Pages/Login';
@@ -10,13 +9,18 @@ import StudentProfile from './Pages/StudentProfile';
 import InstructorProfile from './Pages/InstructorProfile';
 import EmployerProfile from './Pages/EmployerProfile';
 import AdminProfile from './Pages/AdminProfile';
-import Projects from './Pages/Projects'; 
+import Projects from './Pages/Projects';
 import CourseManagement from './Pages/CourseManagement';
 import InstructorSearch from './Pages/InstructorSearch';
 import PublicInstructorProfile from './Pages/PublicInstructorProfile';
 import StudentProjects from './Pages/StudentProjects';
 import ProjectDetail from './Pages/ProjectDetail';
 import MyInvitations from './Pages/MyInvitations';
+import InstructorSidebar from './Components/Instructorsidebar';
+import ManageInternshipsE from './Pages/ManageInternshipsE';
+import StudentInternshipSearch from './Pages/StudentInternshipSearch';
+import HomeInstructor from './Pages/HomeInstructor';
+import Settings from './Pages/Settings';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
@@ -26,20 +30,24 @@ function App() {
 
   const handleLogin = (email, role) => {
     setUser({ email, role });
-    setCurrentView('profile'); 
+    setCurrentView('profile');
   };
 
   const handleLogout = () => {
     setUser(null);
-    setCurrentView('home'); 
+    setCurrentView('home');
   };
 
   return (
     <div style={{ backgroundColor: '#f9fafb', minHeight: '100vh', fontFamily: "'Space Grotesk', sans-serif" }}>
-      
-      <Navbar user={user} setCurrentView={setCurrentView} currentView={currentView} />
+
+      {!(user?.role === 'Course Instructor') && (
+        <Navbar user={user} setCurrentView={setCurrentView} currentView={currentView} />
+      )}
 
       <main>
+        {currentView === 'settings' && user && <Settings user={user} />}
+
         {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
 
         {currentView === 'login' && (
@@ -50,22 +58,23 @@ function App() {
 
         {currentView === 'forgotPassword' && <ForgotPassword onBackToLogin={() => setCurrentView('login')} />}
 
-        {/* MODIFIED: Passed user prop to Projects to identify instructors for thesis downloads */}
+        {currentView === 'student-home' && user && <HomeInstructor user={user} />}
+
         {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} />}
 
         {currentView === 'courses' && <CourseManagement user={user} onBack={() => setCurrentView('profile')} />}
 
         {currentView === 'instructors' && (
-          <InstructorSearch 
-            setCurrentView={setCurrentView} 
-            setViewedInstructor={setViewedInstructor} 
+          <InstructorSearch
+            setCurrentView={setCurrentView}
+            setViewedInstructor={setViewedInstructor}
           />
         )}
 
         {currentView === 'public-instructor-profile' && (
-          <PublicInstructorProfile 
-            instructor={viewedInstructor} 
-            onBack={() => setCurrentView('instructors')} 
+          <PublicInstructorProfile
+            instructor={viewedInstructor}
+            onBack={() => setCurrentView('instructors')}
           />
         )}
 
@@ -96,13 +105,25 @@ function App() {
           />
         )}
 
+        {currentView === 'manage-internships' && user && user.role === 'Employer' && (
+          <ManageInternshipsE user={user} onBack={() => setCurrentView('profile')} />
+        )}
+
+        {currentView === 'search-internships' && user && (user.role === 'Student' || user.role === 'Course Instructor') && (
+          <StudentInternshipSearch user={user} setCurrentView={setCurrentView} />
+        )}
+
         {currentView === 'profile' && user && (
           <>
             {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} />}
+            {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
           </>
+        )}
+
+        {user?.role === 'Course Instructor' && !['home', 'login', 'register', 'forgotPassword'].includes(currentView) && (
+          <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} />
         )}
       </main>
     </div>

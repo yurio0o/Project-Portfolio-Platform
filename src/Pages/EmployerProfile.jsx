@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-function EmployerProfile({ user, onLogout }) {
+function EmployerProfile({ user, onLogout, setCurrentView }) {
   // 1. OFFICIAL PROFILE (Commercial Register removed)
  const [profile, setProfile] = useState({
     companyName: '',
@@ -263,6 +263,11 @@ function EmployerProfile({ user, onLogout }) {
             
             <button onClick={handleEditClick} style={{ marginTop: '20px', padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
               Edit Company Profile
+            </button>
+
+            <button onClick={() => setCurrentView('manage-internships')} style={{ marginTop: '12px', padding: '12px', backgroundColor: '#3b82f6', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', transition: '0.2s', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+              Manage Internships
             </button>
           </div>
         )}
