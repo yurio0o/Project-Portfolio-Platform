@@ -18,6 +18,7 @@ import StudentProjects from './Pages/StudentProjects';
 import ManageInternshipsE from './Pages/ManageInternshipsE';
 import StudentInternshipSearch from './Pages/StudentInternshipSearch';
 import Notifications from './Pages/Notifications';
+import Messaging from './Pages/Messaging'; // Added Import
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
@@ -69,25 +70,25 @@ function App() {
         {currentView === 'manage-internships' && user && user.role === 'Employer' && (
           <ManageInternshipsE user={user} onBack={() => setCurrentView('profile')} />
         )}
+        
         {currentView === 'notifications' && user && (
-         <Notifications
-           user={user}
-            onBack={() => setCurrentView('profile')}
-          />
+         <Notifications user={user} onBack={() => setCurrentView('profile')} />
         )}
 
-        
-        {/* Student Internship Search */}
-          {currentView === 'search-internships' && user && user.role === 'Student' && (
-          <StudentInternshipSearch 
-           user={user} 
-            setCurrentView={setCurrentView} 
-                />
+        {/* --- Added Messaging Route --- */}
+        {currentView === 'messaging' && user && (
+          <Messaging user={user} onBack={() => setCurrentView('profile')} />
         )}
+
+        {currentView === 'search-internships' && user && user.role === 'Student' && (
+          <StudentInternshipSearch user={user} setCurrentView={setCurrentView} />
+        )}
+
         {currentView === 'profile' && user && (
           <>
             {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} />}
+            {/* Added setCurrentView to InstructorProfile */}
+            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
           </>

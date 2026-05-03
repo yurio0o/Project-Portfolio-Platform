@@ -170,9 +170,7 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
         )}
 
         {isEditing ? (
-          /* Editing Mode - unchanged */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            {/* ... your existing editing form ... */}
             <div style={{ display: 'flex', gap: '15px' }}>
               <div style={{ flex: 1 }}>
                 <label style={{ display: 'block', marginBottom: '8px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>GUC ID</label>
@@ -212,7 +210,6 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            {/* Your existing profile view fields */}
             <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1px dashed #eaeaea', alignItems: 'center' }}>
               <span style={{ color: '#333', fontWeight: 'bold' }}>Status</span>
               <span style={{ fontWeight: 'bold', fontSize: '0.85em', padding: '6px 12px', borderRadius: '12px', backgroundColor: profile.status === 'Active' ? 'rgba(40, 167, 69, 0.15)' : 'rgba(220, 53, 69, 0.15)', color: profile.status === 'Active' ? '#198754' : '#dc3545' }}>
@@ -252,7 +249,6 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
               My Projects
             </button>
 
-                        {/* Internship Button - Smaller & Better Fit */}
             <div 
               onClick={() => setCurrentView('search-internships')}
               style={{
