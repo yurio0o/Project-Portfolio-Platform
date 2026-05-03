@@ -17,6 +17,7 @@ import PublicInstructorProfile from './Pages/PublicInstructorProfile';
 import StudentProjects from './Pages/StudentProjects';
 import ManageInternshipsE from './Pages/ManageInternshipsE';
 import StudentInternshipSearch from './Pages/StudentInternshipSearch';
+import Notifications from './Pages/Notifications';
 
 function App() {
   const [currentView, setCurrentView] = useState('home');
@@ -67,6 +68,12 @@ function App() {
 
         {currentView === 'manage-internships' && user && user.role === 'Employer' && (
           <ManageInternshipsE user={user} onBack={() => setCurrentView('profile')} />
+        )}
+        {currentView === 'notifications' && user && (
+         <Notifications
+           user={user}
+            onBack={() => setCurrentView('profile')}
+          />
         )}
 
         

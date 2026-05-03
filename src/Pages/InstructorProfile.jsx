@@ -47,7 +47,18 @@ const rejectedRequests = myRequests.filter(r => r.status === 'rejected' && !r.se
     const handleChange = (e) => {
         setProfile({ ...profile, [e.target.name]: e.target.value });
     };
-
+    const addAdminNotification = (message) => {
+    const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    const newNotif = {
+        id: Date.now(),
+        message: message,
+        role: 'Administrator',
+        isRead: false,
+        date: new Date().toISOString().split('T')[0]
+    };
+    all.unshift(newNotif);
+    localStorage.setItem('guc_notifications', JSON.stringify(all));
+    };
     // NEW: Function to handle adding a typed course
     const handleAddCourse = (e) => {
         e.preventDefault();
@@ -83,7 +94,10 @@ if (!matchedCourse) {
         };
         existingRequests.push(newRequest);
         localStorage.setItem('guc_course_requests', JSON.stringify(existingRequests));
+        AdminNotification(`${displayName} has requested to link to course: ${trimmedCourse}`);
+        addAdminNotification(`${displayName} has requested to link to course: ${trimmedCourse}`);
         setNewCourseInput('');
+        
         setNotification({ message: 'Link request sent to admin for approval.', isError: false });
 setTimeout(() => setNotification(null), 4000);
     };
@@ -108,6 +122,7 @@ setTimeout(() => setNotification(null), 4000);
         };
         existingRequests.push(newRequest);
         localStorage.setItem('guc_course_requests', JSON.stringify(existingRequests));
+        addAdminNotification(`${displayName} has requested to unlink from course: ${courseName}`);
         setNotification({ message: 'Unlink request sent to admin for approval.', isError: false });
 setTimeout(() => setNotification(null), 4000);
     };
@@ -434,6 +449,7 @@ setTimeout(() => setNotification(null), 4000);
                                                     const newRequest = { id: Date.now(), instructorEmail: user?.email, instructorName: displayName, course: trimmedCourse, type: 'link', status: 'pending' };
                                                     existingRequests.push(newRequest);
                                                     localStorage.setItem('guc_course_requests', JSON.stringify(existingRequests));
+                                                    addAdminNotification(`${displayName} has requested to link to course: ${trimmedCourse}`);
                                                     setNotification({ message: 'Link request sent to admin for approval.', isError: false });
                                                     setTimeout(() => setNotification(null), 4000);
                                                     setIsBrowseCoursesOpen(false);
