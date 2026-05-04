@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('Student'); 
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -12,16 +11,6 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
     e.preventDefault();
     setError('');
     setSuccessMessage('');
-
-    // 1. Strict Domain Validation
-    if (role === 'Student' && !email.toLowerCase().endsWith('@student.guc.edu.eg')) {
-      setError('Students must log in using a @student.guc.edu.eg email address.');
-      return;
-    }
-    if (['Course Instructor', 'Administrator'].includes(role) && !email.toLowerCase().endsWith('@guc.edu.eg')) {
-      setError(`${role}s must log in using a @guc.edu.eg email address.`);
-      return;
-    }
 
     const hardcodedAdmin = {
       email: 'admin.admin@guc.edu.eg',
@@ -43,13 +32,18 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
       return;
     }
 
-    if (userAccount.role !== role) {
-       setError(`This email is registered as a ${userAccount.role}, not a ${role}.`);
-       return;
+    const detectedRole = userAccount.role;
+
+    if (detectedRole === 'Student' && !email.toLowerCase().endsWith('@student.guc.edu.eg')) {
+      setError('Students must log in using a @student.guc.edu.eg email address.');
+      return;
+    }
+    if (['Course Instructor', 'Administrator'].includes(detectedRole) && !email.toLowerCase().endsWith('@guc.edu.eg')) {
+      setError(`${detectedRole}s must log in using a @guc.edu.eg email address.`);
+      return;
     }
 
-    // THE FIX: Block Employers who haven't been approved yet
-    if (userAccount.role === 'Employer' && userAccount.applicationStatus !== 'Approved') {
+    if (detectedRole === 'Employer' && userAccount.applicationStatus !== 'Approved') {
       setError('Access Denied: Your account is pending Admin approval.');
       return;
     }
@@ -59,27 +53,11 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
       setError('Your account has been deactivated. Please contact an administrator.');
       return;
     }
-    
+
     setSuccessMessage('Login successful! Redirecting...');
     setTimeout(() => {
       onLogin(userAccount.email, userAccount.role);
     }, 1500);
-  };
-
-  // Dynamic placeholder logic based on selected role
-  const getEmailPlaceholder = () => {
-    if (role === 'Student') return "name@student.guc.edu.eg";
-    if (role === 'Employer') return "name@company.com";
-    return "name@guc.edu.eg"; // For Instructor and Admin
-  };
-
-  // NEW FUNCTION: Clears inputs when switching roles
-  const handleRoleChange = (e) => {
-    setRole(e.target.value);
-    setEmail('');
-    setPassword('');
-    setError('');
-    setSuccessMessage('');
   };
 
   return (
@@ -91,19 +69,7 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
         
         <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           
-          <select 
-            value={role} 
-            onChange={handleRoleChange} 
-            style={{ padding: '14px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1em', boxSizing: 'border-box', cursor: 'pointer' }}
-          >
-            <option value="Student">Student</option>
-            <option value="Course Instructor">Course Instructor</option>
-            <option value="Employer">Employer</option>
-            <option value="Administrator">Administrator</option>
-          </select>
-
-          {/* Dynamic Placeholder Applied Here */}
-          <input type="email" placeholder={getEmailPlaceholder()} value={email} onChange={(e) => setEmail(e.target.value)} required style={{ padding: '14px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1em', boxSizing: 'border-box' }} />
+          <input type="email" placeholder="Your email address" value={email} onChange={(e) => setEmail(e.target.value)} required style={{ padding: '14px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1em', boxSizing: 'border-box' }} />
           <div style={{ position: 'relative' }}>
             <input type={showPassword ? 'text' : 'password'} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ width: '100%', padding: '14px', paddingRight: '48px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", fontSize: '1em', boxSizing: 'border-box' }} />
             <span onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#666' }}>
