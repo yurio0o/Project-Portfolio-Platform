@@ -513,6 +513,9 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
                           });
                           localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
                           setCourseRequests(updatedReqs.filter(r => r.status === 'pending'));
+                          const allNotifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+                          allNotifs.unshift({ id: Date.now(), message: `Your request to ${req.type} course "${req.course}" has been APPROVED.`, role: 'Course Instructor', targetEmail: req.instructorEmail, isRead: false, date: new Date().toISOString().split('T')[0] });
+                          localStorage.setItem('guc_notifications', JSON.stringify(allNotifs));
                         }} style={{ flex: 1, padding: '8px', backgroundColor: '#10B981', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>
                           Accept
                         </button>
@@ -521,6 +524,9 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
                           const updatedReqs = allReqs.map(r => r.id === req.id ? { ...r, status: 'rejected' } : r);
                           localStorage.setItem('guc_course_requests', JSON.stringify(updatedReqs));
                           setCourseRequests(updatedReqs.filter(r => r.status === 'pending'));
+                          const allNotifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+                          allNotifs.unshift({ id: Date.now(), message: `Your request to ${req.type} course "${req.course}" was REJECTED.`, role: 'Course Instructor', targetEmail: req.instructorEmail, isRead: false, date: new Date().toISOString().split('T')[0] });
+                          localStorage.setItem('guc_notifications', JSON.stringify(allNotifs));
                         }} style={{ flex: 1, padding: '8px', backgroundColor: '#ffffff', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>
                           Reject
                         </button>

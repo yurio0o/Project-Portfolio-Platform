@@ -93,7 +93,10 @@ function StudentInternshipSearch({ user, setCurrentView }) {
 
     alert(`✅ Application Submitted!\n\nPosition: ${selectedInternship.title}\nCompany: ${selectedInternship.companyName}`);
 
-    // Save application (optional)
+    const allNotifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    allNotifs.unshift({ id: Date.now(), message: `A student has applied for your internship: ${selectedInternship.title}`, role: 'Employer', targetEmail: selectedInternship.employerEmail, isRead: false, date: new Date().toISOString().split('T')[0] });
+    localStorage.setItem('guc_notifications', JSON.stringify(allNotifs));
+
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const updatedUsers = existingUsers.map(u => {
       if (u.email === user.email) {
