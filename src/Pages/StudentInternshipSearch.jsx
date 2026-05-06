@@ -4,19 +4,18 @@ function StudentInternshipSearch({ user, setCurrentView }) {
   const [internships, setInternships] = useState([]);
   const [filteredInternships, setFilteredInternships] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [companyFilter, setCompanyFilter] = useState('');     // Now a text input
+  const [companyFilter, setCompanyFilter] = useState('');     
   const [durationFilter, setDurationFilter] = useState('');
   const [sortOption, setSortOption] = useState('newest');
   const [selectedInternship, setSelectedInternship] = useState(null);
   const [coverLetter, setCoverLetter] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Load Internships
   useEffect(() => {
     loadInternships();
   }, []);
 
-      const loadInternships = () => {
+  const loadInternships = () => {
     const allInternships = JSON.parse(localStorage.getItem('guc_internships')) || [];
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
 
@@ -24,8 +23,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
       .filter(item => !item.isArchived && item.status !== 'filled')
       .map(internship => {
         const employer = allUsers.find(u => u.email === internship.employerEmail);
-
-        // More robust company name detection
         let companyName = "Unknown Company";
 
         if (employer) {
@@ -48,7 +45,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
     setLoading(false);
   };
 
-  // Filters + Search + Sorting
   useEffect(() => {
     let result = [...internships];
 
@@ -62,7 +58,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
       );
     }
 
-    // Company Name Filter (Text Input)
     if (companyFilter.trim()) {
       const term = companyFilter.toLowerCase();
       result = result.filter(i => 
@@ -70,12 +65,10 @@ function StudentInternshipSearch({ user, setCurrentView }) {
       );
     }
 
-    // Duration Filter
     if (durationFilter) {
       result = result.filter(i => i.duration === durationFilter);
     }
 
-    // Sorting
     if (sortOption === 'newest') {
       result.sort((a, b) => new Date(b.postedDate) - new Date(a.postedDate));
     } else if (sortOption === 'oldest') {
@@ -93,7 +86,20 @@ function StudentInternshipSearch({ user, setCurrentView }) {
 
     alert(`✅ Application Submitted!\n\nPosition: ${selectedInternship.title}\nCompany: ${selectedInternship.companyName}`);
 
-    // Save application (optional)
+    // --- PHASE 8 NOTIFICATION TRIGGER ---
+    const allNotifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    const newNotif = {
+        id: Date.now(),
+        message: `A student has applied for your internship: ${selectedInternship.title}`,
+        role: 'Employer',
+        targetEmail: selectedInternship.employerEmail, // Added targetEmail to fix broadcast flaw
+        isRead: false,
+        date: new Date().toISOString().split('T')[0]
+    };
+    allNotifs.unshift(newNotif);
+    localStorage.setItem('guc_notifications', JSON.stringify(allNotifs));
+    // ------------------------------------
+
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const updatedUsers = existingUsers.map(u => {
       if (u.email === user.email) {
@@ -125,7 +131,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
     <div style={{ padding: '40px 20px', fontFamily: "'Space Grotesk', sans-serif", backgroundColor: '#f8fafc' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
 
-        {/* Header */}
         <div style={{ marginBottom: '50px', textAlign: 'center' }}>
           <h1 style={{ color: '#0f172a', marginBottom: '18px' }}>Internship Opportunities</h1>
           <p style={{ color: '#64748b', fontSize: '1.05em' }}>
@@ -133,7 +138,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
           </p>
         </div>
 
-        {/* Filters */}
         <div style={{ 
           backgroundColor: 'white', 
           padding: '24px', 
@@ -156,7 +160,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
             />
           </div>
 
-          {/* Company Name - Now a text input */}
           <div style={{ flex: 1, minWidth: '240px' }}>
             <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', color: '#475569' }}>Company Name</label>
             <input
@@ -191,7 +194,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
           {filteredInternships.length} internships found
         </div>
 
-        {/* Cards */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))', gap: '24px' }}>
           {filteredInternships.map((internship) => (
             <div
@@ -227,7 +229,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
         </div>
       </div>
 
-      {/* Detail Modal */}
       {selectedInternship && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000, padding: '20px' }}>
           <div style={{ backgroundColor: 'white', borderRadius: '24px', width: '100%', maxWidth: '700px', maxHeight: '90vh', overflowY: 'auto' }}>
@@ -267,7 +268,6 @@ function StudentInternshipSearch({ user, setCurrentView }) {
             </div>
 
             <div style={{ padding: '24px 32px', borderTop: '1px solid #e2e8f0', display: 'flex', gap: '12px' }}>
-              {/* Changed to Red */}
               <button 
                 onClick={() => { setSelectedInternship(null); setCoverLetter(''); }}
                 style={{ 

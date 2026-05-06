@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 
 function AdminProfile({ user, onLogout, setCurrentView }) {
-  // States for Create Admin
   const [isCreateAdminOpen, setIsCreateAdminOpen] = useState(false);
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [newAdminPassword, setNewAdminPassword] = useState('');
@@ -9,21 +8,17 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
   const [success, setSuccess] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // States for Viewing Employers
   const [isViewEmployersOpen, setIsViewEmployersOpen] = useState(false);
   const [employersList, setEmployersList] = useState([]);
   const [selectedEmployer, setSelectedEmployer] = useState(null);
 
-  // States for Custom Modals
   const [isApproveSuccessOpen, setIsApproveSuccessOpen] = useState(false);
   const [isRejectConfirmOpen, setIsRejectConfirmOpen] = useState(false);
   const [viewingDocument, setViewingDocument] = useState(null);
 
-  // States for View All Users (Teammate's Code)
   const [isViewUsersOpen, setIsViewUsersOpen] = useState(false);
   const [usersList, setUsersList] = useState([]);
 
-  // States for Course Requests (Teammate's Code)
   const [isViewCourseRequestsOpen, setIsViewCourseRequestsOpen] = useState(false);
   const [courseRequests, setCourseRequests] = useState([]);
   const [pendingRequestsCount, setPendingRequestsCount] = useState(() => {
@@ -35,7 +30,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
 
   const accentColor = '#6366F1';
 
-  // --- LOGIC: CREATE ADMIN ---
   const handleCreateAdmin = () => {
     setError('');
     setSuccess('');
@@ -72,7 +66,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
     setNewAdminPassword('');
   };
 
-  // --- LOGIC: FETCH EMPLOYERS ---
   const openEmployersList = () => {
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const employers = existingUsers.filter(u => u.role === 'Employer');
@@ -81,7 +74,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
     setSelectedEmployer(null); 
   };
 
-  // --- LOGIC: APPROVE EMPLOYER (Instant) ---
   const handleApproveEmployer = () => {
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const updatedUsers = existingUsers.map(u => 
@@ -94,7 +86,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
     setIsApproveSuccessOpen(true);
   };
 
-  // --- LOGIC: REJECT EMPLOYER (Instant) ---
   const openRejectConfirm = () => setIsRejectConfirmOpen(true);
 
   const executeRejectEmployer = () => {
@@ -107,7 +98,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
     setIsRejectConfirmOpen(false); 
   };
 
-  // --- LOGIC: DOWNLOAD DOCUMENT ---
   const handleDownloadDocument = (fileName) => {
     const companyName = selectedEmployer?.employerData?.companyName || selectedEmployer?.email;
     const fileContent = `This is a simulated document download for the prototype milestone.\n\nDocument Name: ${fileName}\nCompany Profile: ${companyName}\nStatus: ${selectedEmployer?.applicationStatus || 'Pending'}`;
@@ -120,7 +110,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
     document.body.removeChild(downloadLink);
   };
 
-  // --- LOGIC: MANAGE ALL USERS (Teammate's Code) ---
   const openUsersList = () => {
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     setUsersList(allUsers);
@@ -155,7 +144,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
     <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif" }}>
       <div style={{ backgroundColor: '#ffffff', borderRadius: '24px', padding: '40px', width: '100%', maxWidth: '600px', boxShadow: '0 4px 24px rgba(0,0,0,0.06)', border: '1px solid #eaeaea', borderTop: `6px solid ${accentColor}`, textAlign: 'left', boxSizing: 'border-box' }}>
 
-        {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '30px', borderBottom: '1px solid #eaeaea', paddingBottom: '20px' }}>
           <div style={{ width: '70px', height: '70px', borderRadius: '50%', backgroundColor: 'rgba(99, 102, 241, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: accentColor }}>
             <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -169,7 +157,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
           </div>
         </div>
 
-        {/* Action Cards */}
         <h4 style={{ margin: '0 0 16px 0', color: '#333', fontSize: '0.95em', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Quick Actions</h4>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -277,7 +264,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
         </div>
       </div>
 
-      {/* --- MODAL: CREATE ADMIN --- */}
       {isCreateAdminOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '420px', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
@@ -311,13 +297,11 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
         </div>
       )}
 
-      {/* --- MODAL: VIEW EMPLOYERS --- */}
       {isViewEmployersOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '500px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
             
             {!selectedEmployer ? (
-              /* --- 1. THE LIST VIEW --- */
               <>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
                   <h3 style={{ margin: 0, color: '#111' }}>Pending Applications</h3>
@@ -361,7 +345,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
                 </button>
               </>
             ) : (
-              /* --- 2. THE DETAILED VIEW --- */
               <>
                 <button onClick={() => setSelectedEmployer(null)} style={{ background: 'none', border: 'none', color: '#666', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', padding: '0 0 15px 0', fontSize: '0.9em', fontWeight: 'bold' }}>
                   ← Back to List
@@ -410,7 +393,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
         </div>
       )}
 
-      {/* --- MODAL: VIEW ALL USERS (Teammate's Code) --- */}
       {isViewUsersOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '600px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
@@ -460,7 +442,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
         </div>
       )}
 
-      {/* --- MODAL: COURSE LINK REQUESTS (Teammate's Code) --- */}
       {isViewCourseRequestsOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '550px', maxHeight: '80vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
@@ -513,6 +494,19 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
                           });
                           localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
                           setCourseRequests(updatedReqs.filter(r => r.status === 'pending'));
+
+                          // --- PHASE 8 NOTIFICATION TRIGGER (Targeted) ---
+                          const allNotifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+                          allNotifs.unshift({
+                              id: Date.now(),
+                              message: `Your request to ${req.type} course "${req.course}" has been APPROVED.`,
+                              role: 'Course Instructor',
+                              targetEmail: req.instructorEmail, // Added targetEmail to fix broadcast flaw
+                              isRead: false,
+                              date: new Date().toISOString().split('T')[0]
+                          });
+                          localStorage.setItem('guc_notifications', JSON.stringify(allNotifs));
+                          // ------------------------------------
                         }} style={{ flex: 1, padding: '8px', backgroundColor: '#10B981', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>
                           Accept
                         </button>
@@ -521,6 +515,19 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
                           const updatedReqs = allReqs.map(r => r.id === req.id ? { ...r, status: 'rejected' } : r);
                           localStorage.setItem('guc_course_requests', JSON.stringify(updatedReqs));
                           setCourseRequests(updatedReqs.filter(r => r.status === 'pending'));
+
+                          // --- PHASE 8 NOTIFICATION TRIGGER (Targeted) ---
+                          const allNotifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+                          allNotifs.unshift({
+                              id: Date.now(),
+                              message: `Your request to ${req.type} course "${req.course}" was REJECTED.`,
+                              role: 'Course Instructor',
+                              targetEmail: req.instructorEmail, // Added targetEmail to fix broadcast flaw
+                              isRead: false,
+                              date: new Date().toISOString().split('T')[0]
+                          });
+                          localStorage.setItem('guc_notifications', JSON.stringify(allNotifs));
+                          // ------------------------------------
                         }} style={{ flex: 1, padding: '8px', backgroundColor: '#ffffff', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.85em', fontFamily: "'Space Grotesk', sans-serif" }}>
                           Reject
                         </button>
@@ -538,7 +545,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
         </div>
       )}
 
-      {/* --- MODAL: APPROVE SUCCESS (Simple) --- */}
       {isApproveSuccessOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
@@ -558,7 +564,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
         </div>
       )}
 
-      {/* --- MODAL: REJECT CONFIRMATION --- */}
       {isRejectConfirmOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', color: '#111', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
@@ -582,7 +587,6 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
         </div>
       )}
 
-      {/* --- MODAL: DOCUMENT VIEWER --- */}
       {viewingDocument && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200 }}>
           <div style={{ backgroundColor: '#ffffff', padding: '25px', borderRadius: '12px', width: '90%', maxWidth: '800px', height: '75vh', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }}>
