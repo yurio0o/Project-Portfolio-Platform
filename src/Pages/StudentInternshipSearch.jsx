@@ -91,6 +91,9 @@ function StudentInternshipSearch({ user, setCurrentView }) {
     alert(`✅ Application Submitted!\n\nPosition: ${selectedInternship.title}\nCompany: ${selectedInternship.companyName}`);
 
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const applicantName = existingUsers.find(u => u.email === user.email);
+    const displayName = applicantName ? `${applicantName.firstName || ''} ${applicantName.lastName || ''}`.trim() || user.email : user.email;
+
     const updatedUsers = existingUsers.map(u => {
       if (u.email === user.email) {
         const applications = u.applications || [];
@@ -103,6 +106,22 @@ function StudentInternshipSearch({ user, setCurrentView }) {
           status: 'Pending'
         });
         return { ...u, applications };
+      }
+      // Notify the employer
+      if (u.email === selectedInternship.employerEmail) {
+        const employerNotifications = u.employerNotifications || [];
+        return {
+          ...u,
+          employerNotifications: [{
+            id: Date.now(),
+            applicantEmail: user.email,
+            applicantName: displayName,
+            internshipTitle: selectedInternship.title,
+            internshipId: selectedInternship.id,
+            date: new Date().toISOString(),
+            isRead: false
+          }, ...employerNotifications]
+        };
       }
       return u;
     });

@@ -1,15 +1,25 @@
 import React, { useState, useEffect } from 'react';
 
-function ManageInternshipsE({ user, onBack }) {
-  const D = {
-    black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
-    border: '#303030', gold: '#C9A84C',
-    white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
-    green: '#4CAF76', red: '#D94F4F',
-    fontDisplay: "'Lora', Georgia, serif",
-    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
-    radius: '14px', radiusLg: '22px',
-  };
+const getTheme = (light) => light ? {
+  black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
+  border: '#DEDAD0', gold: '#A67C1E',
+  white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
+  green: '#1A6B3C', red: '#B91C1C',
+  fontDisplay: "'Lora', Georgia, serif",
+  fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+  radius: '14px', radiusLg: '22px',
+} : {
+  black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
+  border: '#303030', gold: '#C9A84C',
+  white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
+  green: '#4CAF76', red: '#D94F4F',
+  fontDisplay: "'Lora', Georgia, serif",
+  fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+  radius: '14px', radiusLg: '22px',
+};
+
+function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = false }) {
+  const D = getTheme(lightMode);
 
   const [internships, setInternships] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -46,6 +56,7 @@ function ManageInternshipsE({ user, onBack }) {
     const allInternships = JSON.parse(localStorage.getItem('guc_internships')) || [];
     const myInternships = allInternships.filter(item => item.employerEmail === user.email);
     setInternships(myInternships);
+    if (autoOpenModal) setIsModalOpen(true);
   }, [user.email]);
 
   const handleOpenModal = (internship = null) => {
@@ -437,7 +448,7 @@ function ManageInternshipsE({ user, onBack }) {
                 </div>
                 <div style={{ flex: '1 1 200px' }}>
                   <label style={{ display: 'block', marginBottom: '8px', fontWeight: 700, color: D.muted, fontSize: '0.78em', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Deadline</label>
-                  <input required type="date" value={formData.deadline} onChange={e => setFormData({...formData, deadline: e.target.value})} onClick={(e) => e.target.showPicker?.()} style={{...inputStyle, cursor: 'pointer', colorScheme: 'dark'}} />
+                  <input required type="date" value={formData.deadline} onChange={e => setFormData({...formData, deadline: e.target.value})} onClick={(e) => e.target.showPicker?.()} style={{...inputStyle, cursor: 'pointer', colorScheme: lightMode ? 'light' : 'dark'}} />
                 </div>
               </div>
 

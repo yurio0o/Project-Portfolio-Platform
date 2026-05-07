@@ -21,6 +21,7 @@ import StudentSidebar from './Components/StudentSidebar';
 import EmployerSidebar from './Components/EmployerSidebar';
 import AdminSidebar from './Components/AdminSidebar';
 import ManageInternshipsE from './Pages/ManageInternshipsE';
+import EmployerNotificationsPage from './Pages/EmployerNotificationsPage';
 import StudentInternshipSearch from './Pages/StudentInternshipSearch';
 import HomeInstructor from './Pages/HomeInstructor';
 import Settings from './Pages/Settings';
@@ -32,6 +33,15 @@ function App() {
   const [user, setUser] = useState(null);
   const [viewedInstructor, setViewedInstructor] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [employerLightMode, setEmployerLightMode] = useState(
+    () => localStorage.getItem('guc_employer_theme') === 'light'
+  );
+
+  const toggleEmployerTheme = () => {
+    const next = !employerLightMode;
+    setEmployerLightMode(next);
+    localStorage.setItem('guc_employer_theme', next ? 'light' : 'dark');
+  };
 
   const handleLogin = (email, role) => {
     setUser({ email, role });
@@ -46,7 +56,7 @@ function App() {
   const showSidebar = user && !PUBLIC_VIEWS.includes(currentView);
 
   return (
-    <div style={{ backgroundColor: '#0C0C0C', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+    <div style={{ backgroundColor: (user?.role === 'Employer' && employerLightMode) ? '#F7F4ED' : '#0C0C0C', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
 
       {/* Navbar — only when logged out */}
       {!user && (
@@ -61,7 +71,7 @@ function App() {
         <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
       )}
       {showSidebar && user.role === 'Employer' && (
-        <EmployerSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
+        <EmployerSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} lightMode={employerLightMode} toggleTheme={toggleEmployerTheme} />
       )}
       {showSidebar && user.role === 'Administrator' && (
         <AdminSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
@@ -82,7 +92,7 @@ function App() {
 
         {currentView === 'student-home' && user && <HomeInstructor user={user} />}
 
-        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} />}
+        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} lightMode={user?.role === 'Employer' ? employerLightMode : false} />}
 
         {currentView === 'courses' && <CourseManagement user={user} onBack={() => setCurrentView('profile')} />}
 
@@ -90,6 +100,7 @@ function App() {
           <InstructorSearch
             setCurrentView={setCurrentView}
             setViewedInstructor={setViewedInstructor}
+            lightMode={user?.role === 'Employer' ? employerLightMode : false}
           />
         )}
 
@@ -128,7 +139,15 @@ function App() {
         )}
 
         {currentView === 'manage-internships' && user && user.role === 'Employer' && (
-          <ManageInternshipsE user={user} onBack={() => setCurrentView('profile')} />
+          <ManageInternshipsE user={user} onBack={() => setCurrentView('profile')} lightMode={employerLightMode} />
+        )}
+
+        {currentView === 'create-internship' && user && user.role === 'Employer' && (
+          <ManageInternshipsE user={user} onBack={() => setCurrentView('profile')} autoOpenModal={true} lightMode={employerLightMode} />
+        )}
+
+        {currentView === 'employer-notifications' && user && user.role === 'Employer' && (
+          <EmployerNotificationsPage user={user} setCurrentView={setCurrentView} lightMode={employerLightMode} />
         )}
 
         {currentView === 'search-internships' && user && (user.role === 'Student' || user.role === 'Course Instructor') && (
@@ -140,7 +159,7 @@ function App() {
             {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
+            {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} lightMode={employerLightMode} />}
           </>
         )}
       </main>
