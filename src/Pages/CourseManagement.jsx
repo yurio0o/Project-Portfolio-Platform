@@ -3,6 +3,16 @@ import React, { useState, useEffect } from 'react';
 function CourseManagement({ user, onBack }) {
     const accentColor = '#6366F1';
 
+    const D = {
+        black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
+        border: '#303030', gold: '#C9A84C',
+        white: '#F9F6EE', muted: '#888070',
+        green: '#4CAF76', red: '#D94F4F',
+        fontDisplay: "'Lora', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+        radius: '14px', radiusLg: '20px',
+    };
+
     // States
     const [courses, setCourses] = useState([]);
     const [isAddOpen, setIsAddOpen] = useState(false);
@@ -89,48 +99,54 @@ function CourseManagement({ user, onBack }) {
         setSuccess('');
     };
 
+    const inputStyle = {
+        width: '100%', padding: '12px', borderRadius: D.radius,
+        border: `1px solid ${D.border}`, backgroundColor: D.black3,
+        color: D.white, fontFamily: D.fontBody, boxSizing: 'border-box', outline: 'none',
+    };
+
     return (
-        <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: "'Space Grotesk', sans-serif" }}>
+        <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
             <div style={{ width: '100%', maxWidth: '700px' }}>
 
                 {/* Header */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '30px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                        <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#666', display: 'flex', alignItems: 'center', gap: '5px', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.95em', fontWeight: 'bold' }}>
+                        <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, display: 'flex', alignItems: 'center', gap: '5px', fontFamily: D.fontBody, fontSize: '0.95em', fontWeight: 700 }}>
                             ← Back
                         </button>
-                        <h2 style={{ margin: 0, color: '#111' }}>Course Management</h2>
+                        <h2 style={{ margin: 0, color: D.white, fontFamily: D.fontDisplay }}>Course Management</h2>
                     </div>
-                    <button onClick={() => { setIsAddOpen(true); setError(''); setSuccess(''); }} style={{ padding: '10px 20px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.9em' }}>
+                    <button onClick={() => { setIsAddOpen(true); setError(''); setSuccess(''); }} style={{ padding: '10px 20px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.9em' }}>
                         + Add Course
                     </button>
                 </div>
 
                 {/* Course List */}
-                <div style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #eaeaea', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
-                    
+                <div style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, border: `1px solid ${D.border}`, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.3)' }}>
+
                     {/* Table Header */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', padding: '12px 20px', backgroundColor: '#f9fafb', borderBottom: '1px solid #eaeaea' }}>
-                        <span style={{ fontWeight: 'bold', color: '#666', fontSize: '0.85em', textTransform: 'uppercase' }}>Course Name</span>
-                        <span style={{ fontWeight: 'bold', color: '#666', fontSize: '0.85em', textTransform: 'uppercase' }}>Course Code</span>
-                        <span style={{ fontWeight: 'bold', color: '#666', fontSize: '0.85em', textTransform: 'uppercase', textAlign: 'right' }}>Actions</span>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', padding: '12px 20px', backgroundColor: D.black3, borderBottom: `1px solid ${D.border}` }}>
+                        <span style={{ fontWeight: 700, color: D.muted, fontSize: '0.78em', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Course Name</span>
+                        <span style={{ fontWeight: 700, color: D.muted, fontSize: '0.78em', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Course Code</span>
+                        <span style={{ fontWeight: 700, color: D.muted, fontSize: '0.78em', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'right' }}>Actions</span>
                     </div>
 
                     {/* Table Rows */}
                     {courses.length === 0 ? (
-                        <div style={{ padding: '40px', textAlign: 'center', color: '#999', fontStyle: 'italic' }}>
+                        <div style={{ padding: '40px', textAlign: 'center', color: D.muted, fontStyle: 'italic' }}>
                             No courses created yet. Click "+ Add Course" to get started.
                         </div>
                     ) : (
                         courses.map((course, index) => (
-                            <div key={course.id} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', padding: '16px 20px', borderBottom: index < courses.length - 1 ? '1px solid #eaeaea' : 'none', alignItems: 'center' }}>
-                                <span style={{ color: '#111', fontWeight: '500' }}>{course.name}</span>
-                                <span style={{ color: accentColor, fontWeight: 'bold', backgroundColor: 'rgba(99,102,241,0.08)', padding: '3px 10px', borderRadius: '8px', fontSize: '0.9em', display: 'inline-block' }}>{course.code}</span>
+                            <div key={course.id} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', padding: '16px 20px', borderBottom: index < courses.length - 1 ? `1px solid ${D.border}` : 'none', alignItems: 'center' }}>
+                                <span style={{ color: D.white, fontWeight: 500 }}>{course.name}</span>
+                                <span style={{ color: D.gold, fontWeight: 700, backgroundColor: 'rgba(201,168,76,0.1)', padding: '3px 10px', borderRadius: '8px', fontSize: '0.9em', display: 'inline-block', border: '1px solid rgba(201,168,76,0.25)' }}>{course.code}</span>
                                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                    <button onClick={() => openEdit(course)} style={{ padding: '6px 14px', backgroundColor: 'transparent', color: accentColor, border: `1px solid ${accentColor}`, borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                    <button onClick={() => openEdit(course)} style={{ padding: '6px 14px', backgroundColor: 'transparent', color: D.gold, border: `1px solid ${D.gold}`, borderRadius: '6px', cursor: 'pointer', fontWeight: 700, fontSize: '0.82em', fontFamily: D.fontBody }}>
                                         Edit
                                     </button>
-                                    <button onClick={() => setDeleteConfirm(course)} style={{ padding: '6px 14px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                    <button onClick={() => setDeleteConfirm(course)} style={{ padding: '6px 14px', backgroundColor: 'transparent', color: D.red, border: `1px solid ${D.red}`, borderRadius: '6px', cursor: 'pointer', fontWeight: 700, fontSize: '0.82em', fontFamily: D.fontBody }}>
                                         Delete
                                     </button>
                                 </div>
@@ -142,25 +158,25 @@ function CourseManagement({ user, onBack }) {
 
             {/* Add / Edit Modal */}
             {(isAddOpen || editingCourse) && (
-                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-                    <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '420px', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
-                        <h3 style={{ marginTop: 0, marginBottom: '20px', color: '#111' }}>
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                    <div style={{ backgroundColor: D.black2, padding: '30px', borderRadius: D.radiusLg, borderTop: `3px solid ${D.gold}`, width: '90%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box', border: `1px solid ${D.border}` }}>
+                        <h3 style={{ marginTop: 0, marginBottom: '20px', color: D.white, fontFamily: D.fontBody }}>
                             {editingCourse ? 'Edit Course' : 'Add New Course'}
                         </h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                             <div>
-                                <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Course Name</label>
-                                <input type="text" placeholder="e.g. Introduction to Computer Science" value={courseName} onChange={(e) => setCourseName(e.target.value)} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+                                <label style={{ display: 'block', marginBottom: '6px', color: D.muted, fontSize: '0.78em', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Course Name</label>
+                                <input type="text" placeholder="e.g. Introduction to Computer Science" value={courseName} onChange={(e) => setCourseName(e.target.value)} style={inputStyle} />
                             </div>
                             <div>
-                                <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Course Code</label>
-                                <input type="text" placeholder="e.g. CSEN101" value={courseCode} onChange={(e) => setCourseCode(e.target.value)} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' }} />
+                                <label style={{ display: 'block', marginBottom: '6px', color: D.muted, fontSize: '0.78em', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Course Code</label>
+                                <input type="text" placeholder="e.g. CSEN101" value={courseCode} onChange={(e) => setCourseCode(e.target.value)} style={inputStyle} />
                             </div>
-                            {error && <p style={{ color: '#dc3545', margin: '0', fontWeight: 'bold', fontSize: '0.85em' }}>{error}</p>}
-                            {success && <p style={{ color: '#28a745', margin: '0', fontWeight: 'bold', fontSize: '0.85em' }}>{success}</p>}
+                            {error && <p style={{ color: D.red, margin: '0', fontWeight: 700, fontSize: '0.85em' }}>{error}</p>}
+                            {success && <p style={{ color: D.green, margin: '0', fontWeight: 700, fontSize: '0.85em' }}>{success}</p>}
                             <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-                                <button onClick={closeForm} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
-                                <button onClick={editingCourse ? handleEditCourse : handleAddCourse} style={{ flex: 1, padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                <button onClick={closeForm} style={{ flex: 1, padding: '12px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 500, fontFamily: D.fontBody }}>Cancel</button>
+                                <button onClick={editingCourse ? handleEditCourse : handleAddCourse} style={{ flex: 1, padding: '12px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
                                     {editingCourse ? 'Save Changes' : 'Create Course'}
                                 </button>
                             </div>
@@ -171,21 +187,21 @@ function CourseManagement({ user, onBack }) {
 
             {/* Delete Confirmation Modal */}
             {deleteConfirm && (
-                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-                    <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '400px', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', textAlign: 'center' }}>
-                        <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(220,53,69,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#dc3545', margin: '0 auto 20px' }}>
+                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                    <div style={{ backgroundColor: D.black2, padding: '30px', borderRadius: D.radiusLg, borderTop: `3px solid ${D.red}`, width: '90%', maxWidth: '400px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', textAlign: 'center', border: `1px solid ${D.border}` }}>
+                        <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(217,79,79,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.red, margin: '0 auto 20px' }}>
                             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M3 6h18"></path>
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                             </svg>
                         </div>
-                        <h3 style={{ marginTop: 0, marginBottom: '10px', color: '#111' }}>Delete Course?</h3>
-                        <p style={{ color: '#666', marginBottom: '25px', fontSize: '0.95em', lineHeight: '1.5' }}>
-                            Are you sure you want to delete <strong>{deleteConfirm.name}</strong> ({deleteConfirm.code})? This cannot be undone.
+                        <h3 style={{ marginTop: 0, marginBottom: '10px', color: D.white, fontFamily: D.fontBody }}>Delete Course?</h3>
+                        <p style={{ color: D.muted, marginBottom: '25px', fontSize: '0.95em', lineHeight: '1.5' }}>
+                            Are you sure you want to delete <strong style={{ color: D.white }}>{deleteConfirm.name}</strong> ({deleteConfirm.code})? This cannot be undone.
                         </p>
                         <div style={{ display: 'flex', gap: '10px' }}>
-                            <button onClick={() => setDeleteConfirm(null)} style={{ flex: 1, padding: '12px', border: '1px solid #ddd', backgroundColor: '#ffffff', color: '#333', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
-                            <button onClick={handleDeleteCourse} style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: '#dc3545', color: 'white', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Delete</button>
+                            <button onClick={() => setDeleteConfirm(null)} style={{ flex: 1, padding: '12px', border: `1px solid ${D.border}`, backgroundColor: 'transparent', color: D.muted, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Cancel</button>
+                            <button onClick={handleDeleteCourse} style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: D.red, color: 'white', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Delete</button>
                         </div>
                     </div>
                 </div>

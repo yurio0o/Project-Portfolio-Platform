@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 
 const STATUS_COLORS = {
-    Pending:   { bg: 'rgba(107,114,128,0.12)', color: '#374151' },
-    Postponed: { bg: 'rgba(217,119,6,0.12)',   color: '#d97706' },
-    Completed: { bg: 'rgba(16,185,129,0.12)',  color: '#10B981' },
+    Pending:   { bg: 'rgba(136,128,112,0.15)', color: '#888070' },
+    Postponed: { bg: 'rgba(201,168,76,0.15)',  color: '#C9A84C' },
+    Completed: { bg: 'rgba(76,175,118,0.15)',  color: '#4CAF76' },
 };
 
 const INV_STATUS_COLORS = {
-    Accepted: { bg: 'rgba(16,185,129,0.12)',  color: '#10B981' },
-    Rejected: { bg: 'rgba(220,53,69,0.12)',   color: '#dc3545' },
-    Pending:  { bg: 'rgba(217,119,6,0.12)',   color: '#d97706' },
+    Accepted: { bg: 'rgba(76,175,118,0.15)',  color: '#4CAF76' },
+    Rejected: { bg: 'rgba(217,79,79,0.15)',   color: '#D94F4F' },
+    Pending:  { bg: 'rgba(201,168,76,0.15)',  color: '#C9A84C' },
 };
 
 function Stars({ value, max = 5, interactive = false, hovered = 0, onHover, onClick, size = '1.5em' }) {
@@ -24,7 +24,7 @@ function Stars({ value, max = 5, interactive = false, hovered = 0, onHover, onCl
                     style={{
                         fontSize: size,
                         cursor: interactive ? 'pointer' : 'default',
-                        color: (interactive ? (hovered || value) : value) >= star ? '#f59e0b' : '#d1d5db',
+                        color: (interactive ? (hovered || value) : value) >= star ? '#C9A84C' : '#303030',
                         lineHeight: 1,
                         userSelect: 'none',
                     }}
@@ -37,7 +37,7 @@ function Stars({ value, max = 5, interactive = false, hovered = 0, onHover, onCl
 function FeedbackBox({ label, value, isEditing, draft, setDraft, onEdit, onSave, onRemove, canEdit, placeholder = 'No feedback yet.' }) {
     return (
         <div style={{ marginTop: '12px' }}>
-            {label && <div style={{ fontWeight: 'bold', color: '#444', fontSize: '0.88em', marginBottom: '6px' }}>{label}</div>}
+            {label && <div style={{ fontWeight: 700, color: '#888070', fontSize: '0.85em', marginBottom: '6px' }}>{label}</div>}
             {isEditing ? (
                 <div>
                     <textarea
@@ -45,27 +45,27 @@ function FeedbackBox({ label, value, isEditing, draft, setDraft, onEdit, onSave,
                         onChange={e => setDraft(e.target.value)}
                         rows={3}
                         placeholder="Type your feedback…"
-                        style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #c7d2fe', backgroundColor: '#f8faff', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.88em', color: '#333', resize: 'vertical', boxSizing: 'border-box' }}
+                        style={{ width: '100%', padding: '10px', borderRadius: '12px', border: '1px solid #303030', backgroundColor: '#1C1C1C', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '0.88em', color: '#F9F6EE', resize: 'vertical', boxSizing: 'border-box', outline: 'none' }}
                         autoFocus
                     />
                     <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
-                        <button onClick={() => onSave(draft)} style={{ padding: '6px 14px', backgroundColor: '#0056b3', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.82em' }}>Save</button>
-                        <button onClick={() => onSave('')} style={{ padding: '6px 14px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.82em' }}>Remove</button>
-                        <button onClick={onRemove} style={{ padding: '6px 12px', backgroundColor: 'transparent', color: '#888', border: '1px solid #ddd', borderRadius: '6px', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.82em' }}>Cancel</button>
+                        <button onClick={() => onSave(draft)} style={{ padding: '6px 14px', backgroundColor: '#C9A84C', color: '#0C0C0C', border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: 700, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '0.82em' }}>Save</button>
+                        <button onClick={() => onSave('')} style={{ padding: '6px 14px', backgroundColor: 'transparent', color: '#D94F4F', border: '1px solid rgba(217,79,79,0.4)', borderRadius: '10px', cursor: 'pointer', fontWeight: 700, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '0.82em' }}>Remove</button>
+                        <button onClick={onRemove} style={{ padding: '6px 12px', backgroundColor: 'transparent', color: '#888070', border: '1px solid #303030', borderRadius: '10px', cursor: 'pointer', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '0.82em' }}>Cancel</button>
                     </div>
                 </div>
             ) : value ? (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                    <p style={{ margin: 0, color: '#374151', fontSize: '0.88em', lineHeight: '1.5', flex: 1, whiteSpace: 'pre-wrap' }}>{value}</p>
+                    <p style={{ margin: 0, color: '#888070', fontSize: '0.88em', lineHeight: '1.5', flex: 1, whiteSpace: 'pre-wrap' }}>{value}</p>
                     {canEdit && (
-                        <button onClick={onEdit} style={{ flexShrink: 0, padding: '4px 10px', backgroundColor: 'transparent', color: '#6366f1', border: '1px solid #c7d2fe', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.78em' }}>Edit</button>
+                        <button onClick={onEdit} style={{ flexShrink: 0, padding: '4px 10px', backgroundColor: 'transparent', color: '#C9A84C', border: '1px solid rgba(201,168,76,0.35)', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '0.78em' }}>Edit</button>
                     )}
                 </div>
             ) : (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ color: '#aaa', fontSize: '0.85em', fontStyle: 'italic' }}>{placeholder}</span>
+                    <span style={{ color: '#5A554A', fontSize: '0.85em', fontStyle: 'italic' }}>{placeholder}</span>
                     {canEdit && (
-                        <button onClick={onEdit} style={{ padding: '4px 10px', backgroundColor: 'transparent', color: '#6366f1', border: '1px solid #c7d2fe', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.78em' }}>Add Feedback</button>
+                        <button onClick={onEdit} style={{ padding: '4px 10px', backgroundColor: 'transparent', color: '#C9A84C', border: '1px solid rgba(201,168,76,0.35)', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '0.78em' }}>Add Feedback</button>
                     )}
                 </div>
             )}
@@ -89,7 +89,6 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
     const [taskFormError, setTaskFormError]       = useState('');
     const [confirmDeleteTaskId, setConfirmDeleteTaskId] = useState(null);
 
-    // ── Phase 7 state ────────────────────────────────────────────────
     // Rating
     const [myRating, setMyRating]     = useState(0);
     const [hoverRating, setHoverRating] = useState(0);
@@ -99,14 +98,23 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
     const [projFeedbackDraft, setProjFeedbackDraft]     = useState('');
 
     // Per-task feedback
-    const [editingTaskFeedback, setEditingTaskFeedback] = useState(null); // taskId
+    const [editingTaskFeedback, setEditingTaskFeedback] = useState(null);
     const [taskFeedbackDraft, setTaskFeedbackDraft]     = useState('');
 
     // Per-draft feedback
-    const [editingDraftFeedback, setEditingDraftFeedback] = useState(null); // draftId
+    const [editingDraftFeedback, setEditingDraftFeedback] = useState(null);
     const [draftFeedbackDraft, setDraftFeedbackDraft]     = useState('');
 
-    const accentColor = '#0056b3';
+    // ── Design tokens ──
+    const D = {
+        black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
+        border: '#303030', gold: '#C9A84C',
+        white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
+        green: '#4CAF76', red: '#D94F4F',
+        fontDisplay: "'Lora', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+        radius: '22px', radiusLg: '28px',
+    };
 
     useEffect(() => { loadProject(); }, [projectId, ownerEmail]);
 
@@ -143,7 +151,6 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
         setProject({ ...updated, tasks: [...(updated.tasks || [])].sort((a, b) => (a.order || 0) - (b.order || 0)) });
     };
 
-    // ── Notification helpers ─────────────────────────────────────────
     const pushOldNotif = (toEmail, message) => {
         const notifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
         notifs.push({ id: Date.now() + Math.random(), toEmail, message, projectId, read: false, createdAt: new Date().toISOString() });
@@ -152,7 +159,6 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
 
     const pushUserNotif = (toEmail, message, type = 'feedback') => {
         const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-        // Check if notifications are disabled for this user (Phase 8 compatibility)
         const target = allUsers.find(u => u.email === toEmail);
         if (target?.notificationsDisabled) return;
         const updated = allUsers.map(u => {
@@ -184,7 +190,11 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
         return email;
     };
 
-    if (!project) return <div style={{ padding: '40px', textAlign: 'center', color: '#999', fontFamily: "'Space Grotesk', sans-serif" }}>Loading project…</div>;
+    if (!project) return (
+        <div style={{ padding: '40px', textAlign: 'center', color: D.muted, fontFamily: D.fontBody }}>
+            Loading project…
+        </div>
+    );
 
     const isBachelor       = project.course === 'Bachelor Project';
     const isCreator        = user?.email === ownerEmail;
@@ -194,11 +204,9 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
     const studentCollabs   = (project.collaborators || []).filter(c => c.role === 'Collaborator');
     const myInstructorName = user ? getUserName(user.email) : '';
 
-    // Determine tabs
     const tabs = ['overview', 'team', 'tasks'];
     if (isBachelor && isMember) tabs.push('drafts');
 
-    // ── Rating helpers ───────────────────────────────────────────────
     const getDisplayRating = () => {
         const ratings = project.ratings || [];
         if (ratings.length === 0) return null;
@@ -215,7 +223,6 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
         showSuccess('Rating saved.');
     };
 
-    // ── Project-level feedback helpers ───────────────────────────────
     const getMyProjFeedback = () => (project.instructorFeedback || []).find(f => f.instructorEmail === user?.email);
 
     const saveProjFeedback = (comment) => {
@@ -233,7 +240,6 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
         }
     };
 
-    // ── Task feedback helpers ────────────────────────────────────────
     const getMyTaskComment = (task) => (task.instructorComments || []).find(c => c.instructorEmail === user?.email);
 
     const saveTaskComment = (taskId, comment) => {
@@ -259,7 +265,6 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
         }
     };
 
-    // ── Draft feedback helpers ───────────────────────────────────────
     const getMyDraftComment = (draft) => (draft.instructorComments || []).find(c => c.instructorEmail === user?.email);
 
     const saveDraftComment = (draftId, comment) => {
@@ -282,7 +287,6 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
         }
     };
 
-    // ── Invite helpers ───────────────────────────────────────────────
     const handleSearch = (q) => {
         setSearchQuery(q);
         if (!q.trim()) { setSearchResults([]); return; }
@@ -331,7 +335,6 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
         showSuccess(`${collab?.name || email} removed.`);
     };
 
-    // ── Task CRUD ────────────────────────────────────────────────────
     const openCreateTask = () => { setTaskForm({ title: '', description: '', assignedTo: '', status: 'Pending', deadline: '' }); setEditingTask(null); setIsTaskFormOpen(true); setTaskFormError(''); };
     const openEditTask   = (t)  => { setTaskForm({ title: t.title, description: t.description, assignedTo: t.assignedTo || '', status: t.status, deadline: t.deadline }); setEditingTask(t); setIsTaskFormOpen(true); setTaskFormError(''); };
 
@@ -375,43 +378,56 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
         saveProject({ ...project, tasks: newTasks });
     };
 
-    // ── Shared styles ────────────────────────────────────────────────
-    const card       = { backgroundColor: '#ffffff', borderRadius: '16px', padding: '24px', border: '1px solid #eaeaea' };
-    const inputStyle = { width: '100%', padding: '11px', borderRadius: '8px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box' };
+    // ── Shared dark card style ──
+    const card      = { backgroundColor: D.black2, borderRadius: D.radius, padding: '24px', border: `1px solid ${D.border}` };
+    const inputStyle = { width: '100%', padding: '11px 15px', borderRadius: D.radius, border: `1px solid ${D.border}`, backgroundColor: D.black3, color: D.white, fontFamily: D.fontBody, fontSize: '0.88rem', outline: 'none', boxSizing: 'border-box' };
     const sorted     = [...project.tasks].sort((a, b) => (a.order || 0) - (b.order || 0));
     const displayRating = getDisplayRating();
 
     return (
-        <div style={{ padding: '40px 20px', maxWidth: '820px', margin: '0 auto', fontFamily: "'Space Grotesk', sans-serif" }}>
+        <div style={{ padding: '40px 20px', maxWidth: '820px', margin: '0 auto', fontFamily: D.fontBody }}>
 
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '6px' }}>
-                <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#666', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.9em', padding: 0 }}>← Back</button>
-                <h2 style={{ margin: 0, color: '#111', fontSize: '1.6em' }}>{project.title}</h2>
+                <button
+                    onClick={onBack}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: D.fontBody, fontSize: '0.85rem', fontWeight: 500, padding: 0, transition: 'color 0.2s' }}
+                    onMouseEnter={e => e.currentTarget.style.color = D.white}
+                    onMouseLeave={e => e.currentTarget.style.color = D.muted}
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+                    Back
+                </button>
+                <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>{project.title}</h2>
             </div>
+
             <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.82em', backgroundColor: 'rgba(0,86,179,0.08)', color: accentColor, padding: '3px 10px', borderRadius: '8px', fontWeight: 'bold' }}>{project.course}</span>
-                {/* Public rating badge in header */}
+                <span style={{ fontSize: '0.78em', backgroundColor: 'rgba(201,168,76,0.12)', color: D.gold, padding: '3px 10px', borderRadius: '10px', fontWeight: 700 }}>{project.course}</span>
                 {displayRating ? (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.85em', color: '#92400e', backgroundColor: '#fffbeb', padding: '3px 10px', borderRadius: '8px', border: '1px solid #fde68a', fontWeight: 'bold' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.85em', color: D.gold, backgroundColor: 'rgba(201,168,76,0.08)', padding: '3px 10px', borderRadius: '10px', border: '1px solid rgba(201,168,76,0.2)', fontWeight: 700 }}>
                         <Stars value={Math.round(displayRating.avg)} size="0.95em" />
                         {displayRating.avg}/5 ({displayRating.count} {displayRating.count === 1 ? 'rating' : 'ratings'})
                     </span>
                 ) : (
-                    <span style={{ fontSize: '0.82em', color: '#aaa', fontStyle: 'italic' }}>Not yet rated</span>
+                    <span style={{ fontSize: '0.82em', color: D.muted2, fontStyle: 'italic' }}>Not yet rated</span>
                 )}
             </div>
 
+            {/* Success alert */}
             {successMsg && (
-                <div style={{ backgroundColor: 'rgba(40,167,69,0.1)', border: '1px solid #28a745', color: '#28a745', padding: '12px', borderRadius: '8px', marginBottom: '20px', textAlign: 'center', fontWeight: 'bold' }}>
+                <div style={{ backgroundColor: 'rgba(76,175,118,0.1)', border: '1px solid rgba(76,175,118,0.3)', color: D.green, padding: '12px', borderRadius: D.radius, marginBottom: '20px', textAlign: 'center', fontWeight: 600, fontSize: '0.88rem' }}>
                     {successMsg}
                 </div>
             )}
 
             {/* Tabs */}
-            <div style={{ display: 'flex', gap: '0', marginBottom: '24px', borderBottom: '2px solid #eaeaea' }}>
+            <div style={{ display: 'flex', gap: '0', marginBottom: '24px', borderBottom: `2px solid ${D.border}` }}>
                 {tabs.map(tab => (
-                    <button key={tab} onClick={() => setActiveTab(tab)} style={{ padding: '10px 22px', border: 'none', borderBottom: activeTab === tab ? `3px solid ${accentColor}` : '3px solid transparent', backgroundColor: 'transparent', color: activeTab === tab ? accentColor : '#666', fontWeight: activeTab === tab ? 'bold' : '500', fontFamily: "'Space Grotesk', sans-serif", cursor: 'pointer', fontSize: '0.95em', marginBottom: '-2px', textTransform: 'capitalize' }}>
+                    <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        style={{ padding: '10px 22px', border: 'none', borderBottom: activeTab === tab ? `3px solid ${D.gold}` : '3px solid transparent', backgroundColor: 'transparent', color: activeTab === tab ? D.gold : D.muted, fontWeight: activeTab === tab ? 700 : 500, fontFamily: D.fontBody, cursor: 'pointer', fontSize: '0.9rem', marginBottom: '-2px', textTransform: 'capitalize', transition: 'all 0.2s' }}
+                    >
                         {tab}
                     </button>
                 ))}
@@ -427,50 +443,43 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                             { label: 'Visibility', value: project.visibility === 'public' ? '🌐 Public' : '🔒 Private' },
                             { label: 'Languages',  value: project.programmingLanguages || '—' },
                         ].map(r => (
-                            <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px dashed #eaeaea' }}>
-                                <span style={{ fontWeight: 'bold', color: '#333' }}>{r.label}</span>
-                                <span style={{ color: '#555' }}>{r.value}</span>
+                            <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: `1px dashed ${D.border}` }}>
+                                <span style={{ fontWeight: 600, color: D.muted, fontSize: '0.85rem' }}>{r.label}</span>
+                                <span style={{ color: D.white, fontSize: '0.88rem' }}>{r.value}</span>
                             </div>
                         ))}
                         {project.githubLink && (
-                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px dashed #eaeaea' }}>
-                                <span style={{ fontWeight: 'bold', color: '#333' }}>GitHub</span>
-                                <a href={project.githubLink} target="_blank" rel="noreferrer" style={{ color: accentColor, wordBreak: 'break-all' }}>{project.githubLink}</a>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: `1px dashed ${D.border}` }}>
+                                <span style={{ fontWeight: 600, color: D.muted, fontSize: '0.85rem' }}>GitHub</span>
+                                <a href={project.githubLink} target="_blank" rel="noreferrer" style={{ color: D.gold, wordBreak: 'break-all', fontSize: '0.88rem' }}>{project.githubLink}</a>
                             </div>
                         )}
                         {project.demoVideoLink && (
-                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px dashed #eaeaea' }}>
-                                <span style={{ fontWeight: 'bold', color: '#333' }}>Demo Video</span>
-                                <a href={project.demoVideoLink} target="_blank" rel="noreferrer" style={{ color: accentColor }}>Watch Demo ↗</a>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: `1px dashed ${D.border}` }}>
+                                <span style={{ fontWeight: 600, color: D.muted, fontSize: '0.85rem' }}>Demo Video</span>
+                                <a href={project.demoVideoLink} target="_blank" rel="noreferrer" style={{ color: D.gold, fontSize: '0.88rem' }}>Watch Demo ↗</a>
                             </div>
                         )}
                         {project.reportLink && (
-                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px dashed #eaeaea' }}>
-                                <span style={{ fontWeight: 'bold', color: '#333' }}>Report</span>
-                                <a href={project.reportLink} target="_blank" rel="noreferrer" style={{ color: accentColor }}>View Report ↗</a>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: `1px dashed ${D.border}` }}>
+                                <span style={{ fontWeight: 600, color: D.muted, fontSize: '0.85rem' }}>Report</span>
+                                <a href={project.reportLink} target="_blank" rel="noreferrer" style={{ color: D.gold, fontSize: '0.88rem' }}>View Report ↗</a>
                             </div>
                         )}
 
-                        {/* ── Rating (public) ── */}
-                        <div style={{ padding: '16px 0', borderBottom: '1px dashed #eaeaea' }}>
-                            <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '10px' }}>⭐ Instructor Rating</div>
+                        {/* ── Rating ── */}
+                        <div style={{ padding: '16px 0', borderBottom: `1px dashed ${D.border}` }}>
+                            <div style={{ fontWeight: 600, color: D.muted, marginBottom: '10px', fontSize: '0.85rem' }}>⭐ Instructor Rating</div>
                             {isAssignedInstructor ? (
                                 <div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                        <Stars
-                                            value={myRating}
-                                            interactive
-                                            hovered={hoverRating}
-                                            onHover={setHoverRating}
-                                            onClick={handleRate}
-                                            size="1.8em"
-                                        />
-                                        <span style={{ color: '#666', fontSize: '0.85em' }}>
+                                        <Stars value={myRating} interactive hovered={hoverRating} onHover={setHoverRating} onClick={handleRate} size="1.8em" />
+                                        <span style={{ color: D.muted, fontSize: '0.85em' }}>
                                             {myRating > 0 ? `Your rating: ${myRating}/5` : 'Click to rate'}
                                         </span>
                                     </div>
                                     {displayRating && displayRating.count > 1 && (
-                                        <div style={{ marginTop: '6px', color: '#888', fontSize: '0.8em' }}>
+                                        <div style={{ marginTop: '6px', color: D.muted2, fontSize: '0.8em' }}>
                                             Average across {displayRating.count} instructors: {displayRating.avg}/5
                                         </div>
                                     )}
@@ -478,10 +487,10 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                             ) : displayRating ? (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                     <Stars value={Math.round(displayRating.avg)} size="1.6em" />
-                                    <span style={{ color: '#555', fontSize: '0.9em' }}>{displayRating.avg}/5 ({displayRating.count} {displayRating.count === 1 ? 'rating' : 'ratings'})</span>
+                                    <span style={{ color: D.muted, fontSize: '0.88em' }}>{displayRating.avg}/5 ({displayRating.count} {displayRating.count === 1 ? 'rating' : 'ratings'})</span>
                                 </div>
                             ) : (
-                                <span style={{ color: '#aaa', fontStyle: 'italic', fontSize: '0.88em' }}>
+                                <span style={{ color: D.muted2, fontStyle: 'italic', fontSize: '0.88em' }}>
                                     {(project.collaborators || []).some(c => c.role === 'Course Instructor')
                                         ? 'No rating submitted yet.'
                                         : 'No instructor assigned yet.'}
@@ -489,12 +498,12 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                             )}
                         </div>
 
-                        {/* ── Project-level instructor feedback (members only) ── */}
+                        {/* ── Project-level instructor feedback ── */}
                         {isMember && (
                             <div style={{ padding: '16px 0' }}>
-                                <div style={{ fontWeight: 'bold', color: '#333', marginBottom: '8px' }}>💬 Instructor Feedback</div>
+                                <div style={{ fontWeight: 600, color: D.muted, marginBottom: '8px', fontSize: '0.85rem' }}>💬 Instructor Feedback</div>
                                 {(project.instructorFeedback || []).length === 0 && !isAssignedInstructor ? (
-                                    <span style={{ color: '#aaa', fontStyle: 'italic', fontSize: '0.88em' }}>
+                                    <span style={{ color: D.muted2, fontStyle: 'italic', fontSize: '0.88em' }}>
                                         {(project.collaborators || []).some(c => c.role === 'Course Instructor')
                                             ? 'No feedback yet.'
                                             : 'No instructor assigned yet.'}
@@ -502,38 +511,37 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                                 ) : (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                         {(project.instructorFeedback || []).map(fb => (
-                                            <div key={fb.instructorEmail} style={{ padding: '12px', backgroundColor: '#f8faff', borderRadius: '8px', border: '1px solid #e0e7ff' }}>
+                                            <div key={fb.instructorEmail} style={{ padding: '12px', backgroundColor: D.black3, borderRadius: '14px', border: `1px solid rgba(201,168,76,0.2)` }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                                    <div style={{ fontWeight: 'bold', color: '#4338ca', fontSize: '0.82em', marginBottom: '6px' }}>{fb.instructorName}</div>
+                                                    <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.82em', marginBottom: '6px' }}>{fb.instructorName}</div>
                                                     {isAssignedInstructor && fb.instructorEmail === user?.email && !editingProjFeedback && (
-                                                        <button onClick={() => { setProjFeedbackDraft(fb.comment); setEditingProjFeedback(true); }} style={{ padding: '3px 8px', fontSize: '0.75em', backgroundColor: 'transparent', color: '#6366f1', border: '1px solid #c7d2fe', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Edit</button>
+                                                        <button onClick={() => { setProjFeedbackDraft(fb.comment); setEditingProjFeedback(true); }} style={{ padding: '3px 8px', fontSize: '0.75em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Edit</button>
                                                     )}
                                                 </div>
                                                 {isAssignedInstructor && fb.instructorEmail === user?.email && editingProjFeedback ? (
                                                     <div>
-                                                        <textarea value={projFeedbackDraft} onChange={e => setProjFeedbackDraft(e.target.value)} rows={3} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #c7d2fe', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.85em', color: '#333', resize: 'vertical', boxSizing: 'border-box' }} autoFocus />
+                                                        <textarea value={projFeedbackDraft} onChange={e => setProjFeedbackDraft(e.target.value)} rows={3} style={{ width: '100%', padding: '8px', borderRadius: '10px', border: `1px solid ${D.border}`, backgroundColor: D.black3, fontFamily: D.fontBody, fontSize: '0.85em', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} autoFocus />
                                                         <div style={{ display: 'flex', gap: '6px', marginTop: '6px' }}>
-                                                            <button onClick={() => saveProjFeedback(projFeedbackDraft)} style={{ padding: '5px 12px', backgroundColor: '#0056b3', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.8em' }}>Save</button>
-                                                            <button onClick={() => saveProjFeedback('')} style={{ padding: '5px 12px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.8em' }}>Remove</button>
-                                                            <button onClick={() => setEditingProjFeedback(false)} style={{ padding: '5px 10px', backgroundColor: 'transparent', color: '#888', border: '1px solid #ddd', borderRadius: '6px', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.8em' }}>Cancel</button>
+                                                            <button onClick={() => saveProjFeedback(projFeedbackDraft)} style={{ padding: '5px 12px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.8em' }}>Save</button>
+                                                            <button onClick={() => saveProjFeedback('')} style={{ padding: '5px 12px', backgroundColor: 'transparent', color: D.red, border: `1px solid rgba(217,79,79,0.4)`, borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.8em' }}>Remove</button>
+                                                            <button onClick={() => setEditingProjFeedback(false)} style={{ padding: '5px 10px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: '8px', cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.8em' }}>Cancel</button>
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <p style={{ margin: 0, color: '#374151', fontSize: '0.88em', lineHeight: '1.5', whiteSpace: 'pre-wrap' }}>{fb.comment}</p>
+                                                    <p style={{ margin: 0, color: D.muted, fontSize: '0.88em', lineHeight: '1.5', whiteSpace: 'pre-wrap' }}>{fb.comment}</p>
                                                 )}
                                             </div>
                                         ))}
-                                        {/* Add feedback button for assigned instructor who hasn't written one yet */}
                                         {isAssignedInstructor && !getMyProjFeedback() && !editingProjFeedback && (
-                                            <button onClick={() => { setProjFeedbackDraft(''); setEditingProjFeedback(true); }} style={{ alignSelf: 'flex-start', padding: '7px 14px', backgroundColor: 'transparent', color: '#6366f1', border: '1px solid #c7d2fe', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.82em' }}>+ Add Feedback</button>
+                                            <button onClick={() => { setProjFeedbackDraft(''); setEditingProjFeedback(true); }} style={{ alignSelf: 'flex-start', padding: '7px 14px', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.82em' }}>+ Add Feedback</button>
                                         )}
                                         {isAssignedInstructor && !getMyProjFeedback() && editingProjFeedback && (
-                                            <div style={{ padding: '12px', backgroundColor: '#f8faff', borderRadius: '8px', border: '1px solid #e0e7ff' }}>
-                                                <div style={{ fontWeight: 'bold', color: '#4338ca', fontSize: '0.82em', marginBottom: '6px' }}>{myInstructorName}</div>
-                                                <textarea value={projFeedbackDraft} onChange={e => setProjFeedbackDraft(e.target.value)} rows={3} placeholder="Write your overall feedback…" style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #c7d2fe', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.85em', color: '#333', resize: 'vertical', boxSizing: 'border-box' }} autoFocus />
+                                            <div style={{ padding: '12px', backgroundColor: D.black3, borderRadius: '14px', border: `1px solid rgba(201,168,76,0.2)` }}>
+                                                <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.82em', marginBottom: '6px' }}>{myInstructorName}</div>
+                                                <textarea value={projFeedbackDraft} onChange={e => setProjFeedbackDraft(e.target.value)} rows={3} placeholder="Write your overall feedback…" style={{ width: '100%', padding: '8px', borderRadius: '10px', border: `1px solid ${D.border}`, backgroundColor: D.black3, fontFamily: D.fontBody, fontSize: '0.85em', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} autoFocus />
                                                 <div style={{ display: 'flex', gap: '6px', marginTop: '6px' }}>
-                                                    <button onClick={() => saveProjFeedback(projFeedbackDraft)} style={{ padding: '5px 12px', backgroundColor: '#0056b3', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.8em' }}>Save</button>
-                                                    <button onClick={() => setEditingProjFeedback(false)} style={{ padding: '5px 10px', backgroundColor: 'transparent', color: '#888', border: '1px solid #ddd', borderRadius: '6px', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.8em' }}>Cancel</button>
+                                                    <button onClick={() => saveProjFeedback(projFeedbackDraft)} style={{ padding: '5px 12px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.8em' }}>Save</button>
+                                                    <button onClick={() => setEditingProjFeedback(false)} style={{ padding: '5px 10px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: '8px', cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.8em' }}>Cancel</button>
                                                 </div>
                                             </div>
                                         )}
@@ -549,17 +557,17 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
             {activeTab === 'team' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                     <div style={card}>
-                        <h3 style={{ margin: '0 0 16px 0', color: '#111', fontSize: '1em' }}>Project Members</h3>
+                        <h3 style={{ margin: '0 0 16px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600 }}>Project Members</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                            <MemberRow name={getUserName(ownerEmail)} email={ownerEmail} badge="Creator" badgeColor={accentColor} />
+                            <MemberRow name={getUserName(ownerEmail)} email={ownerEmail} badge="Creator" badgeColor={D.gold} />
                             {project.collaborators.length === 0
-                                ? <p style={{ color: '#999', fontSize: '0.88em', textAlign: 'center', margin: '8px 0' }}>No collaborators yet.</p>
+                                ? <p style={{ color: D.muted2, fontSize: '0.88em', textAlign: 'center', margin: '8px 0', fontStyle: 'italic' }}>No collaborators yet.</p>
                                 : project.collaborators.map(c => (
                                     <MemberRow key={c.email} name={c.name} email={c.email}
                                         badge={c.role}
-                                        badgeColor={c.role === 'Course Instructor' ? '#6366f1' : '#10B981'}
+                                        badgeColor={c.role === 'Course Instructor' ? D.gold : D.green}
                                         action={isCreator && c.role !== 'Course Instructor'
-                                            ? <button onClick={() => handleRemoveCollaborator(c.email)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '6px', border: '1px solid #dc3545', backgroundColor: 'transparent', color: '#dc3545', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Remove</button>
+                                            ? <button onClick={() => handleRemoveCollaborator(c.email)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '8px', border: `1px solid rgba(217,79,79,0.4)`, backgroundColor: 'transparent', color: D.red, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Remove</button>
                                             : null}
                                     />
                                 ))
@@ -569,8 +577,8 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
 
                     {isCreator && (
                         <div style={card}>
-                            <h3 style={{ margin: '0 0 6px 0', color: '#111', fontSize: '1em' }}>Invite People</h3>
-                            <p style={{ color: '#888', fontSize: '0.85em', margin: '0 0 12px 0' }}>
+                            <h3 style={{ margin: '0 0 6px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600 }}>Invite People</h3>
+                            <p style={{ color: D.muted, fontSize: '0.85em', margin: '0 0 14px 0' }}>
                                 {isBachelor ? 'Search for a course instructor linked to Bachelor Project.' : 'Search for students or instructors linked to this course.'}
                             </p>
                             <input type="text" placeholder="Search by name or email…" value={searchQuery} onChange={e => handleSearch(e.target.value)} style={{ ...inputStyle, marginBottom: '10px' }} />
@@ -580,49 +588,50 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                                         const st   = getInviteStatus(u.email);
                                         const name = u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email;
                                         return (
-                                            <div key={u.email} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: '#f9fafb', borderRadius: '10px', border: '1px solid #eaeaea' }}>
+                                            <div key={u.email} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: D.black3, borderRadius: D.radius, border: `1px solid ${D.border}` }}>
                                                 <div>
-                                                    <div style={{ fontWeight: 'bold', color: '#111', fontSize: '0.9em' }}>{name}</div>
-                                                    <div style={{ color: '#888', fontSize: '0.8em' }}>{u.email} · {u.role}</div>
+                                                    <div style={{ fontWeight: 600, color: D.white, fontSize: '0.9em' }}>{name}</div>
+                                                    <div style={{ color: D.muted, fontSize: '0.8em' }}>{u.email} · {u.role}</div>
                                                 </div>
-                                                {st === 'added' ? <span style={{ fontSize: '0.78em', color: '#10B981', fontWeight: 'bold' }}>Already Added</span>
+                                                {st === 'added'
+                                                    ? <span style={{ fontSize: '0.78em', color: D.green, fontWeight: 700 }}>Already Added</span>
                                                     : st === 'pending'
                                                         ? <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                                            <span style={{ fontSize: '0.78em', color: '#d97706', fontWeight: 'bold' }}>Invitation Sent</span>
-                                                            <button onClick={() => handleCancelInvite(u.email)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '6px', border: '1px solid #dc3545', backgroundColor: 'transparent', color: '#dc3545', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
+                                                            <span style={{ fontSize: '0.78em', color: D.gold, fontWeight: 700 }}>Invitation Sent</span>
+                                                            <button onClick={() => handleCancelInvite(u.email)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '8px', border: `1px solid rgba(217,79,79,0.4)`, backgroundColor: 'transparent', color: D.red, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Cancel</button>
                                                           </div>
-                                                        : <button onClick={() => handleSendInvite(u)} style={{ padding: '6px 14px', fontSize: '0.82em', borderRadius: '8px', border: 'none', backgroundColor: accentColor, color: 'white', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Invite</button>
+                                                        : <button onClick={() => handleSendInvite(u)} style={{ padding: '6px 14px', fontSize: '0.82em', borderRadius: D.radius, border: 'none', backgroundColor: D.gold, color: D.black, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Invite</button>
                                                 }
                                             </div>
                                         );
                                     })}
                                 </div>
                             )}
-                            {searchQuery.trim() && searchResults.length === 0 && <p style={{ color: '#999', fontSize: '0.88em', textAlign: 'center' }}>No matching users found.</p>}
+                            {searchQuery.trim() && searchResults.length === 0 && <p style={{ color: D.muted2, fontSize: '0.88em', textAlign: 'center', fontStyle: 'italic' }}>No matching users found.</p>}
                         </div>
                     )}
 
                     {isCreator && (
                         <div style={card}>
-                            <h3 style={{ margin: '0 0 16px 0', color: '#111', fontSize: '1em' }}>Invitation Status</h3>
+                            <h3 style={{ margin: '0 0 16px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600 }}>Invitation Status</h3>
                             {project.invitations.length === 0
-                                ? <p style={{ color: '#999', fontSize: '0.88em', textAlign: 'center' }}>No invitations sent yet.</p>
+                                ? <p style={{ color: D.muted2, fontSize: '0.88em', textAlign: 'center', fontStyle: 'italic' }}>No invitations sent yet.</p>
                                 : (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                         {project.invitations.map(inv => {
                                             const sc = INV_STATUS_COLORS[inv.status] || INV_STATUS_COLORS.Pending;
                                             return (
-                                                <div key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: '#f9fafb', borderRadius: '10px', border: '1px solid #eaeaea' }}>
+                                                <div key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: D.black3, borderRadius: D.radius, border: `1px solid ${D.border}` }}>
                                                     <div>
-                                                        <div style={{ fontWeight: 'bold', color: '#111', fontSize: '0.9em' }}>{inv.toName}</div>
-                                                        <div style={{ color: '#888', fontSize: '0.8em' }}>{inv.toEmail} · {inv.toRole}</div>
+                                                        <div style={{ fontWeight: 600, color: D.white, fontSize: '0.9em' }}>{inv.toName}</div>
+                                                        <div style={{ color: D.muted, fontSize: '0.8em' }}>{inv.toEmail} · {inv.toRole}</div>
                                                     </div>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                        <span style={{ fontSize: '0.78em', backgroundColor: sc.bg, color: sc.color, padding: '3px 10px', borderRadius: '6px', fontWeight: 'bold' }}>
+                                                        <span style={{ fontSize: '0.78em', backgroundColor: sc.bg, color: sc.color, padding: '3px 10px', borderRadius: '8px', fontWeight: 700 }}>
                                                             {inv.status === 'Pending' ? 'No Reply' : inv.status}
                                                         </span>
                                                         {inv.status === 'Pending' && (
-                                                            <button onClick={() => handleCancelInvite(inv.toEmail)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '6px', border: '1px solid #dc3545', backgroundColor: 'transparent', color: '#dc3545', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
+                                                            <button onClick={() => handleCancelInvite(inv.toEmail)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '8px', border: `1px solid rgba(217,79,79,0.4)`, backgroundColor: 'transparent', color: D.red, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Cancel</button>
                                                         )}
                                                     </div>
                                                 </div>
@@ -640,13 +649,13 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
             {activeTab === 'tasks' && (
                 <div>
                     {isCreator && (
-                        <button onClick={openCreateTask} style={{ width: '100%', padding: '13px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.95em', marginBottom: '18px' }}>
+                        <button onClick={openCreateTask} style={{ width: '100%', padding: '13px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.95em', marginBottom: '18px' }}>
                             + Add New Task
                         </button>
                     )}
 
                     {sorted.length === 0
-                        ? <div style={{ textAlign: 'center', padding: '60px 20px', color: '#999', ...card }}><p style={{ margin: 0 }}>No tasks yet.{isCreator ? ' Add one above.' : ''}</p></div>
+                        ? <div style={{ textAlign: 'center', padding: '60px 20px', color: D.muted2, ...card, fontStyle: 'italic' }}><p style={{ margin: 0 }}>No tasks yet.{isCreator ? ' Add one above.' : ''}</p></div>
                         : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                                 {sorted.map((task, idx) => {
@@ -657,80 +666,77 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                                     const isEditingThis = editingTaskFeedback === task.id;
 
                                     return (
-                                        <div key={task.id} style={{ backgroundColor: '#ffffff', borderRadius: '14px', padding: '16px 20px', border: '1px solid #eaeaea', boxShadow: '0 2px 6px rgba(0,0,0,0.03)' }}>
+                                        <div key={task.id} style={{ backgroundColor: D.black2, borderRadius: D.radius, padding: '16px 20px', border: `1px solid ${D.border}`, boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
                                                 <div style={{ flex: 1 }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                                                        <span style={{ fontSize: '0.72em', color: '#bbb', fontWeight: 'bold' }}>#{idx + 1}</span>
-                                                        <span style={{ fontWeight: 'bold', color: '#111', fontSize: '1em' }}>{task.title}</span>
+                                                        <span style={{ fontSize: '0.72em', color: D.muted2, fontWeight: 700 }}>#{idx + 1}</span>
+                                                        <span style={{ fontWeight: 600, color: D.white, fontSize: '0.95rem' }}>{task.title}</span>
                                                     </div>
-                                                    <p style={{ margin: '0 0 8px 0', color: '#666', fontSize: '0.87em' }}>{task.description}</p>
-                                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '0.82em', color: '#777' }}>
+                                                    <p style={{ margin: '0 0 8px 0', color: D.muted, fontSize: '0.87em' }}>{task.description}</p>
+                                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', fontSize: '0.82em', color: D.muted2 }}>
                                                         {!isBachelor && assignedName && <span>👤 {assignedName}</span>}
                                                         <span>📅 {task.deadline}</span>
                                                     </div>
                                                 </div>
                                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px', flexShrink: 0 }}>
                                                     {canEditStatus
-                                                        ? <select value={task.status} onChange={e => handleStatusChange(task.id, e.target.value)} style={{ padding: '4px 8px', borderRadius: '6px', border: `1px solid ${sc.color}`, backgroundColor: sc.bg, color: sc.color, fontFamily: "'Space Grotesk', sans-serif", fontWeight: 'bold', fontSize: '0.78em', cursor: 'pointer' }}>
+                                                        ? <select value={task.status} onChange={e => handleStatusChange(task.id, e.target.value)} style={{ padding: '4px 8px', borderRadius: '8px', border: `1px solid ${sc.color}`, backgroundColor: sc.bg, color: sc.color, fontFamily: D.fontBody, fontWeight: 700, fontSize: '0.78em', cursor: 'pointer', outline: 'none' }}>
                                                             <option value="Pending">Pending</option>
                                                             <option value="Postponed">Postponed</option>
                                                             <option value="Completed">Completed</option>
                                                           </select>
-                                                        : <span style={{ fontSize: '0.78em', backgroundColor: sc.bg, color: sc.color, padding: '3px 10px', borderRadius: '6px', fontWeight: 'bold' }}>{task.status}</span>
+                                                        : <span style={{ fontSize: '0.78em', backgroundColor: sc.bg, color: sc.color, padding: '3px 10px', borderRadius: '8px', fontWeight: 700 }}>{task.status}</span>
                                                     }
                                                     {isCreator && (
                                                         <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
-                                                            <button onClick={() => handleMoveTask(task.id, 'up')} disabled={idx === 0} style={{ padding: '3px 7px', border: '1px solid #ddd', borderRadius: '5px', backgroundColor: '#f9fafb', color: idx === 0 ? '#ccc' : '#555', cursor: idx === 0 ? 'default' : 'pointer', fontSize: '0.8em', fontFamily: "'Space Grotesk', sans-serif" }}>↑</button>
-                                                            <button onClick={() => handleMoveTask(task.id, 'down')} disabled={idx === sorted.length - 1} style={{ padding: '3px 7px', border: '1px solid #ddd', borderRadius: '5px', backgroundColor: '#f9fafb', color: idx === sorted.length - 1 ? '#ccc' : '#555', cursor: idx === sorted.length - 1 ? 'default' : 'pointer', fontSize: '0.8em', fontFamily: "'Space Grotesk', sans-serif" }}>↓</button>
-                                                            <button onClick={() => openEditTask(task)} style={{ padding: '3px 8px', border: `1px solid ${accentColor}`, borderRadius: '5px', backgroundColor: 'transparent', color: accentColor, cursor: 'pointer', fontWeight: 'bold', fontSize: '0.78em', fontFamily: "'Space Grotesk', sans-serif" }}>Edit</button>
-                                                            <button onClick={() => setConfirmDeleteTaskId(task.id)} style={{ padding: '3px 8px', border: '1px solid #dc3545', borderRadius: '5px', backgroundColor: 'transparent', color: '#dc3545', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.78em', fontFamily: "'Space Grotesk', sans-serif" }}>Del</button>
+                                                            <button onClick={() => handleMoveTask(task.id, 'up')} disabled={idx === 0} style={{ padding: '3px 7px', border: `1px solid ${D.border}`, borderRadius: '6px', backgroundColor: D.black3, color: idx === 0 ? D.muted2 : D.muted, cursor: idx === 0 ? 'default' : 'pointer', fontSize: '0.8em', fontFamily: D.fontBody }}>↑</button>
+                                                            <button onClick={() => handleMoveTask(task.id, 'down')} disabled={idx === sorted.length - 1} style={{ padding: '3px 7px', border: `1px solid ${D.border}`, borderRadius: '6px', backgroundColor: D.black3, color: idx === sorted.length - 1 ? D.muted2 : D.muted, cursor: idx === sorted.length - 1 ? 'default' : 'pointer', fontSize: '0.8em', fontFamily: D.fontBody }}>↓</button>
+                                                            <button onClick={() => openEditTask(task)} style={{ padding: '3px 8px', border: `1px solid rgba(201,168,76,0.35)`, borderRadius: '6px', backgroundColor: 'transparent', color: D.gold, cursor: 'pointer', fontWeight: 700, fontSize: '0.78em', fontFamily: D.fontBody }}>Edit</button>
+                                                            <button onClick={() => setConfirmDeleteTaskId(task.id)} style={{ padding: '3px 8px', border: `1px solid rgba(217,79,79,0.4)`, borderRadius: '6px', backgroundColor: 'transparent', color: D.red, cursor: 'pointer', fontWeight: 700, fontSize: '0.78em', fontFamily: D.fontBody }}>Del</button>
                                                         </div>
                                                     )}
                                                 </div>
                                             </div>
 
-                                            {/* ── Instructor feedback on this task (members only) ── */}
+                                            {/* ── Instructor feedback on this task ── */}
                                             {isMember && (
-                                                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px dashed #eaeaea' }}>
-                                                    {/* All instructors' comments (read-only for non-instructors) */}
+                                                <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: `1px dashed ${D.border}` }}>
                                                     {(task.instructorComments || []).filter(c => c.instructorEmail !== user?.email).map(c => (
-                                                        <div key={c.instructorEmail} style={{ marginBottom: '8px', padding: '8px 10px', backgroundColor: '#f8faff', borderRadius: '6px', border: '1px solid #e0e7ff' }}>
-                                                            <div style={{ fontWeight: 'bold', color: '#4338ca', fontSize: '0.78em', marginBottom: '3px' }}>{c.instructorName}</div>
-                                                            <p style={{ margin: 0, color: '#374151', fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{c.comment}</p>
+                                                        <div key={c.instructorEmail} style={{ marginBottom: '8px', padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.15)` }}>
+                                                            <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em', marginBottom: '3px' }}>{c.instructorName}</div>
+                                                            <p style={{ margin: 0, color: D.muted, fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{c.comment}</p>
                                                         </div>
                                                     ))}
 
-                                                    {/* This instructor's own comment */}
                                                     {isAssignedInstructor && (
                                                         isEditingThis ? (
-                                                            <div style={{ padding: '8px 10px', backgroundColor: '#f8faff', borderRadius: '6px', border: '1px solid #c7d2fe' }}>
-                                                                <div style={{ fontWeight: 'bold', color: '#4338ca', fontSize: '0.78em', marginBottom: '5px' }}>{myInstructorName}</div>
-                                                                <textarea value={taskFeedbackDraft} onChange={e => setTaskFeedbackDraft(e.target.value)} rows={2} placeholder="Write your feedback on this task…" style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #c7d2fe', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.83em', color: '#333', resize: 'vertical', boxSizing: 'border-box' }} autoFocus />
+                                                            <div style={{ padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.2)` }}>
+                                                                <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em', marginBottom: '5px' }}>{myInstructorName}</div>
+                                                                <textarea value={taskFeedbackDraft} onChange={e => setTaskFeedbackDraft(e.target.value)} rows={2} placeholder="Write your feedback on this task…" style={{ width: '100%', padding: '7px', borderRadius: '8px', border: `1px solid ${D.border}`, backgroundColor: D.black3, fontFamily: D.fontBody, fontSize: '0.83em', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} autoFocus />
                                                                 <div style={{ display: 'flex', gap: '6px', marginTop: '5px' }}>
-                                                                    <button onClick={() => saveTaskComment(task.id, taskFeedbackDraft)} style={{ padding: '4px 10px', backgroundColor: '#0056b3', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.78em' }}>Save</button>
-                                                                    {myComment && <button onClick={() => saveTaskComment(task.id, '')} style={{ padding: '4px 10px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.78em' }}>Remove</button>}
-                                                                    <button onClick={() => { setEditingTaskFeedback(null); setTaskFeedbackDraft(''); }} style={{ padding: '4px 8px', backgroundColor: 'transparent', color: '#888', border: '1px solid #ddd', borderRadius: '5px', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.78em' }}>Cancel</button>
+                                                                    <button onClick={() => saveTaskComment(task.id, taskFeedbackDraft)} style={{ padding: '4px 10px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.78em' }}>Save</button>
+                                                                    {myComment && <button onClick={() => saveTaskComment(task.id, '')} style={{ padding: '4px 10px', backgroundColor: 'transparent', color: D.red, border: `1px solid rgba(217,79,79,0.4)`, borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.78em' }}>Remove</button>}
+                                                                    <button onClick={() => { setEditingTaskFeedback(null); setTaskFeedbackDraft(''); }} style={{ padding: '4px 8px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: '7px', cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.78em' }}>Cancel</button>
                                                                 </div>
                                                             </div>
                                                         ) : myComment ? (
-                                                            <div style={{ padding: '8px 10px', backgroundColor: '#f8faff', borderRadius: '6px', border: '1px solid #c7d2fe' }}>
+                                                            <div style={{ padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.2)` }}>
                                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
-                                                                    <span style={{ fontWeight: 'bold', color: '#4338ca', fontSize: '0.78em' }}>{myInstructorName} (you)</span>
-                                                                    <button onClick={() => { setEditingTaskFeedback(task.id); setTaskFeedbackDraft(myComment.comment); }} style={{ padding: '2px 8px', fontSize: '0.72em', backgroundColor: 'transparent', color: '#6366f1', border: '1px solid #c7d2fe', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Edit</button>
+                                                                    <span style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em' }}>{myInstructorName} (you)</span>
+                                                                    <button onClick={() => { setEditingTaskFeedback(task.id); setTaskFeedbackDraft(myComment.comment); }} style={{ padding: '2px 8px', fontSize: '0.72em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '5px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Edit</button>
                                                                 </div>
-                                                                <p style={{ margin: 0, color: '#374151', fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{myComment.comment}</p>
+                                                                <p style={{ margin: 0, color: D.muted, fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{myComment.comment}</p>
                                                             </div>
                                                         ) : (
-                                                            <button onClick={() => { setEditingTaskFeedback(task.id); setTaskFeedbackDraft(''); }} style={{ padding: '4px 10px', fontSize: '0.78em', backgroundColor: 'transparent', color: '#6366f1', border: '1px solid #c7d2fe', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                                            <button onClick={() => { setEditingTaskFeedback(task.id); setTaskFeedbackDraft(''); }} style={{ padding: '4px 10px', fontSize: '0.78em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
                                                                 + Add Feedback
                                                             </button>
                                                         )
                                                     )}
 
-                                                    {/* Student/collaborator read-only: show placeholder if no comments */}
                                                     {!isAssignedInstructor && (task.instructorComments || []).length === 0 && (
-                                                        <span style={{ color: '#bbb', fontSize: '0.82em', fontStyle: 'italic' }}>No instructor feedback yet.</span>
+                                                        <span style={{ color: D.muted2, fontSize: '0.82em', fontStyle: 'italic' }}>No instructor feedback yet.</span>
                                                     )}
                                                 </div>
                                             )}
@@ -743,43 +749,47 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
 
                     {/* Task Form Modal */}
                     {isTaskFormOpen && (
-                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-                            <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '480px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 10px 30px rgba(0,0,0,0.2)', boxSizing: 'border-box' }}>
-                                <h3 style={{ margin: '0 0 20px 0', color: '#111' }}>{editingTask ? 'Edit Task' : 'New Task'}</h3>
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                            <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, padding: '30px', borderRadius: D.radiusLg, width: '90%', maxWidth: '480px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box' }}>
+                                <h3 style={{ margin: '0 0 20px 0', fontFamily: D.fontDisplay, color: D.white, fontWeight: 700 }}>{editingTask ? 'Edit Task' : 'New Task'}</h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                                     <div>
-                                        <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Task Title *</label>
+                                        <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Task Title *</label>
                                         <input type="text" value={taskForm.title} onChange={e => setTaskForm({ ...taskForm, title: e.target.value })} placeholder="e.g. Build login page" style={inputStyle} />
                                     </div>
                                     <div>
-                                        <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Short Description *</label>
+                                        <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Short Description *</label>
                                         <input type="text" value={taskForm.description} onChange={e => setTaskForm({ ...taskForm, description: e.target.value })} placeholder="One-line description" style={inputStyle} />
                                     </div>
                                     {!isBachelor && (
                                         <div>
-                                            <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Assigned Collaborator</label>
-                                            <select value={taskForm.assignedTo} onChange={e => setTaskForm({ ...taskForm, assignedTo: e.target.value })} style={inputStyle}>
+                                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Assigned Collaborator</label>
+                                            <select value={taskForm.assignedTo} onChange={e => setTaskForm({ ...taskForm, assignedTo: e.target.value })} style={{ ...inputStyle, cursor: 'pointer', appearance: 'none' }}>
                                                 <option value="">— Unassigned —</option>
                                                 {studentCollabs.map(c => <option key={c.email} value={c.email}>{c.name} ({c.email})</option>)}
                                             </select>
                                         </div>
                                     )}
                                     <div>
-                                        <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Status</label>
-                                        <select value={taskForm.status} onChange={e => setTaskForm({ ...taskForm, status: e.target.value })} style={inputStyle}>
+                                        <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Status</label>
+                                        <select value={taskForm.status} onChange={e => setTaskForm({ ...taskForm, status: e.target.value })} style={{ ...inputStyle, cursor: 'pointer', appearance: 'none' }}>
                                             <option value="Pending">Pending</option>
                                             <option value="Postponed">Postponed</option>
                                             <option value="Completed">Completed</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label style={{ display: 'block', marginBottom: '6px', color: '#333', fontSize: '0.9em', fontWeight: 'bold' }}>Deadline *</label>
-                                        <input type="date" value={taskForm.deadline} onChange={e => setTaskForm({ ...taskForm, deadline: e.target.value })} style={inputStyle} />
+                                        <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Deadline *</label>
+                                        <input type="date" value={taskForm.deadline} onChange={e => setTaskForm({ ...taskForm, deadline: e.target.value })} style={{ ...inputStyle, colorScheme: 'dark' }} />
                                     </div>
-                                    {taskFormError && <div style={{ backgroundColor: 'rgba(220,53,69,0.1)', border: '1px solid #dc3545', color: '#dc3545', padding: '10px', borderRadius: '8px', fontWeight: 'bold', fontSize: '0.88em' }}>{taskFormError}</div>}
+                                    {taskFormError && (
+                                        <div style={{ backgroundColor: 'rgba(217,79,79,0.1)', border: '1px solid rgba(217,79,79,0.3)', color: D.red, padding: '10px 14px', borderRadius: D.radius, fontWeight: 600, fontSize: '0.85em' }}>
+                                            {taskFormError}
+                                        </div>
+                                    )}
                                     <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
-                                        <button onClick={() => { setIsTaskFormOpen(false); setEditingTask(null); }} style={{ flex: 1, padding: '12px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: '500', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
-                                        <button onClick={handleTaskSubmit} style={{ flex: 1, padding: '12px', backgroundColor: accentColor, color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>{editingTask ? 'Save Changes' : 'Create Task'}</button>
+                                        <button onClick={() => { setIsTaskFormOpen(false); setEditingTask(null); }} style={{ flex: 1, padding: '12px', backgroundColor: 'transparent', color: D.white, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 500, fontFamily: D.fontBody, fontSize: '0.88rem' }}>Cancel</button>
+                                        <button onClick={handleTaskSubmit} style={{ flex: 1, padding: '12px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}>{editingTask ? 'Save Changes' : 'Create Task'}</button>
                                     </div>
                                 </div>
                             </div>
@@ -788,13 +798,13 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
 
                     {/* Delete Task Confirm */}
                     {confirmDeleteTaskId && (
-                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
-                            <div style={{ backgroundColor: '#ffffff', padding: '30px', borderRadius: '16px', width: '90%', maxWidth: '360px', textAlign: 'center', boxShadow: '0 10px 30px rgba(0,0,0,0.2)' }}>
-                                <h3 style={{ margin: '0 0 10px 0', color: '#111' }}>Delete Task?</h3>
-                                <p style={{ color: '#666', fontSize: '0.9em', lineHeight: '1.5', marginBottom: '24px' }}>This will permanently remove the task and all its feedback.</p>
+                        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
+                            <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, padding: '32px', borderRadius: D.radiusLg, width: '90%', maxWidth: '360px', textAlign: 'center', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}>
+                                <h3 style={{ margin: '0 0 10px 0', fontFamily: D.fontDisplay, color: D.white, fontWeight: 700 }}>Delete Task?</h3>
+                                <p style={{ color: D.muted, fontSize: '0.9em', lineHeight: '1.5', marginBottom: '24px' }}>This will permanently remove the task and all its feedback.</p>
                                 <div style={{ display: 'flex', gap: '10px' }}>
-                                    <button onClick={() => setConfirmDeleteTaskId(null)} style={{ flex: 1, padding: '11px', backgroundColor: '#ffffff', color: '#333', border: '1px solid #ddd', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Cancel</button>
-                                    <button onClick={() => handleDeleteTask(confirmDeleteTaskId)} style={{ flex: 1, padding: '11px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Delete</button>
+                                    <button onClick={() => setConfirmDeleteTaskId(null)} style={{ flex: 1, padding: '11px', backgroundColor: 'transparent', color: D.white, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.88rem' }}>Cancel</button>
+                                    <button onClick={() => handleDeleteTask(confirmDeleteTaskId)} style={{ flex: 1, padding: '11px', backgroundColor: D.red, color: D.white, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}>Delete</button>
                                 </div>
                             </div>
                         </div>
@@ -806,13 +816,13 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
             {activeTab === 'drafts' && isBachelor && isMember && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     {(project.thesisDrafts || []).length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '60px 20px', color: '#999', ...card }}>
+                        <div style={{ textAlign: 'center', padding: '60px 20px', color: D.muted2, ...card, fontStyle: 'italic' }}>
                             <p style={{ margin: 0 }}>No thesis drafts submitted yet.</p>
                         </div>
                     ) : (
                         (project.thesisDrafts || []).map(draft => {
-                            const myDraftComment  = isAssignedInstructor ? getMyDraftComment(draft) : null;
-                            const isEditingDraft  = editingDraftFeedback === draft.id;
+                            const myDraftComment = isAssignedInstructor ? getMyDraftComment(draft) : null;
+                            const isEditingDraft = editingDraftFeedback === draft.id;
 
                             return (
                                 <div key={draft.id} style={{ ...card }}>
@@ -820,62 +830,62 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                             <span style={{ fontSize: '1.2em' }}>{draft.isFinal ? '⭐' : '📄'}</span>
                                             <div>
-                                                <div style={{ fontWeight: 'bold', color: '#111', fontSize: '0.95em' }}>{draft.name}</div>
+                                                <div style={{ fontWeight: 600, color: D.white, fontSize: '0.95em' }}>{draft.name}</div>
                                                 <div style={{ display: 'flex', gap: '6px', marginTop: '3px' }}>
-                                                    {draft.isFinal && <span style={{ fontSize: '0.72em', backgroundColor: 'rgba(16,185,129,0.12)', color: '#10B981', padding: '2px 7px', borderRadius: '4px', fontWeight: 'bold' }}>Final Draft</span>}
-                                                    {!draft.isVisible && !draft.isFinal && <span style={{ fontSize: '0.72em', backgroundColor: '#f3f4f6', color: '#6b7280', padding: '2px 7px', borderRadius: '4px', fontWeight: 'bold' }}>Private</span>}
+                                                    {draft.isFinal && <span style={{ fontSize: '0.72em', backgroundColor: 'rgba(76,175,118,0.12)', color: D.green, padding: '2px 7px', borderRadius: '6px', fontWeight: 700 }}>Final Draft</span>}
+                                                    {!draft.isVisible && !draft.isFinal && <span style={{ fontSize: '0.72em', backgroundColor: D.black3, color: D.muted2, padding: '2px 7px', borderRadius: '6px', fontWeight: 700 }}>Private</span>}
                                                 </div>
                                             </div>
                                         </div>
                                         {(isCreator || isAssignedInstructor) && draft.data && (
-                                            <button onClick={() => { const l = document.createElement('a'); l.href = draft.data; l.download = draft.name; document.body.appendChild(l); l.click(); document.body.removeChild(l); }} style={{ padding: '5px 12px', fontSize: '0.78em', backgroundColor: '#10B981', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                            <button
+                                                onClick={() => { const l = document.createElement('a'); l.href = draft.data; l.download = draft.name; document.body.appendChild(l); l.click(); document.body.removeChild(l); }}
+                                                style={{ padding: '5px 12px', fontSize: '0.78em', backgroundColor: 'rgba(76,175,118,0.12)', color: D.green, border: '1px solid rgba(76,175,118,0.3)', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}
+                                            >
                                                 ↓ Download
                                             </button>
                                         )}
                                     </div>
 
                                     {/* Instructor feedback on this draft */}
-                                    <div style={{ paddingTop: '12px', borderTop: '1px dashed #eaeaea' }}>
-                                        <div style={{ fontWeight: 'bold', color: '#555', fontSize: '0.82em', marginBottom: '8px' }}>💬 Instructor Feedback</div>
+                                    <div style={{ paddingTop: '12px', borderTop: `1px dashed ${D.border}` }}>
+                                        <div style={{ fontWeight: 600, color: D.muted, fontSize: '0.82em', marginBottom: '8px' }}>💬 Instructor Feedback</div>
 
-                                        {/* Other instructors' comments */}
                                         {(draft.instructorComments || []).filter(c => c.instructorEmail !== user?.email).map(c => (
-                                            <div key={c.instructorEmail} style={{ marginBottom: '8px', padding: '8px 10px', backgroundColor: '#f8faff', borderRadius: '6px', border: '1px solid #e0e7ff' }}>
-                                                <div style={{ fontWeight: 'bold', color: '#4338ca', fontSize: '0.78em', marginBottom: '3px' }}>{c.instructorName}</div>
-                                                <p style={{ margin: 0, color: '#374151', fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{c.comment}</p>
+                                            <div key={c.instructorEmail} style={{ marginBottom: '8px', padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.15)` }}>
+                                                <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em', marginBottom: '3px' }}>{c.instructorName}</div>
+                                                <p style={{ margin: 0, color: D.muted, fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{c.comment}</p>
                                             </div>
                                         ))}
 
-                                        {/* This instructor's own comment */}
                                         {isAssignedInstructor && (
                                             isEditingDraft ? (
-                                                <div style={{ padding: '8px 10px', backgroundColor: '#f8faff', borderRadius: '6px', border: '1px solid #c7d2fe' }}>
-                                                    <div style={{ fontWeight: 'bold', color: '#4338ca', fontSize: '0.78em', marginBottom: '5px' }}>{myInstructorName} (you)</div>
-                                                    <textarea value={draftFeedbackDraft} onChange={e => setDraftFeedbackDraft(e.target.value)} rows={3} placeholder="Write your feedback on this draft…" style={{ width: '100%', padding: '7px', borderRadius: '6px', border: '1px solid #c7d2fe', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.83em', color: '#333', resize: 'vertical', boxSizing: 'border-box' }} autoFocus />
+                                                <div style={{ padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.2)` }}>
+                                                    <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em', marginBottom: '5px' }}>{myInstructorName} (you)</div>
+                                                    <textarea value={draftFeedbackDraft} onChange={e => setDraftFeedbackDraft(e.target.value)} rows={3} placeholder="Write your feedback on this draft…" style={{ width: '100%', padding: '7px', borderRadius: '8px', border: `1px solid ${D.border}`, backgroundColor: D.black3, fontFamily: D.fontBody, fontSize: '0.83em', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} autoFocus />
                                                     <div style={{ display: 'flex', gap: '6px', marginTop: '5px' }}>
-                                                        <button onClick={() => saveDraftComment(draft.id, draftFeedbackDraft)} style={{ padding: '4px 10px', backgroundColor: '#0056b3', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.78em' }}>Save</button>
-                                                        {myDraftComment && <button onClick={() => saveDraftComment(draft.id, '')} style={{ padding: '4px 10px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.78em' }}>Remove</button>}
-                                                        <button onClick={() => { setEditingDraftFeedback(null); setDraftFeedbackDraft(''); }} style={{ padding: '4px 8px', backgroundColor: 'transparent', color: '#888', border: '1px solid #ddd', borderRadius: '5px', cursor: 'pointer', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.78em' }}>Cancel</button>
+                                                        <button onClick={() => saveDraftComment(draft.id, draftFeedbackDraft)} style={{ padding: '4px 10px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.78em' }}>Save</button>
+                                                        {myDraftComment && <button onClick={() => saveDraftComment(draft.id, '')} style={{ padding: '4px 10px', backgroundColor: 'transparent', color: D.red, border: `1px solid rgba(217,79,79,0.4)`, borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.78em' }}>Remove</button>}
+                                                        <button onClick={() => { setEditingDraftFeedback(null); setDraftFeedbackDraft(''); }} style={{ padding: '4px 8px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: '7px', cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.78em' }}>Cancel</button>
                                                     </div>
                                                 </div>
                                             ) : myDraftComment ? (
-                                                <div style={{ padding: '8px 10px', backgroundColor: '#f8faff', borderRadius: '6px', border: '1px solid #c7d2fe' }}>
+                                                <div style={{ padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.2)` }}>
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
-                                                        <span style={{ fontWeight: 'bold', color: '#4338ca', fontSize: '0.78em' }}>{myInstructorName} (you)</span>
-                                                        <button onClick={() => { setEditingDraftFeedback(draft.id); setDraftFeedbackDraft(myDraftComment.comment); }} style={{ padding: '2px 8px', fontSize: '0.72em', backgroundColor: 'transparent', color: '#6366f1', border: '1px solid #c7d2fe', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>Edit</button>
+                                                        <span style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em' }}>{myInstructorName} (you)</span>
+                                                        <button onClick={() => { setEditingDraftFeedback(draft.id); setDraftFeedbackDraft(myDraftComment.comment); }} style={{ padding: '2px 8px', fontSize: '0.72em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '5px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Edit</button>
                                                     </div>
-                                                    <p style={{ margin: 0, color: '#374151', fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{myDraftComment.comment}</p>
+                                                    <p style={{ margin: 0, color: D.muted, fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{myDraftComment.comment}</p>
                                                 </div>
                                             ) : (
-                                                <button onClick={() => { setEditingDraftFeedback(draft.id); setDraftFeedbackDraft(''); }} style={{ padding: '4px 10px', fontSize: '0.78em', backgroundColor: 'transparent', color: '#6366f1', border: '1px solid #c7d2fe', borderRadius: '5px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                                <button onClick={() => { setEditingDraftFeedback(draft.id); setDraftFeedbackDraft(''); }} style={{ padding: '4px 10px', fontSize: '0.78em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
                                                     + Add Feedback
                                                 </button>
                                             )
                                         )}
 
-                                        {/* Student read-only: placeholder if no comments */}
                                         {!isAssignedInstructor && (draft.instructorComments || []).length === 0 && (
-                                            <span style={{ color: '#bbb', fontSize: '0.82em', fontStyle: 'italic' }}>No feedback on this draft yet.</span>
+                                            <span style={{ color: D.muted2, fontSize: '0.82em', fontStyle: 'italic' }}>No feedback on this draft yet.</span>
                                         )}
                                     </div>
                                 </div>
@@ -890,13 +900,13 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
 
 function MemberRow({ name, email, badge, badgeColor, action }) {
     return (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: '#f9fafb', borderRadius: '10px', border: '1px solid #eaeaea' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: '#1C1C1C', borderRadius: '14px', border: '1px solid #303030' }}>
             <div>
-                <div style={{ fontWeight: 'bold', color: '#111', fontSize: '0.9em' }}>{name}</div>
-                <div style={{ color: '#888', fontSize: '0.8em' }}>{email}</div>
+                <div style={{ fontWeight: 600, color: '#F9F6EE', fontSize: '0.9em' }}>{name}</div>
+                <div style={{ color: '#888070', fontSize: '0.8em' }}>{email}</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '0.75em', backgroundColor: `${badgeColor}18`, color: badgeColor, padding: '3px 10px', borderRadius: '6px', fontWeight: 'bold' }}>{badge}</span>
+                <span style={{ fontSize: '0.75em', backgroundColor: `${badgeColor}18`, color: badgeColor, padding: '3px 10px', borderRadius: '8px', fontWeight: 700 }}>{badge}</span>
                 {action}
             </div>
         </div>

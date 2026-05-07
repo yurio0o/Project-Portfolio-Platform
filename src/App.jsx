@@ -17,16 +17,21 @@ import StudentProjects from './Pages/StudentProjects';
 import ProjectDetail from './Pages/ProjectDetail';
 import MyInvitations from './Pages/MyInvitations';
 import InstructorSidebar from './Components/Instructorsidebar';
+import StudentSidebar from './Components/StudentSidebar';
+import EmployerSidebar from './Components/EmployerSidebar';
+import AdminSidebar from './Components/AdminSidebar';
 import ManageInternshipsE from './Pages/ManageInternshipsE';
 import StudentInternshipSearch from './Pages/StudentInternshipSearch';
 import HomeInstructor from './Pages/HomeInstructor';
 import Settings from './Pages/Settings';
 
+const PUBLIC_VIEWS = ['home', 'login', 'register', 'forgotPassword'];
+
 function App() {
   const [currentView, setCurrentView] = useState('home');
   const [user, setUser] = useState(null);
   const [viewedInstructor, setViewedInstructor] = useState(null);
-  const [selectedProject, setSelectedProject] = useState(null); // { projectId, ownerEmail }
+  const [selectedProject, setSelectedProject] = useState(null);
 
   const handleLogin = (email, role) => {
     setUser({ email, role });
@@ -38,11 +43,28 @@ function App() {
     setCurrentView('home');
   };
 
-  return (
-    <div style={{ backgroundColor: '#f9fafb', minHeight: '100vh', fontFamily: "'Space Grotesk', sans-serif" }}>
+  const showSidebar = user && !PUBLIC_VIEWS.includes(currentView);
 
-      {!(user?.role === 'Course Instructor') && (
+  return (
+    <div style={{ backgroundColor: '#0C0C0C', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
+
+      {/* Navbar — only when logged out */}
+      {!user && (
         <Navbar user={user} setCurrentView={setCurrentView} currentView={currentView} />
+      )}
+
+      {/* Role-specific sidebars */}
+      {showSidebar && user.role === 'Student' && (
+        <StudentSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
+      )}
+      {showSidebar && user.role === 'Course Instructor' && (
+        <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
+      )}
+      {showSidebar && user.role === 'Employer' && (
+        <EmployerSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
+      )}
+      {showSidebar && user.role === 'Administrator' && (
+        <AdminSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
       )}
 
       <main>
@@ -120,10 +142,6 @@ function App() {
             {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
             {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
           </>
-        )}
-
-        {user?.role === 'Course Instructor' && !['home', 'login', 'register', 'forgotPassword'].includes(currentView) && (
-          <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
         )}
       </main>
     </div>

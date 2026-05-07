@@ -54,123 +54,135 @@ function ForgotPassword({ onBackToLogin }) {
         setTimeout(() => onBackToLogin(), 2000);
     };
 
-    // Using the unified indigo accent color
-    const accentColor = '#6366F1';
+    // ── Design tokens ──
+    const D = {
+        black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
+        border: '#303030', gold: '#C9A84C',
+        white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
+        green: '#4CAF76', red: '#D94F4F',
+        fontDisplay: "'Lora', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+        radius: '22px', radiusLg: '28px',
+    };
+
+    const inputStyle = {
+        width: '100%', padding: '11px 15px', borderRadius: D.radius,
+        backgroundColor: D.black3, border: `1px solid ${D.border}`,
+        color: D.white, fontFamily: D.fontBody, fontSize: '0.88rem',
+        outline: 'none', boxSizing: 'border-box',
+    };
+
+    const labelStyle = {
+        display: 'block', marginBottom: '5px', fontSize: '0.72rem',
+        fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase',
+    };
+
+    const stepTitle = step === 1 ? 'Reset Password' : step === 2 ? 'Check Your Email' : 'New Password';
+    const stepSub = step === 1
+        ? 'Enter your email address and we will send you a one-time code.'
+        : step === 2
+            ? "We've sent a 6-digit verification code to your inbox."
+            : 'Create your new password.';
+    const btnLabel = step === 1 ? 'Send Verification Code' : step === 2 ? 'Verify Code' : 'Update Password';
+    const handleStep = step === 1 ? handleSendOTP : step === 2 ? handleVerifyOTP : handleResetPassword;
 
     return (
-        <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            minHeight: '70vh',
-            width: '100%',
-            fontFamily: "'Space Grotesk', sans-serif"
-        }}>
+        <div style={{ minHeight: '100vh', width: '100vw', position: 'relative', left: '50%', transform: 'translateX(-50%)', backgroundColor: D.black, display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: D.fontBody, padding: '48px 24px', boxSizing: 'border-box' }}>
+            <div style={{ width: '100%', maxWidth: '460px' }}>
 
-            <div style={{
-                backgroundColor: '#ffffff', // Swapped to White
-                borderRadius: '24px',
-                padding: '50px',
-                width: '100%',
-                maxWidth: '450px',
-                boxShadow: '0 4px 24px rgba(0,0,0,0.06)', // Soft Light Shadow
-                border: '1px solid #eaeaea', // Subtle border
-                textAlign: 'center',
-                boxSizing: 'border-box'
-            }}>
+                {/* Title block */}
+                <div style={{ textAlign: 'center', marginBottom: '30px' }}>
+                    <div style={{ width: '44px', height: '2px', backgroundColor: D.gold, margin: '0 auto 16px' }} />
+                    <h2 style={{ fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.75rem', color: D.white, margin: '0 0 6px' }}>{stepTitle}</h2>
+                    <p style={{ color: D.muted, margin: 0, fontSize: '0.9rem', lineHeight: 1.6 }}>{stepSub}</p>
+                </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                {/* Card */}
+                <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, borderRadius: D.radiusLg, padding: '32px', boxShadow: '0 8px 32px rgba(0,0,0,0.35)' }}>
 
-                    <h1 style={{ margin: '0', fontSize: '2.2em', fontWeight: 'bold', color: '#111' }}>
-                        {step === 1 ? 'Forgot Password' : step === 2 ? 'Check Email' : 'Reset Password'}
-                    </h1>
+                    {/* Alerts */}
+                    {success && (
+                        <div style={{ padding: '11px 16px', borderRadius: D.radius, fontSize: '0.85rem', fontWeight: 500, marginBottom: '14px', backgroundColor: 'rgba(76,175,118,0.1)', border: '1px solid rgba(76,175,118,0.3)', color: D.green }}>
+                            {success} {step === 2 && <em style={{ color: D.muted, fontSize: '0.8rem' }}>(Demo: 123456)</em>}
+                        </div>
+                    )}
+                    {error && (
+                        <div style={{ padding: '11px 16px', borderRadius: D.radius, fontSize: '0.85rem', fontWeight: 500, marginBottom: '14px', backgroundColor: 'rgba(217,79,79,0.1)', border: '1px solid rgba(217,79,79,0.3)', color: D.red }}>
+                            {error}
+                        </div>
+                    )}
 
-                    <p style={{ margin: '0', color: '#666', lineHeight: '1.5' }}>
-                        {step === 1 ? "Enter your E-mail address, and we will give you reset instructions." :
-                            step === 2 ? "We've sent a 6-digit verification code to your inbox." :
-                                "Create your new password."}
-                    </p>
+                    <form style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
 
-                    <form style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '10px' }}>
-
+                        {/* Step 1 — Email */}
                         {step === 1 && (
-                            <div style={{ position: 'relative', width: '100%' }}>
-                                <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#888' }} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                            <div>
+                                <label style={labelStyle}>Email Address</label>
+                                <div style={{ position: 'relative' }}>
+                                    <svg style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: D.muted, pointerEvents: 'none' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+                                    <input
+                                        type="email"
+                                        placeholder="you@guc.edu.eg"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                        style={{ ...inputStyle, paddingLeft: '42px' }}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Step 2 — OTP */}
+                        {step === 2 && (
+                            <div>
+                                <label style={labelStyle}>One-Time Code</label>
                                 <input
-                                    type="email"
-                                    placeholder="Enter E-mail Address"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
+                                    type="text"
+                                    placeholder="123456"
+                                    value={otp}
+                                    onChange={(e) => setOtp(e.target.value)}
                                     required
-                                    style={{
-                                        width: '100%',
-                                        padding: '14px 14px 14px 40px',
-                                        borderRadius: '10px',
-                                        border: '1px solid #ddd',
-                                        backgroundColor: '#f9fafb',
-                                        color: '#333',
-                                        fontFamily: "'Space Grotesk', sans-serif",
-                                        boxSizing: 'border-box',
-                                        outline: 'none'
-                                    }}
+                                    maxLength={6}
+                                    style={{ ...inputStyle, textAlign: 'center', letterSpacing: '0.25em', fontSize: '1.3rem' }}
                                 />
                             </div>
                         )}
 
-                        {step === 2 && (
-                            <input
-                                type="text"
-                                placeholder="6-digit code"
-                                value={otp}
-                                onChange={(e) => setOtp(e.target.value)}
-                                required
-                                style={{ width: '100%', padding: '14px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', textAlign: 'center', letterSpacing: '4px', fontSize: '1.2em', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box', outline: 'none' }}
-                            />
-                        )}
-
+                        {/* Step 3 — New password */}
                         {step === 3 && (
-                            <input
-                                type="password"
-                                placeholder="New Password"
-                                value={newPassword}
-                                onChange={(e) => setNewPassword(e.target.value)}
-                                required
-                                style={{ width: '100%', padding: '14px', borderRadius: '10px', border: '1px solid #ddd', backgroundColor: '#f9fafb', color: '#333', fontFamily: "'Space Grotesk', sans-serif", boxSizing: 'border-box', outline: 'none' }}
-                            />
+                            <div>
+                                <label style={labelStyle}>New Password</label>
+                                <input
+                                    type="password"
+                                    placeholder="••••••••"
+                                    value={newPassword}
+                                    onChange={(e) => setNewPassword(e.target.value)}
+                                    required
+                                    style={inputStyle}
+                                />
+                                <p style={{ margin: '6px 0 0', fontSize: '0.75rem', color: D.muted2 }}>12+ chars, 1 uppercase, 1 symbol required.</p>
+                            </div>
                         )}
 
+                        {/* Action button */}
                         <button
                             type="button"
-                            onClick={step === 1 ? handleSendOTP : step === 2 ? handleVerifyOTP : handleResetPassword}
-                            style={{
-                                width: '100%',
-                                backgroundColor: accentColor,
-                                color: 'white',
-                                fontWeight: 'bold',
-                                padding: '14px',
-                                borderRadius: '10px',
-                                border: 'none',
-                                cursor: 'pointer',
-                                fontSize: '1em',
-                                transition: '0.2s',
-                                fontFamily: "'Space Grotesk', sans-serif",
-                                boxSizing: 'border-box'
-                            }}
+                            onClick={handleStep}
+                            style={{ width: '100%', padding: '11px 26px', borderRadius: D.radius, backgroundColor: D.gold, color: D.black, border: 'none', fontFamily: D.fontBody, fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.25s ease' }}
                         >
-                            {step === 1 ? 'Send Verification Code' : step === 2 ? 'Verify Code' : 'Update Password'}
+                            {btnLabel}
                         </button>
-
                     </form>
 
-                    {error && <p style={{ color: '#dc3545', margin: '0', fontWeight: 'bold', fontSize: '0.9em' }}>{error}</p>}
-                    {success && <p style={{ color: '#28a745', margin: '0', fontWeight: 'bold', fontSize: '0.9em' }}>{success}</p>}
-
-                    <span
-                        onClick={onBackToLogin}
-                        style={{ marginTop: '10px', color: '#6366F1', cursor: 'pointer', textDecoration: 'underline', fontSize: '0.9em', fontWeight: 'bold' }}
-                    >
-                        Back to Login
-                    </span>
+                    {/* Back to login */}
+                    <div style={{ marginTop: '18px', textAlign: 'center' }}>
+                        <span
+                            onClick={onBackToLogin}
+                            style={{ fontSize: '0.82rem', color: D.muted, cursor: 'pointer' }}
+                        >
+                            ← Back to Login
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>

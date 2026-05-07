@@ -5,15 +5,12 @@ function Projects({ user, setCurrentView }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [favoriteToggle, setFavoriteToggle] = useState(0);
 
-  // Load public projects from all students in localStorage
   const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
   const realProjects = allUsers
     .filter(u => u.role === 'Student' && u.projects)
     .flatMap(u => u.projects
-      // Req 20: only public projects; Req 22: only those marked to show on portfolio
       .filter(p => p.visibility === 'public' && p.showOnPortfolio !== false)
       .map(p => {
-        // Req 24: only the final draft is visible publicly
         const finalDraft = (p.thesisDrafts || []).find(d => d.isFinal)
           || (p.thesisDraft ? { data: p.thesisDraft, name: p.thesisDraftName || 'thesis.pdf' } : null);
         const ratings = p.ratings || [];
@@ -55,7 +52,6 @@ function Projects({ user, setCurrentView }) {
     setFavoriteToggle(k => k + 1);
   };
 
-  // Use dummy data only if the student has created no projects at all
   const hasAnyRealProjects = allUsers.some(u => u.role === 'Student' && u.projects && u.projects.length > 0);
   const allProjects = hasAnyRealProjects ? realProjects : MOCK_PROJECTS;
 
@@ -66,154 +62,117 @@ function Projects({ user, setCurrentView }) {
     project.author.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const accentColor = '#6366F1'; 
+  // ── Design tokens ──
+  const D = {
+    black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
+    border: '#303030', gold: '#C9A84C',
+    white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
+    green: '#4CAF76',
+    fontDisplay: "'Lora', Georgia, serif",
+    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+    radius: '22px', radiusLg: '28px',
+  };
 
   return (
-    <div style={{ padding: '40px 20px', maxWidth: '1200px', margin: '0 auto', fontFamily: "'Space Grotesk', sans-serif" }}>
-      
-      {/* Header & Search Section */}
-      <div style={{ 
-        display: 'flex', 
-        flexDirection: 'column',
-        alignItems: 'center',
-        textAlign: 'center',
-        marginBottom: '50px', 
-        gap: '20px' 
-      }}>
-        <div>
-          <h1 style={{ margin: '0 0 10px 0', fontSize: '2.5em', color: '#111' }}>GUC Project Showcase</h1>
-          <p style={{ margin: '0', color: '#666', fontSize: '1.1em' }}>Discover the latest lab work and bachelor projects from our students.</p>
-        </div>
-        
-        <div style={{ position: 'relative', width: '100%', maxWidth: '500px' }}>
-          <svg style={{ position: 'absolute', left: '15px', top: '50%', transform: 'translateY(-50%)', color: '#888' }} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input 
-            type="text" 
-            placeholder="Search by title, course, or tech stack..." 
+    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 32px', fontFamily: D.fontBody, color: D.white }}>
+
+      {/* ── Header & Search ── */}
+      <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+        <div style={{ width: '44px', height: '2px', backgroundColor: D.gold, margin: '0 auto 14px' }} />
+        <h2 style={{ fontFamily: D.fontDisplay, fontSize: 'clamp(1.4rem, 2.5vw, 2rem)', fontWeight: 600, color: D.white, margin: '0 0 6px', lineHeight: 1.15 }}>GUC Project Showcase</h2>
+        <p style={{ color: D.muted, margin: '0 0 28px', fontSize: '0.88rem' }}>Discover the latest lab work and bachelor projects from our students.</p>
+        <div style={{ position: 'relative', maxWidth: '480px', margin: '0 auto' }}>
+          <svg style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: D.muted, pointerEvents: 'none' }} width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+          <input
+            type="text"
+            placeholder="Search by title, course, or tech stack..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ 
-              width: '100%', 
-              padding: '14px 14px 14px 45px', 
-              borderRadius: '12px', 
-              border: '1px solid #ddd', 
-              backgroundColor: '#f9fafb', 
-              color: '#333',
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontSize: '1em',
-              boxSizing: 'border-box',
-              outline: 'none',
-              boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.02)'
-            }} 
+            style={{ width: '100%', padding: '11px 15px 11px 42px', borderRadius: D.radius, border: `1px solid ${D.border}`, backgroundColor: D.black3, color: D.white, fontFamily: D.fontBody, fontSize: '0.88rem', outline: 'none', boxSizing: 'border-box' }}
           />
         </div>
       </div>
 
-      {/* Projects Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '25px' }}>
+      {/* ── Projects Grid ── */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '18px' }}>
         {filteredProjects.length > 0 ? (
           filteredProjects.map(project => (
-            <div 
-              key={project.id} 
-              className="project-card"
-              style={{ 
-                backgroundColor: '#ffffff', 
-                borderRadius: '16px', 
-                padding: '25px', 
-                border: '1px solid #eaeaea', 
-                display: 'flex',
-                flexDirection: 'column',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.05)', 
-                cursor: 'pointer'
-              }}
+            <div
+              key={project.id}
+              style={{ background: D.black2, border: `1px solid ${D.border}`, borderRadius: D.radiusLg, padding: '24px', display: 'flex', flexDirection: 'column', boxShadow: '0 2px 12px rgba(0,0,0,0.18)', transition: 'all 0.3s ease' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(201,168,76,0.35)'; e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 12px 36px rgba(0,0,0,0.3)'; }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.18)'; }}
             >
-              
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
-                <span style={{ backgroundColor: 'rgba(99, 102, 241, 0.1)', color: accentColor, padding: '4px 10px', borderRadius: '6px', fontSize: '0.8em', fontWeight: 'bold', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '60%' }}>
-                  {project.course}
-                </span>
-                <span style={{ color: '#888', fontSize: '0.9em', whiteSpace: 'nowrap' }}>{project.author}</span>
+              {/* Course + Author */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: D.gold, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{project.course}</span>
+                <span style={{ color: D.muted, fontSize: '0.82rem', whiteSpace: 'nowrap', marginLeft: '8px' }}>{project.author}</span>
               </div>
-              
-              <h3 style={{ margin: '0 0 10px 0', color: '#222', fontSize: '1.4em' }}>{project.title}</h3>
-              <p style={{ margin: '0 0 20px 0', color: '#555', fontSize: '0.95em', lineHeight: '1.5', flex: 1 }}>{project.description}</p>
-              
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto' }}>
-                {project.tags.map((tag, index) => (
-                  <span key={index} style={{ backgroundColor: '#f3f4f6', color: '#444', padding: '4px 10px', borderRadius: '4px', fontSize: '0.8em', border: '1px solid #e5e7eb' }}>
-                    {tag}
-                  </span>
+
+              <h3 style={{ fontFamily: D.fontDisplay, fontSize: '1.15rem', fontWeight: 600, color: D.white, margin: '0 0 8px', lineHeight: 1.3 }}>{project.title}</h3>
+              <p style={{ color: D.muted, fontSize: '0.85rem', margin: '0 0 14px', lineHeight: 1.5, flex: 1 }}>{project.description}</p>
+
+              {/* Tags */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                {project.tags.map((tag, i) => (
+                  <span key={i} style={{ padding: '3px 10px', borderRadius: '8px', fontSize: '0.72rem', background: D.black3, color: D.muted, border: `1px solid ${D.border}` }}>{tag}</span>
                 ))}
               </div>
 
-              {/* Public rating display */}
-              <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              {/* Rating */}
+              <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '5px' }}>
                 {project.avgRating ? (
                   <>
-                    {[1,2,3,4,5].map(s => (
-                      <span key={s} style={{ fontSize: '1em', color: Math.round(project.avgRating) >= s ? '#f59e0b' : '#d1d5db', lineHeight: 1 }}>★</span>
+                    {[1, 2, 3, 4, 5].map(s => (
+                      <span key={s} style={{ fontSize: '0.95rem', color: Math.round(project.avgRating) >= s ? D.gold : D.border, lineHeight: 1 }}>★</span>
                     ))}
-                    <span style={{ color: '#92400e', fontSize: '0.78em', fontWeight: 'bold' }}>{project.avgRating}/5</span>
-                    <span style={{ color: '#aaa', fontSize: '0.75em' }}>({project.ratingCount} {project.ratingCount === 1 ? 'rating' : 'ratings'})</span>
+                    <span style={{ color: D.gold, fontSize: '0.78rem', fontWeight: 700, marginLeft: '2px' }}>{project.avgRating}/5</span>
+                    <span style={{ color: D.muted2, fontSize: '0.75rem' }}>({project.ratingCount} {project.ratingCount === 1 ? 'rating' : 'ratings'})</span>
                   </>
                 ) : (
-                  <span style={{ color: '#ccc', fontSize: '0.78em', fontStyle: 'italic' }}>Not yet rated</span>
+                  <span style={{ color: D.muted2, fontSize: '0.78rem', fontStyle: 'italic' }}>Not yet rated</span>
                 )}
               </div>
 
-              {/* Employer: Save student to favorites */}
+              {/* Employer: Save to favorites */}
               {user?.role === 'Employer' && project.authorEmail && (() => {
                 const isFav = getEmployerFavorites().includes(project.authorEmail);
                 return (
                   <button
                     onClick={(e) => { e.stopPropagation(); toggleFavorite(project.authorEmail); }}
-                    style={{ marginTop: '16px', padding: '10px 15px', backgroundColor: isFav ? '#f5f3ff' : '#f9fafb', color: isFav ? '#7c3aed' : '#64748b', border: `1px solid ${isFav ? '#ddd6fe' : '#e5e7eb'}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9em', width: '100%', fontFamily: "'Space Grotesk', sans-serif" }}
+                    style={{ marginTop: '14px', padding: '9px 14px', backgroundColor: isFav ? 'rgba(201,168,76,0.12)' : 'transparent', color: isFav ? D.gold : D.muted, border: `1px solid ${isFav ? 'rgba(201,168,76,0.3)' : D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', width: '100%', fontFamily: D.fontBody, transition: 'all 0.2s' }}
                   >
                     {isFav ? '★ Saved to Favorites' : '☆ Save Student to Favorites'}
                   </button>
                 );
               })()}
 
-              {/* Req 24: Only the final draft is downloadable by instructors */}
+              {/* Instructor: Download thesis draft */}
               {project.course === 'Bachelor Project' && project.finalDraft && user?.role === 'Course Instructor' && (
-                  <button
-                      onClick={(e) => {
-                          e.stopPropagation();
-                          const link = document.createElement('a');
-                          link.href = project.finalDraft.data;
-                          link.download = project.finalDraft.name || 'Thesis_Draft.pdf';
-                          document.body.appendChild(link);
-                          link.click();
-                          document.body.removeChild(link);
-                      }}
-                      style={{ 
-                        marginTop: '20px', 
-                        padding: '10px 15px', 
-                        backgroundColor: '#10B981', 
-                        color: 'white', 
-                        border: 'none', 
-                        borderRadius: '8px', 
-                        cursor: 'pointer', 
-                        fontWeight: 'bold', 
-                        fontSize: '0.9em', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        justifyContent: 'center',
-                        gap: '8px', 
-                        fontFamily: "'Space Grotesk', sans-serif" 
-                      }}
-                  >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                      Download Thesis Draft
-                  </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const link = document.createElement('a');
+                    link.href = project.finalDraft.data;
+                    link.download = project.finalDraft.name || 'Thesis_Draft.pdf';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                  }}
+                  style={{ marginTop: '14px', padding: '9px 14px', backgroundColor: 'rgba(76,175,118,0.12)', color: D.green, border: '1px solid rgba(76,175,118,0.3)', borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontFamily: D.fontBody }}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                  Download Thesis Draft
+                </button>
               )}
-
             </div>
           ))
         ) : (
-          <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '60px', color: '#888' }}>
-            <h3>No projects found matching "{searchTerm}"</h3>
-            <p>Try adjusting your search criteria.</p>
+          <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '60px', color: D.muted }}>
+            <h3 style={{ fontFamily: D.fontDisplay, color: D.white, marginBottom: '8px' }}>
+              {searchTerm ? `No projects found matching "${searchTerm}"` : 'No projects yet.'}
+            </h3>
+            <p style={{ margin: 0 }}>Try adjusting your search criteria.</p>
           </div>
         )}
       </div>

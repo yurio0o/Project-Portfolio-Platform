@@ -5,6 +5,13 @@ function InstructorSidebar({ setCurrentView, currentView, handleLogout, user }) 
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const accentColor = '#0056b3';
 
+    const D = {
+        black2: '#141414', black3: '#1C1C1C',
+        border: '#303030', gold: '#C9A84C',
+        white: '#F9F6EE', muted: '#888070',
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+    };
+
     const getUnreadCount = () => {
         if (!user?.email) return 0;
         const notifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
@@ -28,16 +35,16 @@ function InstructorSidebar({ setCurrentView, currentView, handleLogout, user }) 
         <>
             {/* OVERLAY */}
             {isSidebarOpen && (
-                <div onClick={() => setIsSidebarOpen(false)} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.3)', zIndex: 998 }} />
+                <div onClick={() => setIsSidebarOpen(false)} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 998 }} />
             )}
 
-            {/* HAMBURGER BUTTON - fixed top left, with badge if unread */}
-            <div onClick={() => setIsSidebarOpen(true)} style={{ position: 'fixed', top: '16px', left: '16px', zIndex: 997, display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', backgroundColor: '#ffffff', padding: '8px 14px', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', border: '1px solid #eaeaea' }}>
+            {/* HAMBURGER BUTTON */}
+            <div onClick={() => setIsSidebarOpen(true)} style={{ position: 'fixed', top: '16px', left: '16px', zIndex: 997, display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', backgroundColor: D.black2, padding: '8px 14px', borderRadius: '10px', boxShadow: '0 2px 12px rgba(0,0,0,0.4)', border: `1px solid ${D.border}` }}>
                 <div style={{ position: 'relative' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <div style={{ width: '18px', height: '2px', backgroundColor: '#333', borderRadius: '2px' }} />
-                        <div style={{ width: '18px', height: '2px', backgroundColor: '#333', borderRadius: '2px' }} />
-                        <div style={{ width: '18px', height: '2px', backgroundColor: '#333', borderRadius: '2px' }} />
+                        <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
+                        <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
+                        <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
                     </div>
                     {unreadCount > 0 && (
                         <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '16px', height: '16px', fontSize: '0.6em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
@@ -45,14 +52,14 @@ function InstructorSidebar({ setCurrentView, currentView, handleLogout, user }) 
                         </span>
                     )}
                 </div>
-                <span style={{ fontSize: '0.85em', fontWeight: 'bold', color: '#333', fontFamily: "'Space Grotesk', sans-serif" }}>Menu</span>
+                <span style={{ fontSize: '0.85em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>Menu</span>
             </div>
 
             {/* SIDEBAR DRAWER */}
-            <div style={{ width: '240px', backgroundColor: '#ffffff', borderRight: '1px solid #eaeaea', padding: '24px 0', display: 'flex', flexDirection: 'column', position: 'fixed', top: 0, left: 0, height: '100vh', boxSizing: 'border-box', zIndex: 999, transform: isSidebarOpen ? 'translateX(0)' : 'translateX(-100%)', transition: 'transform 0.25s ease', boxShadow: isSidebarOpen ? '4px 0 20px rgba(0,0,0,0.1)' : 'none' }}>
-                <div style={{ padding: '0 20px 20px 20px', borderBottom: '1px solid #eaeaea', marginBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ fontSize: '1.1em', fontWeight: 'bold', color: '#111', fontFamily: "'Space Grotesk', sans-serif" }}>GUC <span style={{ fontWeight: 'normal', color: '#888' }}>Portfolio</span></div>
-                    <span onClick={() => setIsSidebarOpen(false)} style={{ cursor: 'pointer', fontSize: '1.4em', color: '#999', lineHeight: 1 }}>&times;</span>
+            <div style={{ width: '240px', backgroundColor: D.black2, borderRight: `1px solid ${D.border}`, padding: '24px 0', display: 'flex', flexDirection: 'column', position: 'fixed', top: 0, left: 0, height: '100vh', boxSizing: 'border-box', zIndex: 999, transform: isSidebarOpen ? 'translateX(0)' : 'translateX(-100%)', transition: 'transform 0.25s ease', boxShadow: isSidebarOpen ? '4px 0 32px rgba(0,0,0,0.5)' : 'none' }}>
+                <div style={{ padding: '0 20px 20px 20px', borderBottom: `1px solid ${D.border}`, marginBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ fontSize: '1.1em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>GUC <span style={{ fontWeight: 400, color: D.muted }}>Portfolio</span></div>
+                    <span onClick={() => setIsSidebarOpen(false)} style={{ cursor: 'pointer', fontSize: '1.4em', color: D.muted, lineHeight: 1 }}>&times;</span>
                 </div>
                 <div style={{ flex: 1 }}>
                     {navItems.map((item, i) => {
@@ -61,8 +68,8 @@ function InstructorSidebar({ setCurrentView, currentView, handleLogout, user }) 
                             <div
                                 key={i}
                                 onClick={() => { setCurrentView(item.view); setIsSidebarOpen(false); }}
-                                style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 20px', cursor: 'pointer', backgroundColor: isActive ? 'rgba(0,86,179,0.06)' : 'transparent', borderLeft: isActive ? `3px solid ${accentColor}` : '3px solid transparent', color: isActive ? accentColor : '#555', fontWeight: isActive ? 'bold' : '500', fontSize: '0.9em', fontFamily: "'Space Grotesk', sans-serif", transition: '0.15s' }}
-                                onMouseEnter={e => { if (!isActive) e.currentTarget.style.backgroundColor = '#f9fafb'; }}
+                                style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 20px', cursor: 'pointer', backgroundColor: isActive ? 'rgba(201,168,76,0.06)' : 'transparent', borderLeft: isActive ? `3px solid ${D.gold}` : '3px solid transparent', color: isActive ? D.gold : D.muted, fontWeight: isActive ? 700 : 500, fontSize: '0.9em', fontFamily: D.fontBody, transition: '0.15s' }}
+                                onMouseEnter={e => { if (!isActive) e.currentTarget.style.backgroundColor = D.black3; }}
                                 onMouseLeave={e => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent'; }}
                             >
                                 {item.icon}
@@ -76,8 +83,8 @@ function InstructorSidebar({ setCurrentView, currentView, handleLogout, user }) 
                         );
                     })}
                 </div>
-                <div style={{ padding: '16px 20px', borderTop: '1px solid #eaeaea' }}>
-                    <button onClick={handleLogout} style={{ width: '100%', padding: '10px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontFamily: "'Space Grotesk', sans-serif", fontSize: '0.9em' }}>
+                <div style={{ padding: '16px 20px', borderTop: `1px solid ${D.border}` }}>
+                    <button onClick={handleLogout} style={{ width: '100%', padding: '10px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.9em' }}>
                         Log Out
                     </button>
                 </div>

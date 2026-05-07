@@ -44,7 +44,12 @@ function Navbar({ user, setCurrentView, currentView }) {
       padding: '20px 40px',
       backgroundColor: '#ffffff',
       borderBottom: '1px solid #eaeaea',
-      fontFamily: "'Space Grotesk', sans-serif"
+      fontFamily: "'Space Grotesk', sans-serif",
+      width: '100vw',
+      position: 'relative',
+      left: '50%',
+      transform: 'translateX(-50%)',
+      boxSizing: 'border-box',
     }}>
 
       <div
