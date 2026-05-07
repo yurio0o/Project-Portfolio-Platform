@@ -10,7 +10,7 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
     status: 'Active'
   });
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [error, setError] = useState('');
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
@@ -135,310 +135,313 @@ function StudentProfile({ user, onLogout, setCurrentView }) {
     fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase',
   };
 
+const [editingField, setEditingField] = useState(null);
+  const [draftValue, setDraftValue] = useState('');
+
+  const startEdit = (field, value) => { setEditingField(field); setDraftValue(value || ''); setError(''); };
+  const cancelEdit = () => { setEditingField(null); setDraftValue(''); setError(''); };
+  const saveField = () => {
+    if (editingField === 'studentId' && draftValue && !/^\d{1,2}-\d+$/.test(draftValue)) {
+      setError('Invalid GUC ID format. Expected format: 61-1234 (digits-dash-digits).');
+      return;
+    }
+    if (editingField === 'linkedin' && draftValue && !draftValue.match(/^(https?:\/\/)?(www\.)?linkedin\.com\/.+/i)) {
+      setError('Please enter a valid LinkedIn URL (e.g. linkedin.com/in/username)');
+      return;
+    }
+    const updated = { ...profile, [editingField]: draftValue };
+    setProfile(updated);
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u => u.email === user.email ? { ...u, profileData: updated } : u);
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    setEditingField(null);
+    setDraftValue('');
+    setError('');
+    setSuccessMessage('Saved.');
+    setTimeout(() => setSuccessMessage(''), 2000);
+  };
+
+  const PencilIcon = () => (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
+  );
+
+  const rowStyle = { display: 'flex', alignItems: 'flex-start', gap: '20px', padding: '16px 0', borderBottom: `1px solid ${D.border}` };
+  const rowLabelStyle = { display: 'flex', alignItems: 'center', gap: '10px', width: '180px', flexShrink: 0, color: D.muted, fontSize: '0.88rem', fontWeight: 600 };
+  const pencilBtnStyle = { background: 'none', border: 'none', cursor: 'pointer', color: D.muted, padding: '4px 6px', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, lineHeight: 1, transition: 'color 0.15s' };
+
+  const saveCancelRow = () => (
+    <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+      <button onClick={cancelEdit} style={{ padding: '6px 14px', borderRadius: D.radius, cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.82rem', fontWeight: 600, border: `1px solid ${D.border}`, backgroundColor: 'transparent', color: D.muted }}>Cancel</button>
+      <button onClick={saveField} style={{ padding: '6px 16px', borderRadius: D.radius, cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.82rem', fontWeight: 700, border: 'none', backgroundColor: D.gold, color: '#0C0C0C' }}>Save</button>
+    </div>
+  );
+
   return (
-    <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody }}>
+    <div style={{ backgroundColor: D.black, minHeight: '100vh', fontFamily: D.fontBody }}>
+      {/* ── BANNER ── */}
+      <div style={{ position: 'relative', width: '100%', height: '210px', backgroundColor: D.black2, borderBottom: `1px solid ${D.border}` }} />
 
-      <div style={{
-        backgroundColor: D.black2,
-        borderRadius: D.radiusLg,
-        padding: '40px',
-        width: '100%',
-        maxWidth: '550px',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.35)',
-        border: `1px solid ${D.border}`,
-        borderTop: `3px solid ${D.gold}`,
-        textAlign: 'left',
-        boxSizing: 'border-box',
-      }}>
+      {/* ── CONTENT ── */}
+      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 40px 80px' }}>
+        {/* ── PROFILE HEADER ROW ── */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+            <div style={{ position: 'relative', marginTop: '-44px' }}>
+              <div
+                style={{ position: 'relative', width: '88px', height: '88px', cursor: 'pointer', borderRadius: '18px', border: `3px solid ${D.black}` }}
+                onClick={() => document.getElementById('avatarInput').click()}
+                onMouseEnter={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '1'}
+                onMouseLeave={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '0'}
+              >
+                {profile.profilePic ? (
+                  <img src={profile.profilePic} alt="Avatar" style={{ width: '100%', height: '100%', borderRadius: '15px', objectFit: 'cover', display: 'block' }} />
+                ) : (
+                  <div style={{ width: '100%', height: '100%', borderRadius: '15px', backgroundColor: 'rgba(201,168,76,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
+                    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                )}
+                <div className="avatar-ov" style={{ position: 'absolute', inset: 0, borderRadius: '15px', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                </div>
+                <input id="avatarInput" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
+                  const file = e.target.files[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onloadend = () => {
+                    const updatedProfile = { ...profile, profilePic: reader.result };
+                    setProfile(updatedProfile);
+                    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+                    const updatedUsers = existingUsers.map(u => u.email === user.email ? { ...u, profileData: updatedProfile } : u);
+                    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+                  };
+                  reader.readAsDataURL(file);
+                }} />
+              </div>
+              {profile.profilePic && (
+                <span onClick={removePic} style={{ display: 'block', marginTop: '5px', fontSize: '0.72rem', color: D.red, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}>
+                  Remove
+                </span>
+              )}
+            </div>
+          </div>
+          <button onClick={onLogout} style={{ marginTop: '16px', background: 'none', border: 'none', color: D.muted, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }} onMouseEnter={e => e.currentTarget.style.color = D.white} onMouseLeave={e => e.currentTarget.style.color = D.muted}>Log Out</button>
+        </div>
 
-        {/* Header: avatar + name */}
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '20px', marginBottom: '30px', borderBottom: `1px solid ${D.border}`, paddingBottom: '20px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div
-              style={{ position: 'relative', width: '70px', height: '70px', cursor: 'pointer' }}
-              onClick={() => document.getElementById('avatarInput').click()}
-              onMouseEnter={e => e.currentTarget.querySelector('.overlay').style.opacity = '1'}
-              onMouseLeave={e => e.currentTarget.querySelector('.overlay').style.opacity = '0'}
-            >
-              {profile.profilePic ? (
-                <img src={profile.profilePic} alt="Profile" style={{ width: '70px', height: '70px', borderRadius: '50%', objectFit: 'cover', border: `2px solid ${D.border}` }} />
-              ) : (
-                <div style={{ width: '70px', height: '70px', borderRadius: '50%', backgroundColor: D.black3, border: `2px solid ${D.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
-                  <svg width="35" height="35" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                </div>
-              )}
-              <div className="overlay" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', borderRadius: '50%', backgroundColor: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-                  <circle cx="12" cy="13" r="4"></circle>
-                </svg>
-              </div>
-              <input id="avatarInput" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                  const updatedProfile = { ...profile, profilePic: reader.result };
-                  setProfile(updatedProfile);
-                  const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-                  const updatedUsers = existingUsers.map(u => u.email === user.email ? { ...u, profileData: updatedProfile } : u);
-                  localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
-                };
-                reader.readAsDataURL(file);
-              }} />
-            </div>
-            {profile.profilePic && (
-              <span onClick={removePic} style={{ fontSize: '11px', color: D.red, cursor: 'pointer', textDecoration: 'underline', marginTop: '6px' }}>
-                Remove photo
-              </span>
-            )}
-          </div>
+        {/* ── NAME + EMAIL ── */}
+        <div style={{ marginTop: '18px' }}>
+          <h1 style={{ margin: 0, fontFamily: D.fontDisplay, fontWeight: 700, fontSize: '1.75rem', color: D.white }}>
+            {displayName}
+          </h1>
+          <p style={{ margin: '6px 0 0', color: D.muted, fontSize: '0.9rem' }}>{displayEmail}</p>
+          <span style={{ display: 'inline-flex', alignItems: 'center', marginTop: '10px', backgroundColor: profile.status === 'Active' ? 'rgba(76,175,118,0.1)' : 'rgba(217,79,79,0.1)', color: profile.status === 'Active' ? D.green : D.red, padding: '5px 12px', borderRadius: '20px', fontSize: '0.82rem', fontWeight: 700, border: `1px solid ${profile.status === 'Active' ? 'rgba(76,175,118,0.2)' : 'rgba(217,79,79,0.2)'}` }}>
+            {profile.status || 'Unknown'}
+          </span>
+        </div>
 
-          <div style={{ paddingTop: '8px' }}>
-            <h2 style={{ margin: '0 0 4px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '1.35rem', fontWeight: 700 }}>{displayName}</h2>
-            <p style={{ margin: 0, color: D.muted, fontSize: '0.85em' }}>Student Portfolio · {displayEmail}</p>
-          </div>
-        </div>
+        {/* Alerts */}
+        {successMessage && (
+          <div style={{ marginTop: '16px', padding: '11px 16px', borderRadius: D.radius, backgroundColor: 'rgba(76,175,118,0.1)', border: '1px solid rgba(76,175,118,0.3)', color: D.green, fontWeight: 600, fontSize: '0.88rem' }}>
+            {successMessage}
+          </div>
+        )}
+        {error && (
+          <div style={{ marginTop: '16px', padding: '11px 16px', borderRadius: D.radius, backgroundColor: 'rgba(217,79,79,0.1)', border: '1px solid rgba(217,79,79,0.3)', color: D.red, fontWeight: 600, fontSize: '0.88rem' }}>
+            {error}
+          </div>
+        )}
 
-        {/* Alerts */}
-        {successMessage && (
-          <div style={{ backgroundColor: 'rgba(76,175,118,0.1)', border: '1px solid rgba(76,175,118,0.3)', color: D.green, padding: '12px', borderRadius: D.radius, marginBottom: '20px', textAlign: 'center', fontWeight: 600, fontSize: '0.88rem' }}>
-            {successMessage}
-          </div>
-        )}
-        {error && (
-          <div style={{ backgroundColor: 'rgba(217,79,79,0.1)', border: '1px solid rgba(217,79,79,0.3)', color: D.red, padding: '12px', borderRadius: D.radius, marginBottom: '20px', textAlign: 'center', fontWeight: 600, fontSize: '0.88rem' }}>
-            {error}
-          </div>
-        )}
+        <div style={{ height: '1px', backgroundColor: D.border, margin: '28px 0' }} />
 
-        {isEditing ? (
-          /* ── Edit Mode ── */
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <div style={{ flex: 1 }}>
-                <label style={labelStyle}>GUC ID</label>
-                <input type="text" name="studentId" value={profile.studentId} onChange={handleChange} placeholder="e.g. 61-9282" style={inputStyle} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <label style={labelStyle}>Status</label>
-                <select name="status" value={profile.status} onChange={handleChange} style={{ ...inputStyle, cursor: 'pointer', appearance: 'none' }}>
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label style={labelStyle}>Faculty</label>
-              <input type="text" name="faculty" value={profile.faculty} onChange={handleChange} placeholder="e.g. Engineering" style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Major</label>
-              <input type="text" name="major" value={profile.major} onChange={handleChange} placeholder="e.g. Computer Science" style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>Top Skills</label>
-              <input type="text" name="skills" value={profile.skills} onChange={handleChange} placeholder="e.g. Java, React, SQL" style={inputStyle} />
-            </div>
-            <div>
-              <label style={labelStyle}>LinkedIn URL (Acts as CV)</label>
-              <input type="text" name="linkedin" value={profile.linkedin} onChange={handleChange} placeholder="linkedin.com/in/username" style={inputStyle} />
-            </div>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-              <button
-                onClick={saveProfile}
-                style={{ flex: 1, padding: '12px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
-              >
-                Save Changes
-              </button>
-              <button
-                onClick={() => { setIsEditing(false); setError(''); }}
-                style={{ flex: 1, padding: '12px', backgroundColor: 'transparent', color: D.white, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 500, fontFamily: D.fontBody, fontSize: '0.88rem' }}
-              >
-                Cancel
-              </button>
-            </div>
-            <button
-              onClick={() => setIsConfirmDeleteOpen(true)}
-              style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: D.red, border: `1px solid ${D.red}`, borderRadius: D.radius, cursor: 'pointer', marginTop: '4px', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
-            >
-              Remove Portfolio Data
-            </button>
-          </div>
-        ) : (
-          /* ── View Mode ── */
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+        {/* ── ACADEMIC DETAILS SECTION ── */}
+        <section style={{ marginBottom: '32px' }}>
+          <h3 style={{ margin: '0 0 4px', fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.1rem', color: D.white }}>Academic Details</h3>
 
-            {/* Profile fields */}
-            {[
-              { label: 'Status', value: null, isStatus: true },
-              { label: 'GUC ID', value: profile.studentId || 'Not specified', mono: true },
-              { label: 'Faculty', value: profile.faculty || 'Not specified' },
-              { label: 'Major', value: profile.major || 'Not specified' },
-              { label: 'Skills', value: profile.skills || 'Not specified' },
-            ].map((row, i) => (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 0', borderBottom: `1px dashed ${D.border}` }}>
-                <span style={{ color: D.muted, fontWeight: 600, fontSize: '0.85rem' }}>{row.label}</span>
-                {row.isStatus ? (
-                  <span style={{
-                    fontWeight: 700, fontSize: '0.78em', padding: '4px 12px', borderRadius: '12px',
-                    backgroundColor: profile.status === 'Active' ? 'rgba(76,175,118,0.15)' : 'rgba(217,79,79,0.15)',
-                    color: profile.status === 'Active' ? D.green : D.red
-                  }}>
-                    {profile.status || 'Unknown'}
-                  </span>
-                ) : (
-                  <span style={{ color: row.value && !row.value.startsWith('Not') ? D.white : D.muted2, fontFamily: row.mono ? 'monospace' : D.fontBody, fontSize: row.mono ? '1em' : '0.88rem', textAlign: 'right', maxWidth: '60%' }}>
-                    {row.value}
-                  </span>
-                )}
-              </div>
-            ))}
+          {/* Faculty row */}
+          <div style={rowStyle}>
+            <div style={rowLabelStyle}>Faculty</div>
+            <div style={{ flex: 1 }}>
+              {editingField === 'faculty' ? (
+                <>
+                  <input type="text" value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="e.g. Engineering" style={inputStyle} />
+                  {saveCancelRow()}
+                </>
+              ) : (
+                <span style={{ color: profile.faculty ? D.white : D.muted2, fontSize: '0.92rem' }}>{profile.faculty || 'Not specified'}</span>
+              )}
+            </div>
+            {editingField !== 'faculty' && (
+              <button onClick={() => startEdit('faculty', profile.faculty)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+            )}
+          </div>
 
-            {/* LinkedIn */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 0', borderBottom: `1px dashed ${D.border}` }}>
-              <span style={{ color: D.muted, fontWeight: 600, fontSize: '0.85rem' }}>LinkedIn (CV)</span>
-              {profile.linkedin ? (
-                <a href={profile.linkedin.startsWith('http') ? profile.linkedin : `https://${profile.linkedin}`} target="_blank" rel="noreferrer" style={{ color: D.gold, textDecoration: 'none', fontSize: '0.85rem', maxWidth: '60%', wordBreak: 'break-all', textAlign: 'right' }}>
-                  {profile.linkedin}
-                </a>
-              ) : (
-                <span style={{ color: D.muted2, fontSize: '0.85rem' }}>Not provided</span>
-              )}
-            </div>
+          {/* Major row */}
+          <div style={rowStyle}>
+            <div style={rowLabelStyle}>Major</div>
+            <div style={{ flex: 1 }}>
+              {editingField === 'major' ? (
+                <>
+                  <input type="text" value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="e.g. Computer Science" style={inputStyle} />
+                  {saveCancelRow()}
+                </>
+              ) : (
+                <span style={{ color: profile.major ? D.white : D.muted2, fontSize: '0.92rem' }}>{profile.major || 'Not specified'}</span>
+              )}
+            </div>
+            {editingField !== 'major' && (
+              <button onClick={() => startEdit('major', profile.major)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+            )}
+          </div>
 
-            {/* Quick action buttons */}
-            <button
-              onClick={() => setCurrentView('student-projects')}
-              style={{ marginTop: '24px', padding: '12px', backgroundColor: 'transparent', color: D.gold, border: `1px solid rgba(201,168,76,0.4)`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.88rem', transition: 'all 0.2s' }}
-              onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.08)'; e.currentTarget.style.borderColor = D.gold; }}
-              onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.borderColor = 'rgba(201,168,76,0.4)'; }}
-            >
-              My Projects
-            </button>
+          {/* GUC ID row */}
+          <div style={rowStyle}>
+            <div style={rowLabelStyle}>GUC ID</div>
+            <div style={{ flex: 1 }}>
+              {editingField === 'studentId' ? (
+                <>
+                  <input type="text" value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="e.g. 61-9282" style={inputStyle} />
+                  {saveCancelRow()}
+                </>
+              ) : (
+                <span style={{ color: profile.studentId ? D.white : D.muted2, fontSize: '0.92rem', fontFamily: 'monospace' }}>{profile.studentId || 'Not specified'}</span>
+              )}
+            </div>
+            {editingField !== 'studentId' && (
+              <button onClick={() => startEdit('studentId', profile.studentId)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+            )}
+          </div>
 
-            <button
-              onClick={() => setCurrentView('my-invitations')}
-              style={{ marginTop: '10px', padding: '12px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.88rem', transition: 'all 0.2s' }}
-              onMouseEnter={e => { e.currentTarget.style.color = D.white; e.currentTarget.style.borderColor = D.muted; }}
-              onMouseLeave={e => { e.currentTarget.style.color = D.muted; e.currentTarget.style.borderColor = D.border; }}
-            >
-              My Invitations
-            </button>
+          {/* Status row */}
+          <div style={{ ...rowStyle, borderBottom: 'none' }}>
+            <div style={rowLabelStyle}>Status</div>
+            <div style={{ flex: 1 }}>
+              {editingField === 'status' ? (
+                <>
+                  <select value={draftValue} onChange={e => setDraftValue(e.target.value)} style={{ ...inputStyle, cursor: 'pointer', appearance: 'none' }}>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                  {saveCancelRow()}
+                </>
+              ) : (
+                <span style={{ color: D.white, fontSize: '0.92rem' }}>{profile.status || 'Active'}</span>
+              )}
+            </div>
+            {editingField !== 'status' && (
+              <button onClick={() => startEdit('status', profile.status)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+            )}
+          </div>
+        </section>
 
-            {/* Browse Internships */}
-            <div
-              onClick={() => setCurrentView('search-internships')}
-              style={{
-                marginTop: '12px',
-                padding: '16px 20px',
-                backgroundColor: D.black3,
-                border: `1px solid ${D.border}`,
-                borderRadius: D.radius,
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '14px',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#222'; e.currentTarget.style.borderColor = D.gold; }}
-              onMouseLeave={e => { e.currentTarget.style.backgroundColor = D.black3; e.currentTarget.style.borderColor = D.border; }}
-            >
-              <div style={{ fontSize: '24px' }}>🔍</div>
-              <div>
-                <div style={{ fontWeight: 600, color: D.white, fontSize: '0.95rem' }}>Browse Internships</div>
-                <div style={{ fontSize: '0.82rem', color: D.muted }}>Find opportunities from companies</div>
-              </div>
-            </div>
+        <div style={{ height: '1px', backgroundColor: D.border, marginBottom: '28px' }} />
 
-            {/* Notifications */}
-            {unreadNotifications.length > 0 && (
-              <div style={{ marginTop: '16px', padding: '16px', backgroundColor: 'rgba(201,168,76,0.06)', border: '1px solid rgba(201,168,76,0.2)', borderRadius: D.radius }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                  <span style={{ fontWeight: 700, color: D.gold, fontSize: '0.88rem' }}>🔔 Notifications ({unreadNotifications.length})</span>
-                  <button onClick={markAllRead} style={{ background: 'none', border: 'none', color: D.gold, cursor: 'pointer', fontSize: '0.78rem', fontWeight: 600, fontFamily: D.fontBody }}>Mark all read</button>
-                </div>
-                {unreadNotifications.slice(0, 3).map(n => (
-                  <div key={n.id} style={{ padding: '8px 0', borderBottom: `1px solid rgba(201,168,76,0.15)`, fontSize: '0.85rem', color: D.white, lineHeight: '1.4' }}>
-                    {n.message}
-                    <div style={{ fontSize: '0.78rem', color: D.muted, marginTop: '2px' }}>{new Date(n.date).toLocaleDateString()}</div>
-                  </div>
-                ))}
-              </div>
-            )}
+        {/* ── SKILLS & LINKS SECTION ── */}
+        <section style={{ marginBottom: '32px' }}>
+          <h3 style={{ margin: '0 0 4px', fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.1rem', color: D.white }}>Skills & Links</h3>
 
-            {/* Completed Internships */}
-            {completedInternships.length > 0 && (
-              <div style={{ marginTop: '16px', padding: '16px', backgroundColor: 'rgba(76,175,118,0.06)', border: '1px solid rgba(76,175,118,0.2)', borderRadius: D.radius }}>
-                <div style={{ fontWeight: 700, color: D.green, fontSize: '0.88rem', marginBottom: '10px' }}>✓ Completed Internships</div>
-                {completedInternships.map((item, i) => (
-                  <div key={i} style={{ padding: '8px 0', borderBottom: i < completedInternships.length - 1 ? `1px solid rgba(76,175,118,0.15)` : 'none' }}>
-                    <div style={{ fontWeight: 600, color: D.white, fontSize: '0.9rem' }}>{item.title}</div>
-                    <div style={{ color: D.muted, fontSize: '0.82rem' }}>{item.companyName}{item.duration ? ` · ${item.duration}` : ''}</div>
-                  </div>
-                ))}
-              </div>
-            )}
+          {/* Skills row */}
+          <div style={rowStyle}>
+            <div style={rowLabelStyle}>Top Skills</div>
+            <div style={{ flex: 1 }}>
+              {editingField === 'skills' ? (
+                <>
+                  <input type="text" value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="e.g. Java, React, SQL" style={inputStyle} />
+                  {saveCancelRow()}
+                </>
+              ) : (
+                profile.skills ? (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    {profile.skills.split(',').map((s, i) => s.trim() && (
+                      <span key={i} style={{ padding: '4px 12px', borderRadius: '12px', backgroundColor: 'rgba(201,168,76,0.12)', border: '1px solid rgba(201,168,76,0.25)', color: D.gold, fontSize: '0.82rem', fontWeight: 600 }}>
+                        {s.trim()}
+                      </span>
+                    ))}
+                  </div>
+                ) : <span style={{ color: D.muted2, fontSize: '0.92rem' }}>Not specified</span>
+              )}
+            </div>
+            {editingField !== 'skills' && (
+              <button onClick={() => startEdit('skills', profile.skills)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+            )}
+          </div>
 
-            {/* Edit button */}
-            <button
-              onClick={() => setIsEditing(true)}
-              style={{ marginTop: '20px', padding: '12px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
-            >
-              Edit Portfolio
-            </button>
-          </div>
-        )}
+          {/* LinkedIn row */}
+          <div style={{ ...rowStyle, borderBottom: 'none' }}>
+            <div style={rowLabelStyle}>LinkedIn (CV)</div>
+            <div style={{ flex: 1 }}>
+              {editingField === 'linkedin' ? (
+                <>
+                  <input type="text" value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="linkedin.com/in/username" style={inputStyle} />
+                  {saveCancelRow()}
+                </>
+              ) : (
+                profile.linkedin ? (
+                  <a href={profile.linkedin.startsWith('http') ? profile.linkedin : `https://${profile.linkedin}`} target="_blank" rel="noreferrer" style={{ color: D.gold, textDecoration: 'none', fontSize: '0.92rem', wordBreak: 'break-all' }}>
+                    {profile.linkedin}
+                  </a>
+                ) : <span style={{ color: D.muted2, fontSize: '0.92rem' }}>Not provided</span>
+              )}
+            </div>
+            {editingField !== 'linkedin' && (
+              <button onClick={() => startEdit('linkedin', profile.linkedin)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+            )}
+          </div>
+        </section>
 
-        {/* Logout */}
-        <div style={{ marginTop: '40px', paddingTop: '20px', borderTop: `1px solid ${D.border}` }}>
-          <button
-            onClick={onLogout}
-            style={{ width: '100%', padding: '12px', backgroundColor: 'transparent', color: D.red, border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: '0.95rem', fontFamily: D.fontBody }}
-          >
-            Log Out
-          </button>
-        </div>
-      </div>
+        {/* ── COMPLETED INTERNSHIPS (Read Only) ── */}
+        {completedInternships.length > 0 && (
+          <div style={{ backgroundColor: 'rgba(76,175,118,0.06)', border: '1px solid rgba(76,175,118,0.2)', borderRadius: D.radius, padding: '18px 20px', marginBottom: '32px' }}>
+            <div style={{ fontWeight: 700, color: D.green, fontSize: '0.88rem', marginBottom: '10px' }}>✓ Completed Internships</div>
+            {completedInternships.map((item, i) => (
+              <div key={i} style={{ padding: '8px 0', borderBottom: i < completedInternships.length - 1 ? `1px solid rgba(76,175,118,0.15)` : 'none' }}>
+                <div style={{ fontWeight: 600, color: D.white, fontSize: '0.9rem' }}>{item.title}</div>
+                <div style={{ color: D.muted, fontSize: '0.82rem' }}>{item.companyName}{item.duration ? ` · ${item.duration}` : ''}</div>
+              </div>
+            ))}
+          </div>
+        )}
 
-      {/* ── Delete Confirmation Modal ── */}
-      {isConfirmDeleteOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, padding: '32px', borderRadius: D.radiusLg, width: '90%', maxWidth: '400px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', textAlign: 'center' }}>
-            <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(217,79,79,0.1)', border: '1px solid rgba(217,79,79,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.red, margin: '0 auto 20px' }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M3 6h18"></path>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                <line x1="10" y1="11" x2="10" y2="17"></line>
-                <line x1="14" y1="11" x2="14" y2="17"></line>
-              </svg>
-            </div>
-            <h3 style={{ marginTop: 0, marginBottom: '10px', fontFamily: D.fontDisplay, color: D.white, fontWeight: 700 }}>Remove Portfolio Data?</h3>
-            <p style={{ color: D.muted, marginBottom: '28px', fontSize: '0.9rem', lineHeight: '1.6' }}>
-              Are you sure you want to completely remove your portfolio information? This action cannot be undone.
-            </p>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                onClick={() => setIsConfirmDeleteOpen(false)}
-                style={{ flex: 1, padding: '12px', border: `1px solid ${D.border}`, backgroundColor: 'transparent', color: D.white, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.88rem' }}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={executeDelete}
-                style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: D.red, color: D.white, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+        {/* Danger zone */}
+        <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: `1px solid ${D.border}` }}>
+          <button
+            onClick={() => setIsConfirmDeleteOpen(true)}
+            style={{ padding: '10px 22px', backgroundColor: 'transparent', color: D.red, border: `1px solid ${D.red}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem', transition: '0.15s' }}
+            onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(217,79,79,0.08)'}
+            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+          >
+            Remove Portfolio Data
+          </button>
+        </div>
+      </div>
+
+      {/* ── DELETE CONFIRM MODAL ── */}
+      {isConfirmDeleteOpen && (
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ backgroundColor: D.black2, padding: '32px', borderRadius: D.radiusLg, borderTop: `3px solid ${D.red}`, width: '90%', maxWidth: '400px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', textAlign: 'center', border: `1px solid ${D.border}` }}>
+            <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(217,79,79,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.red, margin: '0 auto 20px' }}>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line>
+              </svg>
+            </div>
+            <h3 style={{ marginTop: 0, marginBottom: '10px', color: D.white, fontFamily: D.fontBody }}>Remove Portfolio Data?</h3>
+            <p style={{ color: D.muted, marginBottom: '25px', fontSize: '0.92rem', lineHeight: '1.55' }}>
+              This will wipe all portfolio information. The action cannot be undone.
+            </p>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button onClick={() => setIsConfirmDeleteOpen(false)} style={{ flex: 1, padding: '12px', border: `1px solid ${D.border}`, backgroundColor: 'transparent', color: D.muted, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Cancel</button>
+              <button onClick={executeDelete} style={{ flex: 1, padding: '12px', border: 'none', backgroundColor: D.red, color: 'white', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Yes, Remove</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default StudentProfile;

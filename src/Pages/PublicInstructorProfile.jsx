@@ -1,6 +1,6 @@
 import React from 'react';
 
-function PublicInstructorProfile({ instructor, onBack }) {
+function PublicInstructorProfile({ instructor }) {
   if (!instructor) return null;
 
   const data = instructor.profileData || {};
@@ -16,104 +16,104 @@ function PublicInstructorProfile({ instructor, onBack }) {
     white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
     fontDisplay: "'Lora', Georgia, serif",
     fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
-    radius: '22px', radiusLg: '28px',
+    radius: '16px', radiusLg: '24px',
   };
 
-  const Section = ({ icon, title, value, placeholder }) => (
-    <div style={{ background: D.black3, border: `1px solid ${D.border}`, borderRadius: D.radius, padding: '20px' }}>
-      <h4 style={{ fontFamily: D.fontDisplay, fontSize: '0.95rem', fontWeight: 600, color: D.white, margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        {icon}
-        {title}
-      </h4>
-      <p style={{ margin: 0, color: value ? D.muted : D.muted2, lineHeight: 1.65, fontSize: '0.88rem', fontStyle: value ? 'normal' : 'italic' }}>
-        {value || placeholder}
-      </p>
-    </div>
-  );
+  // Hardcoded photo for instructors without a profile picture
+  const defaultAvatar = "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=200&auto=format&fit=crop";
+
+  const rowStyle = { display: 'flex', alignItems: 'flex-start', gap: '20px', padding: '16px 0', borderBottom: `1px solid ${D.border}` };
+  const rowLabelStyle = { display: 'flex', alignItems: 'center', gap: '10px', width: '180px', flexShrink: 0, color: D.muted, fontSize: '0.88rem', fontWeight: 600 };
 
   return (
-    <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody }}>
-      <div style={{ width: '100%', maxWidth: '680px' }}>
+    <div style={{ backgroundColor: D.black, minHeight: '100vh', fontFamily: D.fontBody }}>
+      
+      {/* ── BANNER ── */}
+      <div style={{ position: 'relative', width: '100%', height: '210px', backgroundColor: D.black2, borderBottom: `1px solid ${D.border}` }} />
 
-        {/* Back button */}
-        <button
-          onClick={onBack}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: D.fontBody, fontSize: '0.85rem', fontWeight: 500, marginBottom: '24px', padding: 0, transition: 'color 0.2s' }}
-          onMouseEnter={e => e.currentTarget.style.color = D.white}
-          onMouseLeave={e => e.currentTarget.style.color = D.muted}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
-          Back to Instructors
-        </button>
-
-        {/* Profile card */}
-        <div style={{ background: D.black2, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, borderRadius: D.radiusLg, overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.35)' }}>
-
-          {/* Cover strip */}
-          <div style={{ height: '100px', background: 'linear-gradient(135deg, #1C1C1C 0%, #1a1500 100%)', position: 'relative' }}>
-            <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 80% at 30% 50%, rgba(201,168,76,0.12) 0%, transparent 70%)' }} />
-          </div>
-
-          {/* Avatar + name */}
-          <div style={{ padding: '0 32px 24px', position: 'relative' }}>
-            <div style={{ position: 'absolute', top: '-44px' }}>
-              {data.profilePic ? (
-                <img src={data.profilePic} alt="Profile" style={{ width: '88px', height: '88px', borderRadius: '50%', objectFit: 'cover', border: `3px solid ${D.black2}` }} />
-              ) : (
-                <div style={{ width: '88px', height: '88px', borderRadius: '50%', backgroundColor: D.black3, border: `3px solid ${D.black2}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-                </div>
-              )}
+      {/* ── CONTENT ── */}
+      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 40px 80px' }}>
+        
+        {/* Header Row (Avatar) */}
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+          <div style={{ position: 'relative', marginTop: '-44px' }}>
+            <div style={{ width: '88px', height: '88px', borderRadius: '18px', border: `3px solid ${D.black}`, backgroundColor: D.black3, overflow: 'hidden' }}>
+              <img 
+                src={data.profilePic || defaultAvatar} 
+                alt="Profile" 
+                style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} 
+              />
             </div>
-            <div style={{ paddingTop: '52px' }}>
-              <h2 style={{ fontFamily: D.fontDisplay, fontSize: '1.6rem', fontWeight: 700, color: D.white, margin: '0 0 4px' }}>{displayName}</h2>
-              <p style={{ fontSize: '0.85rem', color: D.muted, margin: 0 }}>{instructor.email}</p>
-            </div>
-          </div>
-
-          <div style={{ height: '1px', background: D.border, margin: '0 32px' }} />
-
-          {/* Sections */}
-          <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-
-            {/* Currently Teaching */}
-            <div style={{ background: D.black3, border: `1px solid ${D.border}`, borderRadius: D.radius, padding: '20px' }}>
-              <h4 style={{ fontFamily: D.fontDisplay, fontSize: '0.95rem', fontWeight: 600, color: D.white, margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={D.gold} strokeWidth="2"><rect x="2" y="3" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
-                Currently Teaching
-              </h4>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {linked.map((course, i) => (
-                  <span key={i} style={{ display: 'inline-flex', alignItems: 'center', padding: '5px 12px', borderRadius: '20px', fontSize: '0.78rem', fontWeight: 600, background: 'rgba(201,168,76,0.12)', color: D.gold, border: '1px solid rgba(201,168,76,0.25)' }}>
-                    {course}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <Section
-              icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={D.gold} strokeWidth="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>}
-              title="Educational Background"
-              value={data.education}
-              placeholder="No information provided."
-            />
-
-            <Section
-              icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={D.gold} strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>}
-              title="Biography"
-              value={data.biography}
-              placeholder="No biography provided."
-            />
-
-            <Section
-              icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={D.gold} strokeWidth="2"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>}
-              title="Research Interests"
-              value={data.researchInterests}
-              placeholder="No research interests provided."
-            />
-
           </div>
         </div>
+
+        {/* Name + Email */}
+        <div style={{ marginTop: '18px' }}>
+          <h1 style={{ margin: 0, fontFamily: D.fontDisplay, fontWeight: 700, fontSize: '1.75rem', color: D.white }}>
+            {displayName}
+          </h1>
+          <p style={{ margin: '6px 0 0', color: D.muted, fontSize: '0.9rem' }}>{instructor.email}</p>
+        </div>
+
+        <div style={{ height: '1px', backgroundColor: D.border, margin: '28px 0' }} />
+
+        {/* ── ACADEMIC BACKGROUND ── */}
+        <section style={{ marginBottom: '32px' }}>
+          <h3 style={{ margin: '0 0 4px', fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.1rem', color: D.white }}>Academic Background</h3>
+          <div style={{ ...rowStyle, borderBottom: 'none' }}>
+            <div style={rowLabelStyle}>Education</div>
+            <div style={{ flex: 1 }}>
+              <span style={{ color: data.education ? D.white : D.muted2, fontSize: '0.92rem' }}>
+                {data.education || 'Not specified'}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <div style={{ height: '1px', backgroundColor: D.border, marginBottom: '28px' }} />
+
+        {/* ── ABOUT SECTION ── */}
+        <section style={{ marginBottom: '32px' }}>
+          <h3 style={{ margin: '0 0 4px', fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.1rem', color: D.white }}>About</h3>
+
+          {/* Biography */}
+          <div style={rowStyle}>
+            <div style={rowLabelStyle}>Biography</div>
+            <div style={{ flex: 1 }}>
+              <p style={{ margin: 0, color: data.biography ? D.white : D.muted2, fontSize: '0.92rem', lineHeight: '1.6' }}>
+                {data.biography || 'Not specified'}
+              </p>
+            </div>
+          </div>
+
+          {/* Research Interests */}
+          <div style={{ ...rowStyle, borderBottom: 'none' }}>
+            <div style={rowLabelStyle}>Research Interests</div>
+            <div style={{ flex: 1 }}>
+              <p style={{ margin: 0, color: data.researchInterests ? D.white : D.muted2, fontSize: '0.92rem', lineHeight: '1.6' }}>
+                {data.researchInterests || 'Not specified'}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div style={{ height: '1px', backgroundColor: D.border, marginBottom: '28px' }} />
+
+        {/* ── LINKED COURSES ── */}
+        <section style={{ marginBottom: '32px' }}>
+          <h3 style={{ margin: '0 0 14px', fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.1rem', color: D.white }}>Linked Courses</h3>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            {linked.filter(c => c).map(course => (
+              <span key={course} style={{ backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 700, border: `1px solid rgba(201,168,76,0.3)`, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {course}
+              </span>
+            ))}
+            {linked.length === 0 && (
+               <span style={{ color: D.muted2, fontSize: '0.92rem', fontStyle: 'italic' }}>No courses currently linked.</span>
+            )}
+          </div>
+        </section>
+
       </div>
     </div>
   );

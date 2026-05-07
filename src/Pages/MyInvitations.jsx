@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from 'react';
 
 function MyInvitations({ user, onBack, setCurrentView, setSelectedProject }) {
-    const [invitations, setInvitations]   = useState([]);
-    const [notifications, setNotifications] = useState([]);
-    const [successMsg, setSuccessMsg]     = useState('');
-
+    const [invitations, setInvitations] = useState([]);
+    const [successMsg, setSuccessMsg]   = useState('');
     // ── Design tokens ──
     const D = {
         black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
@@ -18,7 +16,7 @@ function MyInvitations({ user, onBack, setCurrentView, setSelectedProject }) {
 
     useEffect(() => { loadData(); }, [user]);
 
-    const loadData = () => {
+   const loadData = () => {
         if (!user?.email) return;
         const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
 
@@ -41,13 +39,6 @@ function MyInvitations({ user, onBack, setCurrentView, setSelectedProject }) {
             });
         });
         setInvitations(mine);
-
-        const allNotifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
-        setNotifications(
-            allNotifs
-                .filter(n => n.toEmail === user.email)
-                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        );
     };
 
     const pushNotification = (toEmail, message, projectId) => {
@@ -112,16 +103,7 @@ function MyInvitations({ user, onBack, setCurrentView, setSelectedProject }) {
         loadData();
     };
 
-    const markAllRead = () => {
-        const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
-        const upd = all.map(n => n.toEmail === user.email ? { ...n, read: true } : n);
-        localStorage.setItem('guc_notifications', JSON.stringify(upd));
-        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    };
-
-    const unread = notifications.filter(n => !n.read).length;
-
-    const STATUS_COLORS = {
+   const STATUS_COLORS = {
         Pending:  { bg: 'rgba(201,168,76,0.12)',   color: D.gold },
         Accepted: { bg: 'rgba(76,175,118,0.12)',   color: D.green },
         Rejected: { bg: 'rgba(217,79,79,0.12)',    color: D.red },
@@ -151,35 +133,7 @@ function MyInvitations({ user, onBack, setCurrentView, setSelectedProject }) {
                 </div>
             )}
 
-            {/* Notifications */}
-            {notifications.length > 0 && (
-                <div style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, padding: '20px 24px', border: `1px solid ${D.border}`, marginBottom: '20px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                        <h3 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            Notifications
-                            {unread > 0 && (
-                                <span style={{ fontSize: '0.78em', backgroundColor: D.red, color: D.white, padding: '2px 8px', borderRadius: '10px' }}>{unread}</span>
-                            )}
-                        </h3>
-                        {unread > 0 && (
-                            <button
-                                onClick={markAllRead}
-                                style={{ fontSize: '0.82em', color: D.gold, background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody }}
-                            >
-                                Mark all read
-                            </button>
-                        )}
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {notifications.map(n => (
-                            <div key={n.id} style={{ padding: '10px 14px', backgroundColor: n.read ? D.black3 : 'rgba(201,168,76,0.06)', borderRadius: '12px', border: `1px solid ${n.read ? D.border : 'rgba(201,168,76,0.2)'}` }}>
-                                <p style={{ margin: 0, color: D.white, fontSize: '0.88em' }}>{n.message}</p>
-                                <p style={{ margin: '4px 0 0 0', color: D.muted2, fontSize: '0.76em' }}>{new Date(n.createdAt).toLocaleString()}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
+            
 
             {/* Invitations */}
             <div style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, padding: '20px 24px', border: `1px solid ${D.border}` }}>

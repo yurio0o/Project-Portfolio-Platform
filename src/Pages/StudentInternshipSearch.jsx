@@ -19,8 +19,11 @@ function StudentInternshipSearch({ user, setCurrentView }) {
     green: '#4CAF76', red: '#D94F4F',
     fontDisplay: "'Lora', Georgia, serif",
     fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
-    radius: '22px', radiusLg: '28px',
+    radius: '16px', radiusLg: '24px',
   };
+
+  // Hardcoded fallback image for companies without a logo
+  const defaultCompanyPic = "https://images.unsplash.com/photo-1560179707-f14e90ef3623?q=80&w=200&auto=format&fit=crop";
 
   useEffect(() => {
     loadInternships();
@@ -35,6 +38,8 @@ function StudentInternshipSearch({ user, setCurrentView }) {
       .map(internship => {
         const employer = allUsers.find(u => u.email === internship.employerEmail);
         let companyName = "Unknown Company";
+        let companyLogo = null;
+        
         if (employer) {
           companyName =
             employer.employerData?.companyName ||
@@ -42,8 +47,14 @@ function StudentInternshipSearch({ user, setCurrentView }) {
             employer.name ||
             employer.username ||
             "Unknown Company";
+            
+          companyLogo = 
+            employer.employerData?.logo || 
+            employer.profileData?.profilePic || 
+            employer.profilePic || 
+            null;
         }
-        return { ...internship, companyName };
+        return { ...internship, companyName, companyLogo };
       });
 
     setInternships(activeInternships);
@@ -144,15 +155,14 @@ function StudentInternshipSearch({ user, setCurrentView }) {
   );
 
   return (
-    <div style={{ padding: '40px 20px', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+    <div style={{ padding: '90px 20px 40px', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
+      <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
 
         {/* Header */}
-        <div style={{ marginBottom: '40px', textAlign: 'center' }}>
-          <div style={{ width: '44px', height: '2px', backgroundColor: D.gold, margin: '0 auto 14px' }} />
-          <h1 style={{ fontFamily: D.fontDisplay, color: D.white, marginBottom: '8px', fontSize: 'clamp(1.4rem, 2.5vw, 2rem)', fontWeight: 600 }}>Internship Opportunities</h1>
-          <p style={{ color: D.muted, fontSize: '0.88rem', margin: 0 }}>
-            Discover exciting internships posted by companies
+        <div style={{ marginBottom: '30px' }}>
+          <h1 style={{ fontFamily: D.fontBody, color: D.white, margin: '0 0 6px 0', fontSize: '1.8rem', fontWeight: 600 }}>Top job picks for you</h1>
+          <p style={{ color: D.muted, fontSize: '0.95rem', margin: 0 }}>
+            Based on your profile, preferences, and activity like applies, searches, and saves
           </p>
         </div>
 
@@ -193,7 +203,7 @@ function StudentInternshipSearch({ user, setCurrentView }) {
             />
           </div>
 
-          <div style={{ minWidth: '180px' }}>
+          <div style={{ minWidth: '160px' }}>
             <label style={labelStyle}>Duration</label>
             <select value={durationFilter} onChange={(e) => setDurationFilter(e.target.value)} style={selectStyle}>
               <option value="">Any Duration</option>
@@ -203,7 +213,7 @@ function StudentInternshipSearch({ user, setCurrentView }) {
             </select>
           </div>
 
-          <div style={{ minWidth: '180px' }}>
+          <div style={{ minWidth: '160px' }}>
             <label style={labelStyle}>Sort By</label>
             <select value={sortOption} onChange={(e) => setSortOption(e.target.value)} style={selectStyle}>
               <option value="newest">Newest First</option>
@@ -216,11 +226,11 @@ function StudentInternshipSearch({ user, setCurrentView }) {
           {filteredInternships.length} internship{filteredInternships.length !== 1 ? 's' : ''} found
         </div>
 
-        {/* Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '18px' }}>
+        {/* Full-width List Cards */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {filteredInternships.length === 0 ? (
-            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '60px', color: D.muted }}>
-              <h3 style={{ fontFamily: D.fontDisplay, color: D.white, marginBottom: '8px' }}>No internships found.</h3>
+            <div style={{ textAlign: 'center', padding: '60px', color: D.muted, backgroundColor: D.black2, borderRadius: D.radiusLg, border: `1px solid ${D.border}` }}>
+              <h3 style={{ fontFamily: D.fontBody, color: D.white, margin: '0 0 8px 0' }}>No internships found.</h3>
               <p style={{ margin: 0 }}>Try adjusting your filters.</p>
             </div>
           ) : filteredInternships.map((internship) => (
@@ -231,31 +241,68 @@ function StudentInternshipSearch({ user, setCurrentView }) {
                 backgroundColor: D.black2,
                 borderRadius: D.radiusLg,
                 padding: '24px',
-                boxShadow: '0 2px 12px rgba(0,0,0,0.2)',
                 border: `1px solid ${D.border}`,
                 cursor: 'pointer',
-                transition: 'all 0.3s ease',
+                transition: 'all 0.25s ease',
                 display: 'flex',
-                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '20px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(201,168,76,0.35)'; e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 12px 36px rgba(0,0,0,0.3)'; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.2)'; }}
+              onMouseEnter={e => { 
+                e.currentTarget.style.borderColor = D.gold; 
+                e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.06)'; 
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.3)';
+              }}
+              onMouseLeave={e => { 
+                e.currentTarget.style.borderColor = D.border; 
+                e.currentTarget.style.backgroundColor = D.black2; 
+                e.currentTarget.style.transform = 'none';
+                e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+              }}
             >
-              <div style={{ fontSize: '0.78rem', color: D.gold, fontWeight: 700, marginBottom: '6px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                {internship.companyName}
+              {/* Company Logo / Avatar */}
+              <div style={{ 
+                width: '64px', 
+                height: '64px', 
+                borderRadius: '50%', 
+                backgroundColor: D.black3, 
+                border: `1px solid ${D.border}`,
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                flexShrink: 0,
+                overflow: 'hidden'
+              }}>
+                <img 
+                  src={internship.companyLogo || defaultCompanyPic} 
+                  alt={internship.companyName} 
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                />
               </div>
-              <h3 style={{ margin: '0 0 12px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '1.15rem', fontWeight: 600 }}>{internship.title}</h3>
 
-              <div style={{ marginBottom: '16px', color: D.muted, fontSize: '0.85em', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <div>🕒 Duration: {internship.duration}</div>
-                <div>📅 Deadline: {internship.deadline}</div>
+              {/* Info Area */}
+              <div style={{ flex: 1 }}>
+                <h3 style={{ margin: '0 0 4px 0', fontFamily: D.fontBody, color: D.gold, fontSize: '1.2rem', fontWeight: 600 }}>
+                  {internship.title}
+                </h3>
+                <div style={{ fontSize: '0.95rem', color: D.white, fontWeight: 500, marginBottom: '8px' }}>
+                  {internship.companyName} <span style={{ color: D.muted }}>• Cairo (Hybrid)</span>
+                </div>
+                
+                <div style={{ color: D.muted, fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                  <span>Duration: {internship.duration}</span>
+                  <span style={{ color: D.border }}>|</span>
+                  <span>Deadline: {internship.deadline}</span>
+                  {internship.languages && (
+                    <>
+                      <span style={{ color: D.border }}>|</span>
+                      <span>{internship.languages}</span>
+                    </>
+                  )}
+                </div>
               </div>
-
-              <button
-                style={{ marginTop: 'auto', width: '100%', padding: '10px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, fontWeight: 700, fontFamily: D.fontBody, cursor: 'pointer', fontSize: '0.85rem' }}
-              >
-                View Details & Apply
-              </button>
             </div>
           ))}
         </div>
@@ -268,7 +315,7 @@ function StudentInternshipSearch({ user, setCurrentView }) {
 
             <div style={{ padding: '32px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.4rem', fontWeight: 700 }}>{selectedInternship.title}</h2>
+                <h2 style={{ margin: 0, fontFamily: D.fontBody, color: D.white, fontSize: '1.4rem', fontWeight: 700 }}>{selectedInternship.title}</h2>
                 <button
                   onClick={() => { setSelectedInternship(null); setCoverLetter(''); }}
                   style={{ fontSize: '22px', background: 'none', border: 'none', cursor: 'pointer', color: D.muted, lineHeight: 1, padding: '4px 8px' }}
@@ -277,8 +324,17 @@ function StudentInternshipSearch({ user, setCurrentView }) {
                 </button>
               </div>
 
-              <div style={{ color: D.gold, fontWeight: 700, marginBottom: '20px', fontSize: '0.85rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                {selectedInternship.companyName}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', marginTop: '12px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '50%', overflow: 'hidden', border: `1px solid ${D.border}` }}>
+                   <img 
+                      src={selectedInternship.companyLogo || defaultCompanyPic} 
+                      alt="Logo" 
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                   />
+                </div>
+                <div style={{ color: D.gold, fontWeight: 700, fontSize: '0.9rem', letterSpacing: '0.02em' }}>
+                  {selectedInternship.companyName}
+                </div>
               </div>
 
               <div style={{ marginBottom: '24px', lineHeight: '1.7', color: D.muted, fontSize: '0.9rem' }}>
@@ -288,12 +344,12 @@ function StudentInternshipSearch({ user, setCurrentView }) {
               </div>
 
               <div style={{ marginBottom: '16px' }}>
-                <h4 style={{ color: D.white, fontFamily: D.fontDisplay, marginBottom: '8px', fontWeight: 600 }}>Responsibilities</h4>
+                <h4 style={{ color: D.white, fontFamily: D.fontBody, marginBottom: '8px', fontWeight: 600 }}>Responsibilities</h4>
                 <p style={{ color: D.muted, lineHeight: '1.65', margin: 0, fontSize: '0.88rem' }}>{selectedInternship.responsibilities}</p>
               </div>
 
               <div style={{ marginBottom: '24px' }}>
-                <h4 style={{ color: D.white, fontFamily: D.fontDisplay, marginBottom: '8px', fontWeight: 600 }}>Required Skills</h4>
+                <h4 style={{ color: D.white, fontFamily: D.fontBody, marginBottom: '8px', fontWeight: 600 }}>Required Skills</h4>
                 <p style={{ color: D.muted, margin: 0, fontSize: '0.88rem' }}>{selectedInternship.skills}</p>
               </div>
 

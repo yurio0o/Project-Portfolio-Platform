@@ -195,8 +195,8 @@ function StudentProjects({ user, onBack, setCurrentView, setSelectedProject }) {
     };
 
     return (
-        <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody }}>
-            <div style={{ width: '100%', maxWidth: '680px' }}>
+       <div style={{ padding: '100px 40px 40px 100px', maxWidth: '100%', margin: '0', fontFamily: D.fontBody }}>
+            <div style={{ width: '100%', maxWidth: '1100px' }}>
 
                 {/* Header */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '30px' }}>
@@ -220,12 +220,14 @@ function StudentProjects({ user, onBack, setCurrentView, setSelectedProject }) {
                 )}
 
                 {/* Add project button */}
-                <button
-                    onClick={() => { setForm(emptyForm); setEditingProject(null); setIsFormOpen(true); setFormError(''); }}
-                    style={{ width: '100%', padding: '13px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.95rem', marginBottom: '24px' }}
-                >
-                    + Add New Project
-                </button>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px' }}>
+                    <button
+                        onClick={() => { setForm(emptyForm); setEditingProject(null); setIsFormOpen(true); setFormError(''); }}
+                        style={{ padding: '9px 20px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }}
+                    >
+                        + Add New Project
+                    </button>
+                </div>
 
                 {/* Project list */}
                 {projects.length === 0 ? (
@@ -235,31 +237,27 @@ function StudentProjects({ user, onBack, setCurrentView, setSelectedProject }) {
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         {projects.map(project => (
-                            <div key={project.id} style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, padding: '24px', border: `1px solid ${D.border}`, boxShadow: '0 2px 12px rgba(0,0,0,0.2)' }}>
+                           <div
+                                key={project.id}
+                                onClick={() => { 
+                                    if (setCurrentView && setSelectedProject) { 
+                                        // THIS IS THE FIX: Passing the full project object
+                                        setSelectedProject({ projectId: project.id, ownerEmail: user.email });
+setCurrentView('project-detail');
+                                    } 
+                                }}
+                                style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, padding: '24px', border: `1px solid ${D.border}`, boxShadow: '0 2px 12px rgba(0,0,0,0.2)', cursor: 'pointer', transition: 'all 0.2s ease' }}
+                                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 8px 24px rgba(0,0,0,0.4)'; e.currentTarget.style.backgroundColor = D.black3; }}
+                                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.2)'; e.currentTarget.style.backgroundColor = D.black2; }}
+                            >
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                                     <div style={{ flex: 1 }}>
                                         <h3 style={{ margin: '0 0 6px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '1.05rem', fontWeight: 600 }}>{project.title}</h3>
                                         <span style={{ fontSize: '0.75em', backgroundColor: 'rgba(201,168,76,0.12)', color: D.gold, padding: '3px 10px', borderRadius: '8px', fontWeight: 700 }}>{project.course}</span>
                                     </div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginLeft: '12px', flexShrink: 0 }}>
-                                        {setCurrentView && setSelectedProject && (
-                                            <button
-                                                onClick={() => { setSelectedProject({ projectId: project.id, ownerEmail: user.email }); setCurrentView('project-detail'); }}
-                                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, fontWeight: 600, fontSize: '0.85em', fontFamily: D.fontBody, transition: 'color 0.2s' }}
-                                                onMouseEnter={e => e.currentTarget.style.color = D.white}
-                                                onMouseLeave={e => e.currentTarget.style.color = D.muted}
-                                            >
-                                                Open →
-                                            </button>
-                                        )}
                                         <button
-                                            onClick={() => handleEdit(project)}
-                                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.gold, fontWeight: 600, fontSize: '0.85em', fontFamily: D.fontBody }}
-                                        >
-                                            Edit
-                                        </button>
-                                        <button
-                                            onClick={() => setConfirmDeleteId(project.id)}
+                                            onClick={e => { e.stopPropagation(); setConfirmDeleteId(project.id); }}
                                             style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.red, fontWeight: 600, fontSize: '0.85em', fontFamily: D.fontBody }}
                                         >
                                             Delete
@@ -267,61 +265,22 @@ function StudentProjects({ user, onBack, setCurrentView, setSelectedProject }) {
                                     </div>
                                 </div>
 
-                                {/* Visibility + portfolio toggles */}
-                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                                    <button
-                                        onClick={() => toggleVisibility(project.id)}
-                                        title="Toggle public/private visibility"
-                                        style={{ fontSize: '0.72em', padding: '4px 10px', borderRadius: '8px', border: `1px solid ${project.visibility === 'public' ? 'rgba(76,175,118,0.4)' : D.border}`, backgroundColor: project.visibility === 'public' ? 'rgba(76,175,118,0.1)' : D.black3, color: project.visibility === 'public' ? D.green : D.muted, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}
-                                    >
-                                        {project.visibility === 'public' ? '🌐 Public' : '🔒 Private'}
-                                    </button>
-                                    <button
-                                        onClick={() => togglePortfolio(project.id)}
-                                        title="Toggle portfolio showcase visibility"
-                                        style={{ fontSize: '0.72em', padding: '4px 10px', borderRadius: '8px', border: `1px solid ${project.showOnPortfolio !== false ? 'rgba(201,168,76,0.35)' : D.border}`, backgroundColor: project.showOnPortfolio !== false ? 'rgba(201,168,76,0.1)' : D.black3, color: project.showOnPortfolio !== false ? D.gold : D.muted, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}
-                                    >
-                                        {project.showOnPortfolio !== false ? '📌 On Portfolio' : '📌 Off Portfolio'}
-                                    </button>
-                                </div>
-
-                                {/* Project details */}
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '0.85em' }}>
-                                    {project.programmingLanguages && <span style={{ color: D.muted }}>🛠 {project.programmingLanguages}</span>}
-                                    {project.githubLink && <a href={project.githubLink} target="_blank" rel="noreferrer" style={{ color: D.gold, textDecoration: 'none' }}>🔗 GitHub</a>}
-                                    {project.reportLink && <a href={project.reportLink} target="_blank" rel="noreferrer" style={{ color: D.gold, textDecoration: 'none' }}>📄 Project Report</a>}
-                                    {project.demoVideoLink && <a href={project.demoVideoLink} target="_blank" rel="noreferrer" style={{ color: D.gold, textDecoration: 'none' }}>🎬 Demo Video</a>}
-
-                                    {/* Req 23: Thesis drafts section for Bachelor Projects only */}
+                               {/* Visibility + portfolio toggles */}
+                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
+                                    <span style={{ fontSize: '0.72em', padding: '3px 10px', borderRadius: '8px', border: `1px solid ${project.visibility === 'public' ? 'rgba(76,175,118,0.4)' : D.border}`, backgroundColor: project.visibility === 'public' ? 'rgba(76,175,118,0.1)' : D.black3, color: project.visibility === 'public' ? D.green : D.muted, fontWeight: 700 }}>
+                                        {project.visibility === 'public' ? 'Public' : 'Private'}
+                                    </span>
+                                    <span style={{ fontSize: '0.72em', padding: '3px 10px', borderRadius: '8px', border: `1px solid ${project.showOnPortfolio !== false ? 'rgba(201,168,76,0.35)' : D.border}`, backgroundColor: project.showOnPortfolio !== false ? 'rgba(201,168,76,0.1)' : D.black3, color: project.showOnPortfolio !== false ? D.gold : D.muted, fontWeight: 700 }}>
+                                        {project.showOnPortfolio !== false ? 'On Portfolio' : 'Off Portfolio'}
+                                    </span>
                                     {project.course === 'Bachelor Project' && (
-                                        <div style={{ marginTop: '10px', padding: '12px 14px', backgroundColor: D.black3, borderRadius: '14px', border: `1px dashed ${D.border}` }}>
-                                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                                <span style={{ fontWeight: 700, color: D.white, fontSize: '0.9em' }}>
-                                                    📄 Thesis Drafts ({(project.thesisDrafts || []).length})
-                                                </span>
-                                                <button
-                                                    onClick={() => setManagingDraftsFor(project.id)}
-                                                    style={{ fontSize: '0.78em', padding: '4px 10px', borderRadius: '8px', border: `1px solid rgba(201,168,76,0.4)`, backgroundColor: 'transparent', color: D.gold, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}
-                                                >
-                                                    Manage Drafts
-                                                </button>
-                                            </div>
-                                            {(project.thesisDrafts || []).length === 0 ? (
-                                                <p style={{ margin: 0, color: D.muted2, fontSize: '0.85em', fontStyle: 'italic' }}>No drafts uploaded yet.</p>
-                                            ) : (
-                                                (project.thesisDrafts || []).map(d => (
-                                                    <div key={d.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '3px 0', fontSize: '0.85em' }}>
-                                                        <span>{d.isFinal ? '⭐' : '📄'}</span>
-                                                        <span style={{ color: d.isFinal ? D.green : D.muted }}>{d.name}</span>
-                                                        {d.isFinal && <span style={{ fontSize: '0.78em', backgroundColor: 'rgba(76,175,118,0.12)', color: D.green, padding: '1px 6px', borderRadius: '4px', fontWeight: 700 }}>Final</span>}
-                                                        {!d.isVisible && !d.isFinal && <span style={{ fontSize: '0.78em', color: D.muted2 }}>(private)</span>}
-                                                    </div>
-                                                ))
-                                            )}
-                                        </div>
+                                        <span style={{ fontSize: '0.72em', padding: '3px 10px', borderRadius: '8px', border: `1px solid ${D.border}`, backgroundColor: D.black3, color: D.muted, fontWeight: 700 }}>
+                                            {(project.thesisDrafts || []).length} Draft{(project.thesisDrafts || []).length !== 1 ? 's' : ''}
+                                        </span>
                                     )}
-
-                                    <span style={{ color: D.muted2, fontSize: '0.82em', marginTop: '4px' }}>Created: {project.createdAt}</span>
+                                </div>
+                                <div style={{ marginTop: '10px' }}>
+                                    <span style={{ color: D.muted2, fontSize: '0.78em' }}>Created: {project.createdAt}</span>
                                 </div>
                             </div>
                         ))}

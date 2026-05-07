@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 function InstructorProfile({ user, onLogout, setCurrentView }) {
     const [profile, setProfile] = useState(() => {
@@ -12,23 +12,15 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
         };
     });
 
-   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
+    const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
 
-    const [newCourseInput, setNewCourseInput] = useState('');
-    const [isBrowseCoursesOpen, setIsBrowseCoursesOpen] = useState(false);
     const [courseSearchQuery, setCourseSearchQuery] = useState('');
     const [confirmUnlinkCourse, setConfirmUnlinkCourse] = useState(null);
 
-    // Edit modals
-    const [isEditBioOpen, setIsEditBioOpen] = useState(false);
-    const [isEditEducationOpen, setIsEditEducationOpen] = useState(false);
-    const [isEditResearchOpen, setIsEditResearchOpen] = useState(false);
+    // New Inline Edit State
+    const [editingField, setEditingField] = useState(null);
+    const [draftValue, setDraftValue] = useState('');
     const [isEditCoursesOpen, setIsEditCoursesOpen] = useState(false);
-
-    // Temp edit values
-    const [tempBio, setTempBio] = useState('');
-    const [tempEducation, setTempEducation] = useState('');
-    const [tempResearch, setTempResearch] = useState('');
 
     const [successMessage, setSuccessMessage] = useState('');
     const [notification, setNotification] = useState(() => {
@@ -41,12 +33,12 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
         return { message: `Admin rejected the following requests:\n${names}`, isError: true, autoDismiss: true };
     });
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (notification?.autoDismiss) {
             const t = setTimeout(() => setNotification(null), 5000);
             return () => clearTimeout(t);
         }
-    }, []);
+    }, [notification]);
 
     const allCourses = JSON.parse(localStorage.getItem('guc_courses')) || [];
     const courseRequests = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
@@ -59,7 +51,6 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
         ? `${currentUserData.firstName} ${currentUserData.lastName}`
         : displayEmail.split('@')[0].split('.').map(word => word ? word.charAt(0).toUpperCase() + word.slice(1) : '').join(' ');
     const displayName = `Dr. ${baseName}`;
-    const accentColor = '#0056b3';
 
     const D = {
         black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
@@ -112,231 +103,218 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
 
     const handleLogout = () => { if (onLogout) onLogout(); else window.location.reload(); };
 
-    const sectionCard = (title, content, onEdit) => (
-        <div style={{ backgroundColor: D.black2, borderRadius: D.radius, border: `1px solid ${D.border}`, padding: '20px 24px', marginBottom: '16px', boxShadow: '0 2px 12px rgba(0,0,0,0.2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: content ? '12px' : '0' }}>
-                <h3 style={{ margin: 0, fontSize: '1em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>{title}</h3>
-                <span onClick={onEdit} style={{ cursor: 'pointer', color: D.muted, padding: '4px', borderRadius: '6px', display: 'flex', alignItems: 'center' }}
-                    onMouseEnter={e => { e.currentTarget.style.backgroundColor = D.black3; e.currentTarget.style.color = D.gold; }}
-                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; e.currentTarget.style.color = D.muted; }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                    </svg>
-                </span>
-            </div>
-            {content}
-        </div>
-    );
+    const startEdit = (field, value) => { setEditingField(field); setDraftValue(value || ''); };
+    const cancelEdit = () => { setEditingField(null); setDraftValue(''); };
+    const saveField = () => {
+        const updated = { ...profile, [editingField]: draftValue };
+        setProfile(updated);
+        saveToStorage(updated);
+        setEditingField(null);
+        setDraftValue('');
+        showSuccess('Saved.');
+    };
 
-    const editModal = (title, onClose, onSave, children) => (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
-            <div style={{ backgroundColor: D.black2, padding: '30px', borderRadius: D.radiusLg, borderTop: `3px solid ${D.gold}`, width: '90%', maxWidth: '480px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box', border: `1px solid ${D.border}` }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                    <h3 style={{ margin: 0, color: D.white, fontFamily: D.fontBody }}>{title}</h3>
-                    <span onClick={onClose} style={{ cursor: 'pointer', fontSize: '1.5em', color: D.muted }}>&times;</span>
-                </div>
-                {children}
-                <div style={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-                    <button onClick={onClose} style={{ flex: 1, padding: '11px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 500, fontFamily: D.fontBody }}>Cancel</button>
-                    <button onClick={onSave} style={{ flex: 1, padding: '11px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Save</button>
-                </div>
-            </div>
-        </div>
+    const PencilIcon = () => (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+        </svg>
     );
 
     const inputStyle = { width: '100%', padding: '11px', borderRadius: D.radius, border: `1px solid ${D.border}`, backgroundColor: D.black3, color: D.white, fontFamily: D.fontBody, boxSizing: 'border-box', fontSize: '0.95em', outline: 'none' };
     const textareaStyle = { ...inputStyle, resize: 'vertical', minHeight: '100px' };
+    const rowStyle = { display: 'flex', alignItems: 'flex-start', gap: '20px', padding: '16px 0', borderBottom: `1px solid ${D.border}` };
+    const rowLabelStyle = { display: 'flex', alignItems: 'center', gap: '10px', width: '180px', flexShrink: 0, color: D.muted, fontSize: '0.88rem', fontWeight: 600 };
+    const pencilBtnStyle = { background: 'none', border: 'none', cursor: 'pointer', color: D.muted, padding: '4px 6px', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, lineHeight: 1, transition: 'color 0.15s' };
 
-    const navItems = [
-        { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>, label: 'My Profile', action: () => setCurrentView('profile'), active: true },
-        { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>, label: 'Notifications', action: () => setCurrentView('notifications') },
-        { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>, label: 'Search Instructors', action: () => setCurrentView('instructors') },
-        { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>, label: 'Search Projects', action: () => setCurrentView('projects') },
-        { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>, label: 'Internships', action: () => setCurrentView('manage-internships') },
-        { icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>, label: 'My Projects', action: () => setCurrentView('student-projects') },
-    ];
+    const saveCancelRow = () => (
+        <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
+            <button onClick={cancelEdit} style={{ padding: '6px 14px', borderRadius: D.radius, cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.82rem', fontWeight: 600, border: `1px solid ${D.border}`, backgroundColor: 'transparent', color: D.muted }}>Cancel</button>
+            <button onClick={saveField} style={{ padding: '6px 16px', borderRadius: D.radius, cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.82rem', fontWeight: 700, border: 'none', backgroundColor: D.gold, color: '#0C0C0C' }}>Save</button>
+        </div>
+    );
 
     return (
-        <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: D.black, fontFamily: D.fontBody }}>
+        <div style={{ backgroundColor: D.black, minHeight: '100vh', fontFamily: D.fontBody }}>
+            {/* ── BANNER ── */}
+            <div style={{ position: 'relative', width: '100%', height: '210px', backgroundColor: D.black2, borderBottom: `1px solid ${D.border}` }} />
 
-           {/* MAIN CONTENT */}
-            <div style={{ flex: 1, padding: '32px 40px', boxSizing: 'border-box', minWidth: 0 }}>
-
-                {/* HAMBURGER BUTTON */}
-                <div onClick={() => setIsSidebarOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginBottom: '24px', width: 'fit-content' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <div style={{ width: '20px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
-                        <div style={{ width: '20px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
-                        <div style={{ width: '20px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
+            {/* ── CONTENT ── */}
+            <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 40px 80px' }}>
+                
+                {/* ── PROFILE HEADER ROW ── */}
+                <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start' }}>
+                        <div style={{ position: 'relative', marginTop: '-44px' }}>
+                            <div
+                                style={{ position: 'relative', width: '88px', height: '88px', cursor: 'pointer', borderRadius: '18px', border: `3px solid ${D.black}` }}
+                                onClick={() => document.getElementById('avatarInputInstructor').click()}
+                                onMouseEnter={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '1'}
+                                onMouseLeave={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '0'}
+                            >
+                                {profile.profilePic ? (
+                                    <img src={profile.profilePic} alt="Avatar" style={{ width: '100%', height: '100%', borderRadius: '15px', objectFit: 'cover', display: 'block' }} />
+                                ) : (
+                                    <div style={{ width: '100%', height: '100%', borderRadius: '15px', backgroundColor: 'rgba(201,168,76,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
+                                        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </div>
+                                )}
+                                <div className="avatar-ov" style={{ position: 'absolute', inset: 0, borderRadius: '15px', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                </div>
+                                <input id="avatarInputInstructor" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
+                                    const file = e.target.files[0];
+                                    if (!file) return;
+                                    const reader = new FileReader();
+                                    reader.onloadend = () => {
+                                        const updatedProfile = { ...profile, profilePic: reader.result };
+                                        setProfile(updatedProfile);
+                                        saveToStorage(updatedProfile);
+                                    };
+                                    reader.readAsDataURL(file);
+                                }} />
+                            </div>
+                            {profile.profilePic && (
+                                <span onClick={removePic} style={{ display: 'block', marginTop: '5px', fontSize: '0.72rem', color: D.red, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}>
+                                    Remove
+                                </span>
+                            )}
+                        </div>
                     </div>
-                    <span style={{ fontSize: '0.9em', fontWeight: 700, color: D.white }}>Menu</span>
+                    <button onClick={handleLogout} style={{ marginTop: '16px', background: 'none', border: 'none', color: D.muted, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }} onMouseEnter={e => e.currentTarget.style.color = D.white} onMouseLeave={e => e.currentTarget.style.color = D.muted}>Log Out</button>
                 </div>
 
-                {/* Notifications */}
+                {/* ── NAME + EMAIL ── */}
+                <div style={{ marginTop: '18px' }}>
+                    <h1 style={{ margin: 0, fontFamily: D.fontDisplay, fontWeight: 700, fontSize: '1.75rem', color: D.white }}>
+                        {displayName}
+                    </h1>
+                    <p style={{ margin: '6px 0 0', color: D.muted, fontSize: '0.9rem' }}>{displayEmail}</p>
+                </div>
+
+                {/* Alerts */}
                 {successMessage && (
-                    <div style={{ backgroundColor: 'rgba(76,175,118,0.1)', border: `1px solid ${D.green}`, color: D.green, padding: '12px 16px', borderRadius: D.radius, marginBottom: '16px', fontWeight: 700 }}>
+                    <div style={{ marginTop: '16px', padding: '11px 16px', borderRadius: D.radius, backgroundColor: 'rgba(76,175,118,0.1)', border: '1px solid rgba(76,175,118,0.3)', color: D.green, fontWeight: 600, fontSize: '0.88rem' }}>
                         {successMessage}
                     </div>
                 )}
                 {notification && (
-                    <div style={{ backgroundColor: notification.isError ? 'rgba(217,79,79,0.1)' : 'rgba(201,168,76,0.1)', border: `1px solid ${notification.isError ? D.red : D.gold}`, color: notification.isError ? D.red : D.gold, padding: '12px 16px', borderRadius: D.radius, marginBottom: '16px', fontWeight: 700 }}>
+                    <div style={{ marginTop: '16px', padding: '11px 16px', borderRadius: D.radius, backgroundColor: notification.isError ? 'rgba(217,79,79,0.1)' : 'rgba(201,168,76,0.1)', border: `1px solid ${notification.isError ? 'rgba(217,79,79,0.3)' : 'rgba(201,168,76,0.3)'}`, color: notification.isError ? D.red : D.gold, fontWeight: 600, fontSize: '0.88rem' }}>
                         {notification.message.split('\n').map((line, i) => <div key={i}>{line}</div>)}
                     </div>
                 )}
 
-               {/* PROFILE HEADER CARD */}
-                <div style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, border: `1px solid ${D.border}`, marginBottom: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.3)', overflow: 'hidden' }}>
-                    {/* Cover */}
-                    <div style={{ height: '120px', background: `linear-gradient(135deg, rgba(201,168,76,0.25) 0%, rgba(201,168,76,0.05) 100%)`, borderBottom: `1px solid ${D.border}` }} />
+                <div style={{ height: '1px', backgroundColor: D.border, margin: '28px 0' }} />
 
-                    {/* Avatar & Text Container */}
-                    <div style={{ padding: '0 24px 20px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-
-                        {/* Photo Section */}
-                        <div style={{ marginTop: '-45px', position: 'relative', marginBottom: '12px' }}>
-                            <div
-                                style={{ width: '90px', height: '90px', borderRadius: '50%', border: `3px solid ${D.gold}`, cursor: 'pointer', overflow: 'hidden', backgroundColor: D.black3, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold, position: 'relative', boxShadow: '0 4px 16px rgba(0,0,0,0.4)' }}
-                                onClick={() => document.getElementById('avatarInputInstructor').click()}
-                            >
-                                {profile.profilePic ? (
-                                    <img src={profile.profilePic} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                ) : (
-                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                        <circle cx="12" cy="7" r="4"></circle>
-                                    </svg>
-                                )}
-                            </div>
-                            <input id="avatarInputInstructor" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
-                                const file = e.target.files[0];
-                                if (!file) return;
-                                const reader = new FileReader();
-                                reader.onloadend = () => {
-                                    const updatedProfile = { ...profile, profilePic: reader.result };
-                                    setProfile(updatedProfile);
-                                    saveToStorage(updatedProfile);
-                                };
-                                reader.readAsDataURL(file);
-                            }} />
-                        </div>
-
-                        {/* Name and Email Section */}
-                        <div>
-                            <h2 style={{ margin: '0 0 4px 0', color: D.white, fontSize: '1.4em', fontFamily: D.fontDisplay }}>{displayName}</h2>
-                            <p style={{ margin: '0 0 8px 0', color: D.muted, fontSize: '0.9em' }}>{displayEmail}</p>
-                            {profile.profilePic && (
-                                <span onClick={removePic} style={{ fontSize: '0.8em', color: D.red, cursor: 'pointer', textDecoration: 'underline' }}>Remove photo</span>
+                {/* ── ACADEMIC BACKGROUND ── */}
+                <section style={{ marginBottom: '32px' }}>
+                    <h3 style={{ margin: '0 0 4px', fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.1rem', color: D.white }}>Academic Background</h3>
+                    <div style={{ ...rowStyle, borderBottom: 'none' }}>
+                        <div style={rowLabelStyle}>Education</div>
+                        <div style={{ flex: 1 }}>
+                            {editingField === 'education' ? (
+                                <>
+                                    <input type="text" value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="e.g. Ph.D. in Computer Science" style={inputStyle} />
+                                    {saveCancelRow()}
+                                </>
+                            ) : (
+                                <span style={{ color: profile.education ? D.white : D.muted2, fontSize: '0.92rem' }}>{profile.education || 'Not specified'}</span>
                             )}
                         </div>
+                        {editingField !== 'education' && (
+                            <button onClick={() => startEdit('education', profile.education)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+                        )}
                     </div>
-                </div>
+                </section>
 
-                {/* LINKED COURSES CARD */}
-                {sectionCard(
-                    'Linked Courses',
-                    <div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-                            {profile.linkedCourses.filter(c => c).map(course => {
-                                const unlinkPending = myRequests.some(r => r.course === course && r.type === 'unlink' && r.status === 'pending');
-                                return (
-                                    <span key={course} style={{ backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 700, border: `1px solid rgba(201,168,76,0.3)`, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        {course}
-                                        {unlinkPending && <span style={{ fontSize: '0.75em', color: '#d97706', fontWeight: 700, backgroundColor: 'rgba(217,119,6,0.12)', border: '1px solid #d97706', borderRadius: '6px', padding: '2px 7px' }}>unlink pending</span>}
-                                    </span>
-                                );
-                            })}
-                            {myRequests.filter(r => r.type === 'link' && r.status === 'pending').map(r => (
-                                <span key={r.id} style={{ backgroundColor: 'rgba(245,158,11,0.08)', color: '#d97706', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 700, border: '1px dashed #d97706', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    {r.course} <span style={{ fontSize: '0.75em', fontWeight: 400 }}>(pending)</span>
-                                </span>
-                            ))}
+                <div style={{ height: '1px', backgroundColor: D.border, marginBottom: '28px' }} />
+
+                {/* ── ABOUT SECTION ── */}
+                <section style={{ marginBottom: '32px' }}>
+                    <h3 style={{ margin: '0 0 4px', fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.1rem', color: D.white }}>About</h3>
+
+                    {/* Biography */}
+                    <div style={rowStyle}>
+                        <div style={rowLabelStyle}>Biography</div>
+                        <div style={{ flex: 1 }}>
+                            {editingField === 'biography' ? (
+                                <>
+                                    <textarea value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="Enter your academic biography..." style={textareaStyle} />
+                                    {saveCancelRow()}
+                                </>
+                            ) : (
+                                <p style={{ margin: 0, color: profile.biography ? D.white : D.muted2, fontSize: '0.92rem', lineHeight: '1.6' }}>{profile.biography || 'Not specified'}</p>
+                            )}
                         </div>
-                    </div>,
-                    () => setIsEditCoursesOpen(true)
-                )}
+                        {editingField !== 'biography' && (
+                            <button onClick={() => startEdit('biography', profile.biography)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+                        )}
+                    </div>
 
-                {/* EDUCATIONAL BACKGROUND CARD */}
-                {sectionCard(
-                    'Educational Background',
-                    <p style={{ margin: 0, color: profile.education ? D.muted : D.muted2, lineHeight: '1.6' }}>{profile.education || 'Not specified'}</p>,
-                    () => { setTempEducation(profile.education); setIsEditEducationOpen(true); }
-                )}
+                    {/* Research Interests */}
+                    <div style={{ ...rowStyle, borderBottom: 'none' }}>
+                        <div style={rowLabelStyle}>Research Interests</div>
+                        <div style={{ flex: 1 }}>
+                            {editingField === 'researchInterests' ? (
+                                <>
+                                    <textarea value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="e.g. AI, Data Mining, Machine Learning..." style={textareaStyle} />
+                                    {saveCancelRow()}
+                                </>
+                            ) : (
+                                <p style={{ margin: 0, color: profile.researchInterests ? D.white : D.muted2, fontSize: '0.92rem', lineHeight: '1.6' }}>{profile.researchInterests || 'Not specified'}</p>
+                            )}
+                        </div>
+                        {editingField !== 'researchInterests' && (
+                            <button onClick={() => startEdit('researchInterests', profile.researchInterests)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+                        )}
+                    </div>
+                </section>
 
-                {/* BIOGRAPHY CARD */}
-                {sectionCard(
-                    'Biography',
-                    <p style={{ margin: 0, color: profile.biography ? D.muted : D.muted2, lineHeight: '1.6' }}>{profile.biography || 'Not specified'}</p>,
-                    () => { setTempBio(profile.biography); setIsEditBioOpen(true); }
-                )}
+                <div style={{ height: '1px', backgroundColor: D.border, marginBottom: '28px' }} />
 
-               {/* RESEARCH INTERESTS CARD */}
-                {sectionCard(
-                    'Research Interests',
-                    <p style={{ margin: 0, color: profile.researchInterests ? D.muted : D.muted2, lineHeight: '1.6' }}>{profile.researchInterests || 'Not specified'}</p>,
-                    () => { setTempResearch(profile.researchInterests); setIsEditResearchOpen(true); }
-                )}
+                {/* ── LINKED COURSES ── */}
+                <section style={{ marginBottom: '32px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                        <h3 style={{ margin: 0, fontFamily: D.fontDisplay, fontWeight: 600, fontSize: '1.1rem', color: D.white }}>Linked Courses</h3>
+                        <button onClick={() => setIsEditCoursesOpen(true)} style={pencilBtnStyle} onMouseEnter={e => e.currentTarget.style.color = D.gold} onMouseLeave={e => e.currentTarget.style.color = D.muted}><PencilIcon /></button>
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {profile.linkedCourses.filter(c => c).map(course => {
+                            const unlinkPending = myRequests.some(r => r.course === course && r.type === 'unlink' && r.status === 'pending');
+                            return (
+                                <span key={course} style={{ backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 700, border: `1px solid rgba(201,168,76,0.3)`, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    {course}
+                                    {unlinkPending && <span style={{ fontSize: '0.75em', color: '#d97706', fontWeight: 700, backgroundColor: 'rgba(217,119,6,0.12)', border: '1px solid #d97706', borderRadius: '6px', padding: '2px 7px' }}>unlink pending</span>}
+                                </span>
+                            );
+                        })}
+                        {myRequests.filter(r => r.type === 'link' && r.status === 'pending').map(r => (
+                            <span key={r.id} style={{ backgroundColor: 'rgba(245,158,11,0.08)', color: '#d97706', padding: '6px 14px', borderRadius: '20px', fontSize: '0.85em', fontWeight: 700, border: '1px dashed #d97706', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                {r.course} <span style={{ fontSize: '0.75em', fontWeight: 400 }}>(pending)</span>
+                            </span>
+                        ))}
+                    </div>
+                </section>
 
-                {/* REMOVE PROFILE DATA */}
-                <div style={{ marginTop: '40px', paddingTop: '24px', borderTop: `1px solid ${D.border}`, display: 'flex', justifyContent: 'center' }}>
+                {/* Danger zone */}
+                <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: `1px solid ${D.border}` }}>
                     <button
                         onClick={() => setIsConfirmDeleteOpen(true)}
-                        style={{ padding: '10px 20px', backgroundColor: 'transparent', color: D.red, border: `1px solid ${D.red}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontSize: '0.85em', fontFamily: D.fontBody, transition: 'all 0.2s' }}
-                        onMouseEnter={e => { e.target.style.backgroundColor = 'rgba(217,79,79,0.08)'; }}
-                        onMouseLeave={e => { e.target.style.backgroundColor = 'transparent'; }}
+                        style={{ padding: '10px 22px', backgroundColor: 'transparent', color: D.red, border: `1px solid ${D.red}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem', transition: '0.15s' }}
+                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(217,79,79,0.08)'}
+                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
                         Remove Profile Data
                     </button>
                 </div>
-
             </div>
 
-
-            {/* EDIT BIOGRAPHY MODAL */}
-            {isEditBioOpen && editModal(
-                'Edit Biography',
-                () => setIsEditBioOpen(false),
-                () => {
-                    const updated = { ...profile, biography: tempBio };
-                    setProfile(updated);
-                    saveToStorage(updated);
-                    setIsEditBioOpen(false);
-                    showSuccess('Biography updated!');
-                },
-                <textarea value={tempBio} onChange={e => setTempBio(e.target.value)} placeholder="Enter your academic biography..." style={textareaStyle} />
-            )}
-
-            {/* EDIT EDUCATION MODAL */}
-            {isEditEducationOpen && editModal(
-                'Edit Educational Background',
-                () => setIsEditEducationOpen(false),
-                () => {
-                    const updated = { ...profile, education: tempEducation };
-                    setProfile(updated);
-                    saveToStorage(updated);
-                    setIsEditEducationOpen(false);
-                    showSuccess('Educational background updated!');
-                },
-                <input type="text" value={tempEducation} onChange={e => setTempEducation(e.target.value)} placeholder="e.g. Ph.D. in Computer Science" style={inputStyle} />
-            )}
-
-            {/* EDIT RESEARCH MODAL */}
-            {isEditResearchOpen && editModal(
-                'Edit Research Interests',
-                () => setIsEditResearchOpen(false),
-                () => {
-                    const updated = { ...profile, researchInterests: tempResearch };
-                    setProfile(updated);
-                    saveToStorage(updated);
-                    setIsEditResearchOpen(false);
-                    showSuccess('Research interests updated!');
-                },
-                <textarea value={tempResearch} onChange={e => setTempResearch(e.target.value)} placeholder="e.g. AI, Data Mining, Machine Learning..." style={textareaStyle} />
-            )}
-
-            {/* EDIT COURSES MODAL */}
+            {/* ── EDIT COURSES MODAL ── */}
             {isEditCoursesOpen && (
-                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
+                <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
                     <div style={{ backgroundColor: D.black2, padding: '30px', borderRadius: D.radiusLg, borderTop: `3px solid ${D.gold}`, width: '90%', maxWidth: '500px', maxHeight: '85vh', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box', border: `1px solid ${D.border}` }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                             <h3 style={{ margin: 0, color: D.white, fontFamily: D.fontBody }}>Manage Linked Courses</h3>
@@ -423,9 +401,9 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
                 </div>
             )}
 
-            {/* UNLINK CONFIRM MODAL */}
+            {/* ── UNLINK CONFIRM MODAL ── */}
             {confirmUnlinkCourse && (
-                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200 }}>
+                <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200 }}>
                     <div style={{ backgroundColor: D.black2, padding: '30px', borderRadius: D.radiusLg, borderTop: `3px solid ${D.red}`, width: '90%', maxWidth: '380px', textAlign: 'center', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', border: `1px solid ${D.border}` }}>
                         <div style={{ width: '52px', height: '52px', borderRadius: '50%', backgroundColor: 'rgba(217,79,79,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.red, margin: '0 auto 16px' }}>
                             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
@@ -442,9 +420,9 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
                 </div>
             )}
 
-            {/* CONFIRM DELETE MODAL */}
+            {/* ── CONFIRM DELETE MODAL ── */}
             {isConfirmDeleteOpen && (
-                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200 }}>
+                <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1200 }}>
                     <div style={{ backgroundColor: D.black2, padding: '30px', borderRadius: D.radiusLg, borderTop: `3px solid ${D.red}`, width: '90%', maxWidth: '400px', textAlign: 'center', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', border: `1px solid ${D.border}` }}>
                         <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(217,79,79,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.red, margin: '0 auto 20px' }}>
                             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

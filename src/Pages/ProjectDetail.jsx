@@ -105,6 +105,31 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
     const [editingDraftFeedback, setEditingDraftFeedback] = useState(null);
     const [draftFeedbackDraft, setDraftFeedbackDraft]     = useState('');
 
+    // Project edit modal
+    const [isEditOpen, setIsEditOpen] = useState(false);
+    const [editForm, setEditForm]     = useState({});
+
+    const openEditModal = () => {
+        setEditForm({
+            title: project.title || '',
+            githubLink: project.githubLink || '',
+            reportLink: project.reportLink || '',
+            programmingLanguages: project.programmingLanguages || '',
+            demoVideoLink: project.demoVideoLink || '',
+            visibility: project.visibility || 'public',
+            showOnPortfolio: project.showOnPortfolio !== false,
+        });
+        setIsEditOpen(true);
+    };
+
+    const saveEditModal = () => {
+        if (!editForm.title.trim()) return;
+        const updated = { ...project, ...editForm };
+        saveProject(updated);
+        setIsEditOpen(false);
+        showSuccess('Project updated.');
+    };
+
     // ── Design tokens ──
     const D = {
         black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
@@ -387,7 +412,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
     return (
         <div style={{ padding: '40px 20px', maxWidth: '820px', margin: '0 auto', fontFamily: D.fontBody }}>
 
-            {/* Header */}
+           {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '6px' }}>
                 <button
                     onClick={onBack}
@@ -399,8 +424,21 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                     Back
                 </button>
                 <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>{project.title}</h2>
+                {isCreator && (
+                    <button
+                        onClick={openEditModal}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, padding: '4px', display: 'flex', alignItems: 'center', borderRadius: '6px', transition: 'color 0.2s', flexShrink: 0 }}
+                        onMouseEnter={e => e.currentTarget.style.color = D.gold}
+                        onMouseLeave={e => e.currentTarget.style.color = D.muted}
+                        title="Edit project"
+                    >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </button>
+                )}
             </div>
-
             <div style={{ marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '0.78em', backgroundColor: 'rgba(201,168,76,0.12)', color: D.gold, padding: '3px 10px', borderRadius: '10px', fontWeight: 700 }}>{project.course}</span>
                 {displayRating ? (
@@ -645,15 +683,16 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                 </div>
             )}
 
-            {/* ════ TASKS ════ */}
-            {activeTab === 'tasks' && (
-                <div>
-                    {isCreator && (
-                        <button onClick={openCreateTask} style={{ width: '100%', padding: '13px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.95em', marginBottom: '18px' }}>
-                            + Add New Task
-                        </button>
-                    )}
-
+           {/* ════ TASKS ════ */}
+            {activeTab === 'tasks' && (
+                <div>
+                    {isCreator && (
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '18px' }}>
+                            <button onClick={openCreateTask} style={{ padding: '9px 20px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }}>
+                                + Add New Task
+                            </button>
+                        </div>
+                    )}
                     {sorted.length === 0
                         ? <div style={{ textAlign: 'center', padding: '60px 20px', color: D.muted2, ...card, fontStyle: 'italic' }}><p style={{ margin: 0 }}>No tasks yet.{isCreator ? ' Add one above.' : ''}</p></div>
                         : (
@@ -894,7 +933,50 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                     )}
                 </div>
             )}
-        </div>
+      
+
+        {/* ── Edit Project Modal ── */}
+        {isEditOpen && (
+            <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, padding: '30px', borderRadius: D.radiusLg, width: '90%', maxWidth: '500px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box' }}>
+                    <h3 style={{ margin: '0 0 20px 0', fontFamily: D.fontDisplay, color: D.white, fontWeight: 700 }}>Edit Project</h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Project Title *</label>
+                            <input type="text" value={editForm.title} onChange={e => setEditForm({ ...editForm, title: e.target.value })} style={inputStyle} />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Programming Languages</label>
+                            <input type="text" value={editForm.programmingLanguages} onChange={e => setEditForm({ ...editForm, programmingLanguages: e.target.value })} placeholder="e.g. Python, React" style={inputStyle} />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>GitHub Link</label>
+                            <input type="text" value={editForm.githubLink} onChange={e => setEditForm({ ...editForm, githubLink: e.target.value })} placeholder="https://github.com/..." style={inputStyle} />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Demo Video Link</label>
+                            <input type="text" value={editForm.demoVideoLink} onChange={e => setEditForm({ ...editForm, demoVideoLink: e.target.value })} placeholder="https://youtube.com/..." style={inputStyle} />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Project Report Link</label>
+                            <input type="text" value={editForm.reportLink} onChange={e => setEditForm({ ...editForm, reportLink: e.target.value })} placeholder="https://drive.google.com/..." style={inputStyle} />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, letterSpacing: '0.05em', textTransform: 'uppercase' }}>Visibility</label>
+                            <select value={editForm.visibility} onChange={e => setEditForm({ ...editForm, visibility: e.target.value })} style={{ ...inputStyle, cursor: 'pointer', appearance: 'none' }}>
+                                <option value="public">Public — visible to everyone</option>
+                                <option value="private">Private — only visible to you</option>
+                            </select>
+                        </div>
+                        <div style={{ display: 'flex', gap: '10px', marginTop: '6px' }}>
+                            <button onClick={() => setIsEditOpen(false)} style={{ flex: 1, padding: '12px', backgroundColor: 'transparent', color: D.white, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 500, fontFamily: D.fontBody, fontSize: '0.88rem' }}>Cancel</button>
+                            <button onClick={saveEditModal} style={{ flex: 1, padding: '12px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}>Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        )}
+    </div>
     );
 }
 

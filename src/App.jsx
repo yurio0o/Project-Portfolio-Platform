@@ -25,6 +25,7 @@ import EmployerNotificationsPage from './Pages/EmployerNotificationsPage';
 import StudentInternshipSearch from './Pages/StudentInternshipSearch';
 import HomeInstructor from './Pages/HomeInstructor';
 import Settings from './Pages/Settings';
+import Notifications from './Pages/Notifications';
 
 const PUBLIC_VIEWS = ['home', 'login', 'register', 'forgotPassword'];
 
@@ -129,12 +130,19 @@ function App() {
           />
         )}
 
-        {(currentView === 'my-invitations' || currentView === 'notifications') && user && (
+        {currentView === 'my-invitations' && user && (
           <MyInvitations
             user={user}
             onBack={() => setCurrentView('profile')}
             setCurrentView={setCurrentView}
             setSelectedProject={setSelectedProject}
+          />
+        )}
+
+        {currentView === 'notifications' && user && (
+          <Notifications
+            user={user}
+            onBack={() => setCurrentView('profile')}
           />
         )}
 
