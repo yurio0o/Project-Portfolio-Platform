@@ -105,22 +105,6 @@ function EmployerSidebar({ setCurrentView, currentView, handleLogout, user, ligh
           <span onClick={() => setIsSidebarOpen(false)} style={{ cursor: 'pointer', fontSize: '1.4em', color: D.muted, lineHeight: 1 }}>&times;</span>
         </div>
 
-        {/* Post Internship CTA */}
-        <div style={{ padding: '0 16px 16px 16px', borderBottom: `1px solid ${D.border}`, marginBottom: '8px' }}>
-          <button
-            onClick={() => { setCurrentView('create-internship'); setIsSidebarOpen(false); }}
-            style={{ width: '100%', padding: '10px 14px', backgroundColor: D.gold, color: lightMode ? '#FFFFFF' : '#0C0C0C', border: 'none', borderRadius: '10px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: `0 4px 14px ${lightMode ? 'rgba(166,124,30,0.2)' : 'rgba(201,168,76,0.25)'}`, transition: 'opacity 0.15s' }}
-            onMouseEnter={e => e.currentTarget.style.opacity = '0.88'}
-            onMouseLeave={e => e.currentTarget.style.opacity = '1'}
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            Post Internship
-          </button>
-        </div>
-
         {/* Nav Items */}
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {navItems.map((item, i) => {
