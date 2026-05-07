@@ -71,9 +71,9 @@ function UserList({ user, onBack }) {
                                         
                                         {/* Role badge */}
                                         <span style={{ fontSize: '0.8em', padding: '4px 10px', borderRadius: '12px', fontWeight: 700,
-                                            backgroundColor: u.role === 'Administrator' ? 'rgba(201,168,76,0.1)' : u.role === 'Employer' ? 'rgba(76,175,118,0.1)' : 'rgba(201,168,76,0.07)',
-                                            color: u.role === 'Administrator' ? D.gold : u.role === 'Employer' ? D.green : D.muted
-                                        }}>
+    backgroundColor: 'rgba(201,168,76,0.1)',
+    color: D.gold
+}}>
                                             {u.role}
                                         </span>
 

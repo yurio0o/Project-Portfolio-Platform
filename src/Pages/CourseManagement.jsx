@@ -126,7 +126,7 @@ function CourseManagement({ user, onBack }) {
                 <div style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, border: `1px solid ${D.border}`, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.3)' }}>
 
                     {/* Table Header */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', padding: '12px 20px', backgroundColor: D.black3, borderBottom: `1px solid ${D.border}` }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 2fr', padding: '12px 20px', backgroundColor: D.black3, borderBottom: `1px solid ${D.border}` }}>
                         <span style={{ fontWeight: 700, color: D.muted, fontSize: '0.78em', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Course Name</span>
                         <span style={{ fontWeight: 700, color: D.muted, fontSize: '0.78em', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Course Code</span>
                         <span style={{ fontWeight: 700, color: D.muted, fontSize: '0.78em', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: 'right' }}>Actions</span>
@@ -139,16 +139,17 @@ function CourseManagement({ user, onBack }) {
                         </div>
                     ) : (
                         courses.map((course, index) => (
-                            <div key={course.id} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', padding: '16px 20px', borderBottom: index < courses.length - 1 ? `1px solid ${D.border}` : 'none', alignItems: 'center' }}>
+                            <div key={course.id} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 2fr', padding: '16px 20px', borderBottom: index < courses.length - 1 ? `1px solid ${D.border}` : 'none', alignItems: 'center' }}>
                                 <span style={{ color: D.white, fontWeight: 500 }}>{course.name}</span>
-                                <span style={{ color: D.gold, fontWeight: 700, backgroundColor: 'rgba(201,168,76,0.1)', padding: '3px 10px', borderRadius: '8px', fontSize: '0.9em', display: 'inline-block', border: '1px solid rgba(201,168,76,0.25)' }}>{course.code}</span>
+                                <span style={{ color: D.gold, fontWeight: 700, backgroundColor: 'rgba(201,168,76,0.1)', padding: '3px 10px', borderRadius: '8px', fontSize: '0.9em', display: 'inline-block', border: '1px solid rgba(201,168,76,0.25)' ,width: '150px'}}>{course.code}</span>
                                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                    <button onClick={() => openEdit(course)} style={{ padding: '6px 14px', backgroundColor: 'transparent', color: D.gold, border: `1px solid ${D.gold}`, borderRadius: '6px', cursor: 'pointer', fontWeight: 700, fontSize: '0.82em', fontFamily: D.fontBody }}>
-                                        Edit
+                                   <button onClick={() => openEdit(course)} style={{ padding: '8px 24px', minWidth: '90px', backgroundColor: 'transparent', color: D.gold, border: `1px solid ${D.gold}`, borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: D.fontBody }}>
+                                    Edit
                                     </button>
-                                    <button onClick={() => setDeleteConfirm(course)} style={{ padding: '6px 14px', backgroundColor: 'transparent', color: D.red, border: `1px solid ${D.red}`, borderRadius: '6px', cursor: 'pointer', fontWeight: 700, fontSize: '0.82em', fontFamily: D.fontBody }}>
+
+                                    <button onClick={() => setDeleteConfirm(course)} style={{ padding: '8px 24px', minWidth: '90px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: "'Space Grotesk', sans-serif" }}>
                                         Delete
-                                    </button>
+                                        </button>
                                 </div>
                             </div>
                         ))

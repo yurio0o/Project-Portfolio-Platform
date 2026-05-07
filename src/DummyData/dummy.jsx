@@ -115,3 +115,153 @@ export const MOCK_PROJECTS = [
         tags: ['Blockchain', 'Security', 'SQL']
     }
 ];
+export const dummyUsers = [
+    {
+        email: "john.doe@student.guc.edu.eg",
+        password: "student123",
+        role: "Student",
+        firstName: "John",
+        lastName: "Doe",
+        isActive: true
+    },
+    {
+        email: "sara.ahmed@student.guc.edu.eg",
+        password: "student123",
+        role: "Student",
+        firstName: "Sara",
+        lastName: "Ahmed",
+        isActive: true
+    },
+    {
+        email: "omar.hassan@student.guc.edu.eg",
+        password: "student123",
+        role: "Student",
+        firstName: "Omar",
+        lastName: "Hassan",
+        isActive: false
+    },
+    {
+        email: "dr.smith@guc.edu.eg",
+        password: "instructor123",
+        role: "Course Instructor",
+        firstName: "James",
+        lastName: "Smith",
+        isActive: true
+    },
+    {
+        email: "dr.youssef@guc.edu.eg",
+        password: "instructor123",
+        role: "Course Instructor",
+        firstName: "Youssef",
+        lastName: "Kamal",
+        isActive: true
+    },
+    {
+        email: "contact@techcorp.com",
+        password: "employer123",
+        role: "Employer",
+        companyName: "TechCorp Egypt",
+        isActive: true,
+        applicationStatus: "Approved"
+    },
+    {
+        email: "hr@startupx.com",
+        password: "employer123",
+        role: "Employer",
+        companyName: "StartupX",
+        isActive: true,
+        applicationStatus: "Pending"
+    },
+    {
+        email: "jobs@googleegypt.com",
+        password: "employer123",
+        role: "Employer",
+        companyName: "Google Egypt",
+        isActive: true,
+        applicationStatus: "Pending"
+    },
+    {
+        email: "newadmin@guc.edu.eg",
+        password: "admin123",
+        role: "Administrator",
+        firstName: "Admin",
+        lastName: "Two",
+        isActive: true
+    }
+];
+export const dummyCourseRequests = [
+    {
+        id: 1,
+        instructorEmail: "dr.smith@guc.edu.eg",
+        instructorName: "Dr. James Smith",
+        course: "CSEN101: Introduction to Computer Science",
+        type: "link",
+        status: "pending"
+    },
+    {
+        id: 2,
+        instructorEmail: "dr.youssef@guc.edu.eg",
+        instructorName: "Dr. Youssef Kamal",
+        course: "CSEN401: Computer Science 1",
+        type: "link",
+        status: "pending"
+    },
+    {
+        id: 3,
+        instructorEmail: "dr.smith@guc.edu.eg",
+        instructorName: "Dr. James Smith",
+        course: "CSEN603: Software Engineering",
+        type: "unlink",
+        status: "pending"
+    },
+    {
+        id: 4,
+        instructorEmail: "dr.youssef@guc.edu.eg",
+        instructorName: "Dr. Youssef Kamal",
+        course: "CSEN501: Advanced Databases",
+        type: "link",
+        status: "pending"
+    }
+];
+export const dummyCourses = [
+    {
+        id: 1,
+        name: "Introduction to Computer Science",
+        code: "CSEN101"
+    },
+    {
+        id: 2,
+        name: "Computer Science 1",
+        code: "CSEN401"
+    },
+    {
+        id: 3,
+        name: "Software Engineering",
+        code: "CSEN603"
+    },
+    {
+        id: 4,
+        name: "Advanced Databases",
+        code: "CSEN501"
+    },
+    {
+        id: 5,
+        name: "Operating Systems",
+        code: "CSEN502"
+    },
+    {
+        id: 6,
+        name: "Computer Networks",
+        code: "CSEN604"
+    },
+    {
+        id: 7,
+        name: "Introduction to Robotics",
+        code: "COMM1001"
+    },
+    {
+        id: 8,
+        name: "Algorithms and Data Structures",
+        code: "CSEN301"
+    }
+];

@@ -150,13 +150,17 @@ function InstructorSearch({ setCurrentView, setViewedInstructor, lightMode = fal
                   }}
                 >
                   {/* Avatar Left */}
-                  <div style={{ flexShrink: 0 }}>
-                    <img 
-                      src={data.profilePic || defaultAvatar} 
-                      alt="Profile" 
-                      style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover', border: `1px solid ${D.border}` }} 
-                    />
-                  </div>
+                  {/* Avatar Left */}
+<div style={{ flexShrink: 0, width: '56px', height: '56px', borderRadius: '50%', backgroundColor: 'rgba(201,168,76,0.1)', border: `1px solid rgba(201,168,76,0.25)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
+    {data.profilePic ? (
+        <img src={data.profilePic} alt="Profile" style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover' }} />
+    ) : (
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+    )}
+</div>
 
                   {/* Info Middle */}
                   <div style={{ flex: 1 }}>

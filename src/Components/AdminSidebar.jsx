@@ -10,18 +10,26 @@ function AdminSidebar({ setCurrentView, currentView, handleLogout, user }) {
     fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
   };
 
-  const pendingRequestsCount = (() => {
+  const unreadCount = (() => {
+    if (!user) return 0;
+    const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    return all.filter(n => n.role === 'Administrator' && !n.isRead).length;
+})();
+const pendingRequestsCount = (() => {
     const reqs = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
     const lastSeen = parseInt(localStorage.getItem('guc_course_requests_last_seen') || '0');
     return reqs.filter(r => r.status === 'pending' && r.id > lastSeen).length;
-  })();
+})();
 
   const navItems = [
     {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>,
       label: 'Dashboard', view: 'profile',
     },
-    
+    {
+    icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>,
+    label: 'Notifications', view: 'notifications', badge: unreadCount,
+    },
      {
     icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>,
     label: 'All Users', view: 'user-list',
@@ -70,11 +78,11 @@ function AdminSidebar({ setCurrentView, currentView, handleLogout, user }) {
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
           </div>
-          {pendingRequestsCount > 0 && (
-            <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '16px', height: '16px', fontSize: '0.6em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
-              {pendingRequestsCount > 9 ? '9+' : pendingRequestsCount}
-            </span>
-          )}
+          {unreadCount > 0 && (
+    <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '16px', height: '16px', fontSize: '0.6em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
+        {unreadCount > 9 ? '9+' : unreadCount}
+    </span>
+)}
         </div>
         <span style={{ fontSize: '0.85em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>Menu</span>
       </div>

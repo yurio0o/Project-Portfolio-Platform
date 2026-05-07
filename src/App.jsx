@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import Navbar from './Components/Navbar';
 import Home from './Pages/Home';
@@ -26,6 +26,12 @@ import StudentInternshipSearch from './Pages/StudentInternshipSearch';
 import HomeInstructor from './Pages/HomeInstructor';
 import Settings from './Pages/Settings';
 import Notifications from './Pages/Notifications';
+import CourseRequests from './Pages/AdminCourseRequests';
+import UserList from './Pages/AdminUserList';
+import EmployerApplications from './Pages/EmployerApplications';
+import CreateAdmin from './Pages/CreateAdmin';
+import { dummyUsers, dummyCourseRequests, dummyCourses } from './DummyData/dummy';
+
 
 const PUBLIC_VIEWS = ['home', 'login', 'register', 'forgotPassword'];
 
@@ -55,6 +61,22 @@ function App() {
   };
 
   const showSidebar = user && !PUBLIC_VIEWS.includes(currentView);
+  useEffect(() => {
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    if (existingUsers.length === 0) {
+        localStorage.setItem('guc_users', JSON.stringify(dummyUsers));
+    }
+
+    const existingRequests = JSON.parse(localStorage.getItem('guc_course_requests')) || [];
+    if (existingRequests.length === 0) {
+        localStorage.setItem('guc_course_requests', JSON.stringify(dummyCourseRequests));
+    }
+
+    const existingCourses = JSON.parse(localStorage.getItem('guc_courses')) || [];
+    if (existingCourses.length === 0) {
+        localStorage.setItem('guc_courses', JSON.stringify(dummyCourses));
+    }
+}, []);
 
   return (
     <div style={{ backgroundColor: (user?.role === 'Employer' && employerLightMode) ? '#F7F4ED' : '#0C0C0C', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
@@ -170,6 +192,30 @@ function App() {
             {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} lightMode={employerLightMode} />}
           </>
         )}
+        {currentView === 'course-requests' && user && user.role === 'Administrator' && (
+    <CourseRequests
+        user={user}
+        onBack={() => setCurrentView('profile')}
+    />
+)}
+{currentView === 'user-list' && user && user.role === 'Administrator' && (
+    <UserList
+        user={user}
+        onBack={() => setCurrentView('profile')}
+    />
+)}
+{currentView === 'employer-applications' && user && user.role === 'Administrator' && (
+    <EmployerApplications
+        user={user}
+        onBack={() => setCurrentView('profile')}
+    />
+)}
+{currentView === 'create-admin' && user && user.role === 'Administrator' && (
+    <CreateAdmin
+        user={user}
+        onBack={() => setCurrentView('profile')}
+    />
+)}
       </main>
     </div>
   );
