@@ -107,7 +107,7 @@ function CourseManagement({ user, onBack }) {
 
     return (
         <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
-            <div style={{ width: '100%', maxWidth: '700px' }}>
+            <div style={{ width: '100%', maxWidth: '1100px' }}>
 
                 {/* Header */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '30px' }}>
