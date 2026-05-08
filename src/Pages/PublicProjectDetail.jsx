@@ -516,7 +516,7 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
           )}
 
           {/* Admin deactivate toggle — req 64, silent */}
-          {isAdmin && !project.isMock && (
+          {isAdmin &&  (
             <div style={card}>
               <div style={{ marginBottom: '8px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Admin Controls</div>
               <button

@@ -35,7 +35,7 @@ import EmployerApplications from './Pages/EmployerApplications';
 import CreateAdmin from './Pages/CreateAdmin';
 import AdminFlaggedProjects from './Pages/AdminFlaggedProjects';
 import AdminAppeals from './Pages/AdminAppeals';
-import { dummyUsers, dummyCourseRequests, dummyCourses, dummyNotifications } from './DummyData/dummy';
+import { dummyUsers, dummyCourseRequests, dummyCourses, dummyNotifications, dummyStudentsWithProjects } from './DummyData/dummy';
 
 const PUBLIC_VIEWS = ['home', 'login', 'register', 'forgotPassword'];
 
@@ -87,6 +87,21 @@ function App() {
     if (existingNotifications.length === 0) {
         localStorage.setItem('guc_notifications', JSON.stringify(dummyNotifications));
     }
+    // Seed students with projects - merge with existing users
+const existingUsersForProjects = JSON.parse(localStorage.getItem('guc_users')) || [];
+const hasStudentsWithProjects = existingUsersForProjects.some(u => 
+    u.role === 'Student' && u.projects && u.projects.length > 0
+);
+if (!hasStudentsWithProjects) {
+    const merged = existingUsersForProjects.map(u => {
+        const match = dummyStudentsWithProjects.find(s => s.email === u.email);
+        return match ? { ...u, ...match } : u;
+    });
+    const newStudents = dummyStudentsWithProjects.filter(s => 
+        !existingUsersForProjects.some(u => u.email === s.email)
+    );
+    localStorage.setItem('guc_users', JSON.stringify([...merged, ...newStudents]));
+}
   }, []);
 
   return (

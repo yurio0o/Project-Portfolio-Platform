@@ -466,3 +466,130 @@ export const dummyNotifications = [
         date: '2026-05-02'
     },
 ];
+export const dummyStudentsWithProjects = [
+    {
+        email: "omar.tarek@student.guc.edu.eg",
+        password: "student123",
+        role: "Student",
+        firstName: "Omar",
+        lastName: "Tarek",
+        isActive: true,
+        projects: [
+            {
+                id: 1001,
+                title: "AI Traffic Optimizer",
+                course: "Bachelor Project",
+                description: "A machine learning model that optimizes traffic light timings based on real-time camera feeds.",
+                programmingLanguages: "Python, TensorFlow",
+                visibility: "public",
+                createdAt: "2026-04-01",
+                flagged: true,
+                flagReason: "Contains plagiarized content from external sources without proper citation.",
+                flaggedBy: "dr.smith@guc.edu.eg",
+                flaggedByName: "Dr. James Smith",
+                flaggedAt: "2026-05-01T10:00:00.000Z",
+                isDeactivated: true,
+                appeal: null,
+                collaborators: [],
+                invitations: [],
+                tasks: [],
+                ratings: [],
+                instructorFeedback: [],
+                thesisDrafts: [],
+                showOnPortfolio: true
+            }
+        ]
+    },
+    {
+        email: "maya.elnaggar@student.guc.edu.eg",
+        password: "student123",
+        role: "Student",
+        firstName: "Maya",
+        lastName: "Elnaggar",
+        isActive: true,
+        projects: [
+            {
+                id: 1002,
+                title: "Smart Health Monitor",
+                course: "Bachelor Project",
+                description: "A wearable IoT device that tracks vital signs and alerts emergency services.",
+                programmingLanguages: "C++, Arduino",
+                visibility: "public",
+                createdAt: "2026-04-05",
+                flagged: true,
+                flagReason: "Inappropriate content detected in the project description.",
+                flaggedBy: "dr.youssef@guc.edu.eg",
+                flaggedByName: "Dr. Youssef Kamal",
+                flaggedAt: "2026-05-02T14:00:00.000Z",
+                isDeactivated: true,
+                appeal: {
+                    message: "I believe my project was flagged incorrectly. The content in my description is purely academic and references published research papers. I kindly request a review of this decision.",
+                    submittedAt: "2026-05-03T09:00:00.000Z",
+                    status: "Pending"
+                },
+                collaborators: [],
+                invitations: [],
+                tasks: [],
+                ratings: [],
+                instructorFeedback: [],
+                thesisDrafts: [],
+                showOnPortfolio: true
+            },
+            {
+                id: 1003,
+                title: "Eco-Friendly Smart City",
+                course: "CSEN603: Software Engineering",
+                description: "A simulation dashboard for managing renewable energy grids.",
+                programmingLanguages: "React, Node.js",
+                visibility: "public",
+                createdAt: "2026-03-20",
+                flagged: false,
+                isDeactivated: false,
+                collaborators: [],
+                invitations: [],
+                tasks: [],
+                ratings: [],
+                instructorFeedback: [],
+                thesisDrafts: [],
+                showOnPortfolio: true
+            }
+        ]
+    },
+    {
+        email: "karim.hassan@student.guc.edu.eg",
+        password: "student123",
+        role: "Student",
+        firstName: "Karim",
+        lastName: "Hassan",
+        isActive: true,
+        projects: [
+            {
+                id: 1004,
+                title: "Crypto-Secure Voting System",
+                course: "CSEN501: Advanced Databases",
+                description: "A blockchain-based voting application ensuring tamper-proof elections.",
+                programmingLanguages: "Solidity, React",
+                visibility: "public",
+                createdAt: "2026-03-15",
+                flagged: true,
+                flagReason: "Project contains unverified claims about security vulnerabilities in existing systems.",
+                flaggedBy: "admin.admin@guc.edu.eg",
+                flaggedByName: "Admin",
+                flaggedAt: "2026-05-04T11:00:00.000Z",
+                isDeactivated: true,
+                appeal: {
+                    message: "The security vulnerabilities I mentioned are publicly documented in CVE databases. I have added proper references to all claims. Please reconsider the flag.",
+                    submittedAt: "2026-05-05T08:00:00.000Z",
+                    status: "Pending"
+                },
+                collaborators: [],
+                invitations: [],
+                tasks: [],
+                ratings: [],
+                instructorFeedback: [],
+                thesisDrafts: [],
+                showOnPortfolio: true
+            }
+        ]
+    }
+];
