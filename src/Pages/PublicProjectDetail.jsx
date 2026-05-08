@@ -182,23 +182,25 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
       isDeactivated: true,
     };
     const updated = { ...project, ...updates };
-    persist(updated);
+    if (!project.isMock) {
+      persist(updated);
+      notifyStudent(
+        project.authorEmail,
+        `Your project "${project.title}" has been flagged. Reason: ${flagReason.trim()}`,
+        'Project Flagged'
+      );
+    }
     setProject(updated);
-    notifyStudent(
-      project.authorEmail,
-      `Your project "${project.title}" has been flagged. Reason: ${flagReason.trim()}`,
-      'Project Flagged'
-    );
     setFlagModalOpen(false);
     setFlagReason('');
     setFlagError('');
-    showSuccess('Project flagged and deactivated. Student has been notified.');
+    showSuccess('Project flagged and deactivated.' + (!project.isMock ? ' Student has been notified.' : ''));
   };
 
   const handleAdminToggleDeactivate = () => {
     const next = !project.isDeactivated;
     const updated = { ...project, isDeactivated: next };
-    persist(updated);
+    if (!project.isMock) persist(updated);
     setProject(updated);
     showSuccess(next ? 'Project deactivated.' : 'Project activated.');
   };
@@ -248,7 +250,7 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
   const isMember           = isCreator || isCollaborator;
   const isAssignedInstructor = user?.role === 'Course Instructor' &&
     (project.collaborators || []).some(c => c.email === myEmail && c.role === 'Course Instructor');
-  const canFlag = !project.isMock && !project.flagged && (isAssignedInstructor || isAdmin);
+  const canFlag = !project.flagged && (isAssignedInstructor || isAdmin);
 
   const displayRating = project.avgRating != null
     ? { avg: project.avgRating, count: project.ratingCount }
