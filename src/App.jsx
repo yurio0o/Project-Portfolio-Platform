@@ -27,12 +27,13 @@ import StudentInternshipSearch from './Pages/StudentInternshipSearch';
 import HomeInstructor from './Pages/HomeInstructor';
 import Settings from './Pages/Settings';
 import Notifications from './Pages/Notifications';
+import Portfolios from './Pages/Portfolios';
+import PublicPortfolio from './Pages/PublicPortfolio';
 import CourseRequests from './Pages/AdminCourseRequests';
 import UserList from './Pages/AdminUserList';
 import EmployerApplications from './Pages/EmployerApplications';
 import CreateAdmin from './Pages/CreateAdmin';
 import { dummyUsers, dummyCourseRequests, dummyCourses, dummyNotifications } from './DummyData/dummy';
-
 
 const PUBLIC_VIEWS = ['home', 'login', 'register', 'forgotPassword'];
 
@@ -42,6 +43,7 @@ function App() {
   const [viewedInstructor, setViewedInstructor] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
   const [searchSelectedProject, setSearchSelectedProject] = useState(null);
+  const [selectedPortfolio, setSelectedPortfolio] = useState(null);
   const [employerLightMode, setEmployerLightMode] = useState(
     () => localStorage.getItem('guc_employer_theme') === 'light'
   );
@@ -63,6 +65,7 @@ function App() {
   };
 
   const showSidebar = user && !PUBLIC_VIEWS.includes(currentView);
+  
   useEffect(() => {
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     if (existingUsers.length === 0) {
@@ -79,10 +82,10 @@ function App() {
         localStorage.setItem('guc_courses', JSON.stringify(dummyCourses));
     }
     const existingNotifications = JSON.parse(localStorage.getItem('guc_notifications')) || [];
-if (existingNotifications.length === 0) {
-    localStorage.setItem('guc_notifications', JSON.stringify(dummyNotifications));
-}
-}, []);
+    if (existingNotifications.length === 0) {
+        localStorage.setItem('guc_notifications', JSON.stringify(dummyNotifications));
+    }
+  }, []);
 
   return (
     <div style={{ backgroundColor: (user?.role === 'Employer' && employerLightMode) ? '#F7F4ED' : '#0C0C0C', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
@@ -164,9 +167,44 @@ if (existingNotifications.length === 0) {
             ownerEmail={selectedProject.ownerEmail}
             user={user}
             onBack={() => setCurrentView(selectedProject.ownerEmail === user.email ? 'student-projects' : 'my-invitations')}
+            setCurrentView={setCurrentView}
+            setSelectedPortfolio={setSelectedPortfolio}
+            setViewedInstructor={setViewedInstructor}
           />
         )}
 
+        {currentView === 'portfolios' && user && (
+          <Portfolios
+            user={user}
+            onBack={() => setCurrentView('profile')}
+            setCurrentView={setCurrentView}
+            setSelectedPortfolio={setSelectedPortfolio}
+          />
+        )}
+
+       {currentView === 'public-portfolio' && user && selectedPortfolio && (
+          <PublicPortfolio
+            ownerEmail={selectedPortfolio}
+            user={user}
+            onBack={() => setCurrentView('portfolios')}
+            setCurrentView={setCurrentView}
+            setSelectedProject={setSelectedProject}
+          />
+        )}
+
+        {currentView === 'public-portfolio-project' && user && selectedProject && (
+          <ProjectDetail
+            projectId={selectedProject.projectId}
+            ownerEmail={selectedProject.ownerEmail}
+            user={user}
+            readOnly={true}
+            onBack={() => setCurrentView('public-portfolio')}
+            setCurrentView={setCurrentView}
+            setSelectedPortfolio={setSelectedPortfolio}
+            setViewedInstructor={setViewedInstructor}
+          />
+        )}
+        
         {currentView === 'my-invitations' && user && (
           <MyInvitations
             user={user}
@@ -208,30 +246,22 @@ if (existingNotifications.length === 0) {
             {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} lightMode={employerLightMode} />}
           </>
         )}
+        
         {currentView === 'course-requests' && user && user.role === 'Administrator' && (
-    <CourseRequests
-        user={user}
-        onBack={() => setCurrentView('profile')}
-    />
-)}
-{currentView === 'user-list' && user && user.role === 'Administrator' && (
-    <UserList
-        user={user}
-        onBack={() => setCurrentView('profile')}
-    />
-)}
-{currentView === 'employer-applications' && user && user.role === 'Administrator' && (
-    <EmployerApplications
-        user={user}
-        onBack={() => setCurrentView('profile')}
-    />
-)}
-{currentView === 'create-admin' && user && user.role === 'Administrator' && (
-    <CreateAdmin
-        user={user}
-        onBack={() => setCurrentView('profile')}
-    />
-)}
+            <CourseRequests user={user} onBack={() => setCurrentView('profile')} />
+        )}
+        
+        {currentView === 'user-list' && user && user.role === 'Administrator' && (
+            <UserList user={user} onBack={() => setCurrentView('profile')} />
+        )}
+        
+        {currentView === 'employer-applications' && user && user.role === 'Administrator' && (
+            <EmployerApplications user={user} onBack={() => setCurrentView('profile')} />
+        )}
+        
+        {currentView === 'create-admin' && user && user.role === 'Administrator' && (
+            <CreateAdmin user={user} onBack={() => setCurrentView('profile')} />
+        )}
       </main>
     </div>
   );

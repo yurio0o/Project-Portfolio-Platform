@@ -73,7 +73,7 @@ function FeedbackBox({ label, value, isEditing, draft, setDraft, onEdit, onSave,
     );
 }
 
-function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
+function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, setCurrentView, setSelectedPortfolio, setViewedInstructor }) {
     const [project, setProject]         = useState(null);
     const [activeTab, setActiveTab]     = useState('overview');
     const [successMsg, setSuccessMsg]   = useState('');
@@ -204,15 +204,36 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
 
     const showSuccess = (msg) => { setSuccessMsg(msg); setTimeout(() => setSuccessMsg(''), 3000); };
 
-    const getUserName = (email) => {
+    const getUserProfileData = (email) => {
         const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-        const u = allUsers.find(u => u.email === email);
+        return allUsers.find(u => u.email === email) || null;
+    };
+
+    const getUserName = (email) => {
+        const u = getUserProfileData(email);
         if (!u) return email;
         if (u.firstName && u.lastName) {
             const base = `${u.firstName} ${u.lastName}`;
             return u.role === 'Course Instructor' ? `Dr. ${base}` : base;
         }
         return email;
+    };
+
+    const handleMemberClick = (email, role) => {
+        if (!setCurrentView) return;
+        const memberData = getUserProfileData(email);
+        
+        if (role === 'Course Instructor') {
+            if (setViewedInstructor) {
+                setViewedInstructor(memberData);
+                setCurrentView('public-instructor-profile');
+            }
+        } else {
+            if (setSelectedPortfolio) {
+                setSelectedPortfolio(email);
+                setCurrentView('public-portfolio');
+            }
+        }
     };
 
     if (!project) return (
@@ -424,7 +445,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                     Back
                 </button>
                 <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>{project.title}</h2>
-                {isCreator && (
+               {isCreator && !readOnly && (
                     <button
                         onClick={openEditModal}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, padding: '4px', display: 'flex', alignItems: 'center', borderRadius: '6px', transition: 'color 0.2s', flexShrink: 0 }}
@@ -597,26 +618,47 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                     <div style={card}>
                         <h3 style={{ margin: '0 0 16px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600 }}>Project Members</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                            <MemberRow name={getUserName(ownerEmail)} email={ownerEmail} badge="Creator" badgeColor={D.gold} />
+                            {/* Creator Row */}
+                            {(() => {
+                                const creatorData = getUserProfileData(ownerEmail);
+                                return (
+                                    <MemberRow 
+                                        name={getUserName(ownerEmail)} 
+                                        email={ownerEmail} 
+                                        badge="Creator" 
+                                        badgeColor={D.gold} 
+                                        avatar={creatorData?.profileData?.profilePic}
+                                        onClick={() => handleMemberClick(ownerEmail, 'Student')}
+                                    />
+                                );
+                            })()}
+
                             {project.collaborators.length === 0
                                 ? <p style={{ color: D.muted2, fontSize: '0.88em', textAlign: 'center', margin: '8px 0', fontStyle: 'italic' }}>No collaborators yet.</p>
-                                : project.collaborators.map(c => (
-                                    <MemberRow key={c.email} name={c.name} email={c.email}
-                                        badge={c.role}
-                                        badgeColor={c.role === 'Course Instructor' ? D.gold : D.green}
-                                        action={isCreator && c.role !== 'Course Instructor'
-                                            ? <button onClick={() => handleRemoveCollaborator(c.email)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '8px', border: `1px solid rgba(217,79,79,0.4)`, backgroundColor: 'transparent', color: D.red, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Remove</button>
-                                            : null}
-                                    />
-                                ))
+                                : project.collaborators.map(c => {
+                                    const cData = getUserProfileData(c.email);
+                                    return (
+                                        <MemberRow 
+                                            key={c.email} 
+                                            name={c.name} 
+                                            email={c.email}
+                                            badge={c.role}
+                                            badgeColor={c.role === 'Course Instructor' ? D.gold : D.green}
+                                            avatar={cData?.profileData?.profilePic}
+                                            onClick={() => handleMemberClick(c.email, c.role)}
+                                            action={isCreator && !readOnly && c.role !== 'Course Instructor'
+                                                ? <button onClick={() => handleRemoveCollaborator(c.email)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '8px', border: `1px solid rgba(217,79,79,0.4)`, backgroundColor: 'transparent', color: D.red, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Remove</button>
+                                                : null}
+                                        />
+                                    );
+                                })
                             }
                         </div>
                     </div>
 
-                    {isCreator && (
+                   {isCreator && !readOnly && (
                         <div style={card}>
-                            <h3 style={{ margin: '0 0 6px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600 }}>Invite People</h3>
-                            <p style={{ color: D.muted, fontSize: '0.85em', margin: '0 0 14px 0' }}>
+                            <h3 style={{ margin: '0 0 6px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600 }}>Invite People</h3><p style={{ color: D.muted, fontSize: '0.85em', margin: '0 0 14px 0' }}>
                                 {isBachelor ? 'Search for a course instructor linked to Bachelor Project.' : 'Search for students or instructors linked to this course.'}
                             </p>
                             <input type="text" placeholder="Search by name or email…" value={searchQuery} onChange={e => handleSearch(e.target.value)} style={{ ...inputStyle, marginBottom: '10px' }} />
@@ -649,10 +691,9 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                         </div>
                     )}
 
-                    {isCreator && (
+                   {isCreator && !readOnly && (
                         <div style={card}>
-                            <h3 style={{ margin: '0 0 16px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600 }}>Invitation Status</h3>
-                            {project.invitations.length === 0
+                            <h3 style={{ margin: '0 0 16px 0', fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600 }}>Invitation Status</h3>{project.invitations.length === 0
                                 ? <p style={{ color: D.muted2, fontSize: '0.88em', textAlign: 'center', fontStyle: 'italic' }}>No invitations sent yet.</p>
                                 : (
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -684,15 +725,15 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
             )}
 
            {/* ════ TASKS ════ */}
-            {activeTab === 'tasks' && (
-                <div>
-                    {isCreator && (
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '18px' }}>
-                            <button onClick={openCreateTask} style={{ padding: '9px 20px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }}>
-                                + Add New Task
-                            </button>
-                        </div>
-                    )}
+            {activeTab === 'tasks' && (
+                <div>
+                    {isCreator && !readOnly && (
+                        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '18px' }}>
+                            <button onClick={openCreateTask} style={{ padding: '9px 20px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }}>
+                                + Add New Task
+                            </button>
+                        </div>
+                    )}
                     {sorted.length === 0
                         ? <div style={{ textAlign: 'center', padding: '60px 20px', color: D.muted2, ...card, fontStyle: 'italic' }}><p style={{ margin: 0 }}>No tasks yet.{isCreator ? ' Add one above.' : ''}</p></div>
                         : (
@@ -727,7 +768,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
                                                           </select>
                                                         : <span style={{ fontSize: '0.78em', backgroundColor: sc.bg, color: sc.color, padding: '3px 10px', borderRadius: '8px', fontWeight: 700 }}>{task.status}</span>
                                                     }
-                                                    {isCreator && (
+                                                  {isCreator && !readOnly && (
                                                         <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
                                                             <button onClick={() => handleMoveTask(task.id, 'up')} disabled={idx === 0} style={{ padding: '3px 7px', border: `1px solid ${D.border}`, borderRadius: '6px', backgroundColor: D.black3, color: idx === 0 ? D.muted2 : D.muted, cursor: idx === 0 ? 'default' : 'pointer', fontSize: '0.8em', fontFamily: D.fontBody }}>↑</button>
                                                             <button onClick={() => handleMoveTask(task.id, 'down')} disabled={idx === sorted.length - 1} style={{ padding: '3px 7px', border: `1px solid ${D.border}`, borderRadius: '6px', backgroundColor: D.black3, color: idx === sorted.length - 1 ? D.muted2 : D.muted, cursor: idx === sorted.length - 1 ? 'default' : 'pointer', fontSize: '0.8em', fontFamily: D.fontBody }}>↓</button>
@@ -980,16 +1021,29 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack }) {
     );
 }
 
-function MemberRow({ name, email, badge, badgeColor, action }) {
+function MemberRow({ name, email, badge, badgeColor, action, avatar, onClick }) {
     return (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: '#1C1C1C', borderRadius: '14px', border: '1px solid #303030' }}>
-            <div>
-                <div style={{ fontWeight: 600, color: '#F9F6EE', fontSize: '0.9em' }}>{name}</div>
-                <div style={{ color: '#888070', fontSize: '0.8em' }}>{email}</div>
+        <div 
+            onClick={onClick}
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: '#1C1C1C', borderRadius: '14px', border: '1px solid #303030', cursor: onClick ? 'pointer' : 'default', transition: 'all 0.2s' }}
+            onMouseEnter={e => { if (onClick) { e.currentTarget.style.borderColor = badgeColor; e.currentTarget.style.backgroundColor = '#252525'; } }}
+            onMouseLeave={e => { if (onClick) { e.currentTarget.style.borderColor = '#303030'; e.currentTarget.style.backgroundColor = '#1C1C1C'; } }}
+        >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: `${badgeColor}15`, border: `1px solid ${badgeColor}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: badgeColor, flexShrink: 0, overflow: 'hidden' }}>
+                    {avatar
+                        ? <img src={avatar} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        : <span style={{ fontWeight: 700, fontSize: '1rem' }}>{name.charAt(0).toUpperCase()}</span>
+                    }
+                </div>
+                <div>
+                    <div style={{ fontWeight: 600, color: '#F9F6EE', fontSize: '0.9em' }}>{name}</div>
+                    <div style={{ color: '#888070', fontSize: '0.8em' }}>{email}</div>
+                </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '0.75em', backgroundColor: `${badgeColor}18`, color: badgeColor, padding: '3px 10px', borderRadius: '8px', fontWeight: 700 }}>{badge}</span>
-                {action}
+                {action && <div onClick={e => e.stopPropagation()}>{action}</div>}
             </div>
         </div>
     );
