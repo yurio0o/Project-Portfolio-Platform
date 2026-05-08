@@ -32,6 +32,8 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
 
   const D = getTheme(lightMode);
 
+  const isAdmin = user?.role === 'Administrator';
+
   const allPublicProjects = useMemo(() => {
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const realProjects = allUsers
@@ -39,7 +41,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
       .flatMap(u => {
         const authorName = u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email;
         return (u.projects || [])
-          .filter(p => p.visibility === 'public' && p.showOnPortfolio !== false && !p.flagged && !p.isDeactivated)
+          .filter(p => p.visibility === 'public' && p.showOnPortfolio !== false && (isAdmin || (!p.flagged && !p.isDeactivated)))
           .map(p => {
             const ratings = p.ratings || [];
             const avgRating = ratings.length
@@ -65,6 +67,8 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
               ratings,
               avgRating,
               ratingCount: ratings.length,
+              flagged: p.flagged || false,
+              isDeactivated: p.isDeactivated || false,
               isMock: false,
             };
           });
@@ -291,6 +295,8 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
 
 function ProjectCard({ project, D, lightMode, onClick }) {
   const [hovered, setHovered] = useState(false);
+  const isFlagged = project.flagged;
+  const isDeactivated = project.isDeactivated;
 
   return (
     <div
@@ -299,15 +305,32 @@ function ProjectCard({ project, D, lightMode, onClick }) {
       onMouseLeave={() => setHovered(false)}
       style={{
         background: hovered ? (lightMode ? 'rgba(166,124,30,0.03)' : 'rgba(201,168,76,0.03)') : D.black2,
-        border: `1px solid ${hovered ? D.gold : D.border}`,
+        border: `1px solid ${isFlagged ? 'rgba(217,79,79,0.4)' : hovered ? D.gold : D.border}`,
         borderRadius: D.radiusLg,
         padding: '22px 24px',
         cursor: 'pointer',
         transition: 'all 0.18s ease',
         transform: hovered ? 'translateY(-2px)' : 'none',
         boxShadow: hovered ? '0 4px 16px rgba(0,0,0,0.15)' : '0 1px 4px rgba(0,0,0,0.06)',
+        opacity: isDeactivated && !isFlagged ? 0.7 : 1,
       }}
     >
+      {/* Admin status badges */}
+      {(isFlagged || isDeactivated) && (
+        <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
+          {isFlagged && (
+            <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'rgba(217,79,79,0.1)', color: '#D94F4F', border: '1px solid rgba(217,79,79,0.3)', fontWeight: 700 }}>
+              🚩 Flagged
+            </span>
+          )}
+          {isDeactivated && (
+            <span style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'rgba(136,128,112,0.1)', color: '#888070', border: '1px solid rgba(136,128,112,0.3)', fontWeight: 700 }}>
+              Deactivated
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Row 1: avatar + author + course + instructor + date */}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '10px' }}>
         <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: D.black3, border: `1px solid ${D.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold, overflow: 'hidden', flexShrink: 0 }}>

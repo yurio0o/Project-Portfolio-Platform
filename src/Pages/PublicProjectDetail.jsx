@@ -250,7 +250,7 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
   const isMember           = isCreator || isCollaborator;
   const isAssignedInstructor = user?.role === 'Course Instructor' &&
     (project.collaborators || []).some(c => c.email === myEmail && c.role === 'Course Instructor');
-  const canFlag = !project.flagged && (isAssignedInstructor || isAdmin);
+  const canFlag = !project.flagged && (user?.role === 'Course Instructor' || isAdmin);
 
   const displayRating = project.avgRating != null
     ? { avg: project.avgRating, count: project.ratingCount }

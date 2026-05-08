@@ -323,7 +323,7 @@ setCurrentView('project-detail');
                                         {/* Appeal area */}
                                         {!project.appeal ? (
                                             <button
-                                                onClick={() => { setAppealingFor(project.id); setAppealText(''); setAppealError(''); }}
+                                                onClick={e => { e.stopPropagation(); setAppealingFor(project.id); setAppealText(''); setAppealError(''); }}
                                                 style={{ padding: '6px 14px', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.4)', borderRadius: '10px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.8em' }}
                                             >
                                                 Submit Appeal
