@@ -33,6 +33,8 @@ import CourseRequests from './Pages/AdminCourseRequests';
 import UserList from './Pages/AdminUserList';
 import EmployerApplications from './Pages/EmployerApplications';
 import CreateAdmin from './Pages/CreateAdmin';
+import AdminFlaggedProjects from './Pages/AdminFlaggedProjects';
+import AdminAppeals from './Pages/AdminAppeals';
 import { dummyUsers, dummyCourseRequests, dummyCourses, dummyNotifications } from './DummyData/dummy';
 
 const PUBLIC_VIEWS = ['home', 'login', 'register', 'forgotPassword'];
@@ -261,6 +263,14 @@ function App() {
         
         {currentView === 'create-admin' && user && user.role === 'Administrator' && (
             <CreateAdmin user={user} onBack={() => setCurrentView('profile')} />
+        )}
+
+        {currentView === 'admin-flagged-projects' && user && user.role === 'Administrator' && (
+            <AdminFlaggedProjects user={user} onBack={() => setCurrentView('profile')} />
+        )}
+
+        {currentView === 'admin-appeals' && user && user.role === 'Administrator' && (
+            <AdminAppeals user={user} onBack={() => setCurrentView('profile')} />
         )}
       </main>
     </div>

@@ -23,7 +23,7 @@ function PublicPortfolio({ ownerEmail, user, onBack, setCurrentView, setSelected
 
     const profile = owner.profileData || {};
     const name = owner.firstName && owner.lastName ? `${owner.firstName} ${owner.lastName}` : ownerEmail;
-    const publicProjects = (owner.projects || []).filter(p => p.visibility === 'public' && p.showOnPortfolio !== false);
+    const publicProjects = (owner.projects || []).filter(p => p.visibility === 'public' && p.showOnPortfolio !== false && !p.flagged && !p.isDeactivated);
 
     const isOwner = user?.email === ownerEmail;
 

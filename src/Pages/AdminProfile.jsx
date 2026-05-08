@@ -76,9 +76,30 @@ function AdminProfile({ user, onLogout, setCurrentView }) {
 
         {/* Action Cards */}
         <h4 style={{ margin: '0 0 16px 0', color: D.muted, fontSize: '0.78em', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Admin Statistics</h4>
-         
 
-          
+        {(() => {
+          const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+          const flaggedCount = allUsers.reduce((s, u) => s + (u.projects || []).filter(p => p.flagged).length, 0);
+          const pendingAppeals = allUsers.reduce((s, u) => s + (u.projects || []).filter(p => p.appeal?.status === 'Pending').length, 0);
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+              {actionCard(
+                () => setCurrentView('admin-flagged-projects'),
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>,
+                'Flagged Projects',
+                'Review and manage flagged student projects',
+                flaggedCount
+              )}
+              {actionCard(
+                () => setCurrentView('admin-appeals'),
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>,
+                'Student Appeals',
+                'Approve or reject student flag appeals',
+                pendingAppeals
+              )}
+            </div>
+          );
+        })()}
 
 
        

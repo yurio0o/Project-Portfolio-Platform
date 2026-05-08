@@ -7,6 +7,9 @@ function StudentProjects({ user, onBack, setCurrentView, setSelectedProject }) {
     const [confirmDeleteId, setConfirmDeleteId] = useState(null);
     const [successMessage, setSuccessMessage] = useState('');
     const [managingDraftsFor, setManagingDraftsFor] = useState(null);
+    const [appealingFor, setAppealingFor] = useState(null);
+    const [appealText, setAppealText] = useState('');
+    const [appealError, setAppealError] = useState('');
     const draftsFileRef = useRef(null);
 
     const emptyForm = {
@@ -183,6 +186,27 @@ function StudentProjects({ user, onBack, setCurrentView, setSelectedProject }) {
 
     const managingProject = projects.find(p => p.id === managingDraftsFor);
 
+    const handleSubmitAppeal = () => {
+        if (!appealText.trim()) { setAppealError('Appeal message is required.'); return; }
+        if (appealText.trim().length > 500) { setAppealError('Appeal must be 500 characters or fewer.'); return; }
+        const updated = projects.map(p =>
+            p.id !== appealingFor ? p : {
+                ...p,
+                appeal: {
+                    message: appealText.trim(),
+                    submittedAt: new Date().toISOString(),
+                    status: 'Pending',
+                }
+            }
+        );
+        saveToStorage(updated);
+        setAppealingFor(null);
+        setAppealText('');
+        setAppealError('');
+        setSuccessMessage('Appeal submitted successfully.');
+        setTimeout(() => setSuccessMessage(''), 3000);
+    };
+
     const inputStyle = {
         width: '100%', padding: '11px 15px', borderRadius: D.radius,
         border: `1px solid ${D.border}`, backgroundColor: D.black3,
@@ -265,7 +289,7 @@ setCurrentView('project-detail');
                                     </div>
                                 </div>
 
-                               {/* Visibility + portfolio toggles */}
+                               {/* Visibility + portfolio + flagged badges */}
                                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
                                     <span style={{ fontSize: '0.72em', padding: '3px 10px', borderRadius: '8px', border: `1px solid ${project.visibility === 'public' ? 'rgba(76,175,118,0.4)' : D.border}`, backgroundColor: project.visibility === 'public' ? 'rgba(76,175,118,0.1)' : D.black3, color: project.visibility === 'public' ? D.green : D.muted, fontWeight: 700 }}>
                                         {project.visibility === 'public' ? 'Public' : 'Private'}
@@ -278,7 +302,48 @@ setCurrentView('project-detail');
                                             {(project.thesisDrafts || []).length} Draft{(project.thesisDrafts || []).length !== 1 ? 's' : ''}
                                         </span>
                                     )}
+                                    {project.flagged && (
+                                        <span style={{ fontSize: '0.72em', padding: '3px 10px', borderRadius: '8px', border: '1px solid rgba(217,79,79,0.4)', backgroundColor: 'rgba(217,79,79,0.1)', color: D.red, fontWeight: 700 }}>
+                                            🚩 Flagged
+                                        </span>
+                                    )}
                                 </div>
+
+                                {/* Flagged: reason + appeal section */}
+                                {project.flagged && (
+                                    <div
+                                        onClick={e => e.stopPropagation()}
+                                        style={{ marginTop: '14px', padding: '14px', backgroundColor: 'rgba(217,79,79,0.05)', border: '1px solid rgba(217,79,79,0.2)', borderRadius: '14px' }}
+                                    >
+                                        <div style={{ fontSize: '0.78em', fontWeight: 700, color: D.red, marginBottom: '6px' }}>
+                                            Flag Reason
+                                        </div>
+                                        <p style={{ margin: '0 0 10px', color: D.muted, fontSize: '0.83em', lineHeight: 1.5 }}>{project.flagReason}</p>
+
+                                        {/* Appeal area */}
+                                        {!project.appeal ? (
+                                            <button
+                                                onClick={() => { setAppealingFor(project.id); setAppealText(''); setAppealError(''); }}
+                                                style={{ padding: '6px 14px', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.4)', borderRadius: '10px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.8em' }}
+                                            >
+                                                Submit Appeal
+                                            </button>
+                                        ) : (
+                                            <div style={{ marginTop: '4px' }}>
+                                                <div style={{ fontSize: '0.75em', fontWeight: 700, color: D.gold, marginBottom: '4px' }}>
+                                                    Your Appeal ·{' '}
+                                                    <span style={{
+                                                        color: project.appeal.status === 'Approved' ? D.green : project.appeal.status === 'Rejected' ? D.red : D.gold
+                                                    }}>
+                                                        {project.appeal.status}
+                                                    </span>
+                                                </div>
+                                                <p style={{ margin: 0, color: D.muted2, fontSize: '0.82em', lineHeight: 1.4, fontStyle: 'italic' }}>{project.appeal.message}</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
                                 <div style={{ marginTop: '10px' }}>
                                     <span style={{ color: D.muted2, fontSize: '0.78em' }}>Created: {project.createdAt}</span>
                                 </div>
@@ -396,6 +461,45 @@ setCurrentView('project-detail');
                                     style={{ flex: 1, padding: '11px', backgroundColor: D.red, color: D.white, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
                                 >
                                     Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* ── Appeal Submission Modal (Req 61) ── */}
+                {appealingFor && (
+                    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}>
+                        <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, padding: '30px', borderRadius: D.radiusLg, width: '90%', maxWidth: '480px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box' }}>
+                            <h3 style={{ margin: '0 0 8px', fontFamily: D.fontDisplay, color: D.white, fontWeight: 700 }}>Submit Appeal</h3>
+                            <p style={{ margin: '0 0 18px', color: D.muted, fontSize: '0.85rem', lineHeight: 1.5 }}>
+                                Explain why you believe this flag should be removed. You can only submit one appeal per flag. This cannot be edited after submission.
+                            </p>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                                Appeal Message * ({appealText.length}/500)
+                            </label>
+                            <textarea
+                                value={appealText}
+                                onChange={e => { setAppealText(e.target.value.slice(0, 500)); setAppealError(''); }}
+                                rows={5}
+                                placeholder="Describe why this project should be reinstated…"
+                                style={{ width: '100%', padding: '10px 12px', borderRadius: '14px', border: `1px solid ${appealError ? D.red : D.border}`, backgroundColor: D.black3, fontFamily: D.fontBody, fontSize: '0.88rem', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }}
+                            />
+                            {appealError && (
+                                <div style={{ color: D.red, fontSize: '0.82rem', marginTop: '6px', fontWeight: 600 }}>{appealError}</div>
+                            )}
+                            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+                                <button
+                                    onClick={() => { setAppealingFor(null); setAppealText(''); setAppealError(''); }}
+                                    style={{ flex: 1, padding: '11px', backgroundColor: 'transparent', color: D.white, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.88rem' }}
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    onClick={handleSubmitAppeal}
+                                    style={{ flex: 1, padding: '11px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
+                                >
+                                    Submit Appeal
                                 </button>
                             </div>
                         </div>

@@ -39,7 +39,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
       .flatMap(u => {
         const authorName = u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email;
         return (u.projects || [])
-          .filter(p => p.visibility === 'public' && p.showOnPortfolio !== false)
+          .filter(p => p.visibility === 'public' && p.showOnPortfolio !== false && !p.flagged && !p.isDeactivated)
           .map(p => {
             const ratings = p.ratings || [];
             const avgRating = ratings.length

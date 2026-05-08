@@ -33,7 +33,7 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
             skills: u.profileData?.skills || '',
             status: u.profileData?.status || 'Active',
             avatar: u.profileData?.profilePic || null,
-            projectCount: (u.projects || []).filter(p => p.visibility === 'public').length,
+            projectCount: (u.projects || []).filter(p => p.visibility === 'public' && !p.flagged && !p.isDeactivated).length,
         }));
 
         if (search.trim()) {

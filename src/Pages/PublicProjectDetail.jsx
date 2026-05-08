@@ -56,6 +56,9 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
   const [editingFeedback, setEditingFeedback] = useState(false);
   const [feedbackDraft, setFeedbackDraft] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [flagModalOpen, setFlagModalOpen] = useState(false);
+  const [flagReason, setFlagReason] = useState('');
+  const [flagError, setFlagError] = useState('');
   const [isFav, setIsFav] = useState(() => {
     if (!user || user.role !== 'Employer') return false;
     const users = JSON.parse(localStorage.getItem('guc_users')) || [];
@@ -75,8 +78,9 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const owner = allUsers.find(u => u.email === initialProject.authorEmail);
     const p = owner?.projects?.find(proj => proj.id === initialProject.id);
+    const isAdmin = user?.role === 'Administrator';
 
-    if (!p || p.visibility !== 'public') {
+    if (!p || p.visibility !== 'public' || ((p.flagged || p.isDeactivated) && !isAdmin)) {
       setIsUnavailable(true);
       setTimeout(() => onBack(), 3000);
       return;
@@ -154,6 +158,51 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
     showSuccess(comment.trim() ? 'Feedback saved.' : 'Feedback removed.');
   };
 
+  const notifyStudent = (toEmail, message, type) => {
+    const notifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    notifs.push({ id: Date.now() + Math.random(), role: 'Student', type, message, isRead: false, date: new Date().toLocaleDateString('en-GB'), toEmail });
+    localStorage.setItem('guc_notifications', JSON.stringify(notifs));
+    const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updated = allUsers.map(u => u.email !== toEmail ? u : {
+      ...u,
+      notifications: [...(u.notifications || []), { id: Date.now() + Math.random(), message, type, date: new Date().toISOString(), isRead: false }]
+    });
+    localStorage.setItem('guc_users', JSON.stringify(updated));
+  };
+
+  const handleFlag = () => {
+    if (!flagReason.trim()) { setFlagError('A reason is required.'); return; }
+    const myName = getUserName(user.email);
+    const updates = {
+      flagged: true,
+      flagReason: flagReason.trim(),
+      flaggedBy: user.email,
+      flaggedByName: myName,
+      flaggedAt: new Date().toISOString(),
+      isDeactivated: true,
+    };
+    const updated = { ...project, ...updates };
+    persist(updated);
+    setProject(updated);
+    notifyStudent(
+      project.authorEmail,
+      `Your project "${project.title}" has been flagged. Reason: ${flagReason.trim()}`,
+      'Project Flagged'
+    );
+    setFlagModalOpen(false);
+    setFlagReason('');
+    setFlagError('');
+    showSuccess('Project flagged and deactivated. Student has been notified.');
+  };
+
+  const handleAdminToggleDeactivate = () => {
+    const next = !project.isDeactivated;
+    const updated = { ...project, isDeactivated: next };
+    persist(updated);
+    setProject(updated);
+    showSuccess(next ? 'Project deactivated.' : 'Project activated.');
+  };
+
   const toggleFavorite = () => {
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const updated = allUsers.map(u => {
@@ -193,11 +242,13 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
 
   // ── Role checks ──
   const myEmail = user?.email;
+  const isAdmin            = user?.role === 'Administrator';
   const isCreator          = myEmail === project.authorEmail;
   const isCollaborator     = (project.collaborators || []).some(c => c.email === myEmail && c.role === 'Collaborator');
   const isMember           = isCreator || isCollaborator;
   const isAssignedInstructor = user?.role === 'Course Instructor' &&
     (project.collaborators || []).some(c => c.email === myEmail && c.role === 'Course Instructor');
+  const canFlag = !project.isMock && !project.flagged && (isAssignedInstructor || isAdmin);
 
   const displayRating = project.avgRating != null
     ? { avg: project.avgRating, count: project.ratingCount }
@@ -430,8 +481,94 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
             </div>
           )}
 
+          {/* Flagged status banner */}
+          {project.flagged && (
+            <div style={{ ...card, border: `1px solid rgba(217,79,79,0.4)`, backgroundColor: 'rgba(217,79,79,0.06)' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                <span style={{ fontSize: '1.3rem', flexShrink: 0 }}>🚩</span>
+                <div>
+                  <div style={{ fontWeight: 700, color: D.red, marginBottom: '4px', fontSize: '0.95rem' }}>Project Flagged</div>
+                  <div style={{ color: D.muted, fontSize: '0.85rem', marginBottom: '6px' }}>
+                    Flagged by {project.flaggedByName || project.flaggedBy}
+                  </div>
+                  <div style={{ backgroundColor: 'rgba(217,79,79,0.08)', borderRadius: '8px', padding: '8px 12px', fontSize: '0.85rem', color: D.muted, lineHeight: 1.5 }}>
+                    <strong style={{ color: D.red }}>Reason:</strong> {project.flagReason}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Flag button — assigned instructor or admin, non-mock, not already flagged */}
+          {canFlag && (
+            <div style={card}>
+              <button
+                onClick={() => setFlagModalOpen(true)}
+                style={{ width: '100%', padding: '11px', backgroundColor: 'transparent', color: D.red, border: `1px solid rgba(217,79,79,0.4)`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem', transition: 'all 0.15s' }}
+                onMouseEnter={e => { e.currentTarget.style.backgroundColor = 'rgba(217,79,79,0.08)'; }}
+                onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+              >
+                🚩 Flag This Project
+              </button>
+            </div>
+          )}
+
+          {/* Admin deactivate toggle — req 64, silent */}
+          {isAdmin && !project.isMock && (
+            <div style={card}>
+              <div style={{ marginBottom: '8px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Admin Controls</div>
+              <button
+                onClick={handleAdminToggleDeactivate}
+                style={{ padding: '9px 20px', backgroundColor: project.isDeactivated ? D.green : 'transparent', color: project.isDeactivated ? '#0C0C0C' : D.muted, border: `1px solid ${project.isDeactivated ? D.green : D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem', transition: 'all 0.15s' }}
+              >
+                {project.isDeactivated ? 'Activate Project' : 'Deactivate Project'}
+              </button>
+              <span style={{ marginLeft: '10px', fontSize: '0.78rem', color: D.muted2, fontStyle: 'italic' }}>Silent — no student notification</span>
+            </div>
+          )}
+
         </div>
       </div>
+
+      {/* Flag modal */}
+      {flagModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+          <div style={{ backgroundColor: '#141414', border: '1px solid #303030', borderTop: '3px solid #D94F4F', padding: '30px', borderRadius: '24px', width: '90%', maxWidth: '480px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box' }}>
+            <h3 style={{ margin: '0 0 6px', fontFamily: D.fontBody, color: D.white, fontWeight: 700 }}>Flag This Project</h3>
+            <p style={{ margin: '0 0 18px', color: D.muted, fontSize: '0.85rem', lineHeight: 1.5 }}>
+              The project will be automatically deactivated and the student will be notified with the reason.
+            </p>
+            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              Flag Reason *
+            </label>
+            <textarea
+              value={flagReason}
+              onChange={e => { setFlagReason(e.target.value); setFlagError(''); }}
+              rows={4}
+              placeholder="Explain why this project is being flagged…"
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '12px', border: `1px solid ${flagError ? '#D94F4F' : '#303030'}`, backgroundColor: '#1C1C1C', fontFamily: D.fontBody, fontSize: '0.88rem', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }}
+            />
+            {flagError && (
+              <div style={{ color: D.red, fontSize: '0.82rem', marginTop: '6px', fontWeight: 600 }}>{flagError}</div>
+            )}
+            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+              <button
+                onClick={() => { setFlagModalOpen(false); setFlagReason(''); setFlagError(''); }}
+                style={{ flex: 1, padding: '11px', backgroundColor: 'transparent', color: D.white, border: '1px solid #303030', borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.88rem' }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleFlag}
+                style={{ flex: 1, padding: '11px', backgroundColor: D.red, color: D.white, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
+              >
+                Confirm Flag
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
