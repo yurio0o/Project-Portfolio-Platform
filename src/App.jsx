@@ -15,6 +15,7 @@ import InstructorSearch from './Pages/InstructorSearch';
 import PublicInstructorProfile from './Pages/PublicInstructorProfile';
 import StudentProjects from './Pages/StudentProjects';
 import ProjectDetail from './Pages/ProjectDetail';
+import PublicProjectDetail from './Pages/PublicProjectDetail';
 import MyInvitations from './Pages/MyInvitations';
 import InstructorSidebar from './Components/Instructorsidebar';
 import StudentSidebar from './Components/StudentSidebar';
@@ -40,6 +41,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [viewedInstructor, setViewedInstructor] = useState(null);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [searchSelectedProject, setSearchSelectedProject] = useState(null);
   const [employerLightMode, setEmployerLightMode] = useState(
     () => localStorage.getItem('guc_employer_theme') === 'light'
   );
@@ -119,7 +121,16 @@ if (existingNotifications.length === 0) {
 
         {currentView === 'student-home' && user && <HomeInstructor user={user} />}
 
-        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} lightMode={user?.role === 'Employer' ? employerLightMode : false} />}
+        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} lightMode={user?.role === 'Employer' ? employerLightMode : false} setSearchSelectedProject={setSearchSelectedProject} />}
+
+        {currentView === 'public-project-detail' && searchSelectedProject && (
+          <PublicProjectDetail
+            project={searchSelectedProject}
+            user={user}
+            onBack={() => setCurrentView('projects')}
+            lightMode={user?.role === 'Employer' ? employerLightMode : false}
+          />
+        )}
 
         {currentView === 'courses' && <CourseManagement user={user} onBack={() => setCurrentView('profile')} />}
 
