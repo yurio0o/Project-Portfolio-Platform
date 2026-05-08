@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 
 function Notifications({ user, onBack }) {
@@ -11,79 +10,122 @@ function Notifications({ user, onBack }) {
         green: '#4CAF76', red: '#D94F4F',
         fontDisplay: "'Lora', Georgia, serif",
         fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
-        radius: '22px', radiusLg: '28px',
+        radius: '14px', radiusLg: '20px',
     };
 
-    useEffect(() => { loadNotifications(); }, [user]);
-
-    const loadNotifications = () => {
-        if (!user?.email) return;
-        const allNotifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
-        setNotifications(
-            allNotifs
-                .filter(n => n.toEmail === user.email)
-                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-        );
+    const typeColors = {
+        'Course Request': { bg: 'rgba(201,168,76,0.1)', color: '#C9A84C', border: 'rgba(201,168,76,0.25)' },
+        'Project Flagged': { bg: 'rgba(217,79,79,0.1)', color: '#D94F4F', border: 'rgba(217,79,79,0.25)' },
+        'Internship': { bg: 'rgba(76,175,118,0.1)', color: '#4CAF76', border: 'rgba(76,175,118,0.25)' },
+        'Message': { bg: 'rgba(99,102,241,0.1)', color: '#6366F1', border: 'rgba(99,102,241,0.25)' },
     };
 
-    const markAllRead = () => {
+    useEffect(() => {
+        loadNotifications();
+    }, [user]);
+
+   const loadNotifications = () => {
+    if (!user) return;
+
+    // Load preferences
+    const stored = JSON.parse(localStorage.getItem('guc_notif_prefs')) || {};
+    const myPrefs = stored[user.email] || {};
+    const allEnabled = myPrefs.allEnabled !== false;
+    const typePrefs = myPrefs.types || {};
+
+    const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    let mine = all
+        .filter(n => n.role === user.role)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    // If all notifications disabled, show empty
+    if (!allEnabled) {
+        setNotifications([]);
+        return;
+    }
+
+    // Filter by disabled types
+    mine = mine.filter(n => typePrefs[n.type] !== false);
+    setNotifications(mine);
+};
+
+    const handleToggleRead = (id) => {
         const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
-        const upd = all.map(n => n.toEmail === user.email ? { ...n, read: true } : n);
-        localStorage.setItem('guc_notifications', JSON.stringify(upd));
-        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+        const updated = all.map(n =>
+            n.id === id ? { ...n, isRead: !n.isRead } : n
+        );
+        localStorage.setItem('guc_notifications', JSON.stringify(updated));
+        loadNotifications();
     };
 
-    const unread = notifications.filter(n => !n.read).length;
+    const handleMarkAllRead = () => {
+        const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+        const updated = all.map(n =>
+            n.role === user.role ? { ...n, isRead: true } : n
+        );
+        localStorage.setItem('guc_notifications', JSON.stringify(updated));
+        loadNotifications();
+    };
+
+    const unreadCount = notifications.filter(n => !n.isRead).length;
 
     return (
-        <div style={{ padding: '40px 20px', maxWidth: '700px', margin: '0 auto', fontFamily: D.fontBody }}>
+        <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
+            <div style={{ width: '100%', maxWidth: '900px' }}>
 
-            {/* Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '30px' }}>
-                <button
-                    onClick={onBack}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: D.fontBody, fontSize: '0.85rem', fontWeight: 500, padding: 0, transition: 'color 0.2s' }}
-                    onMouseEnter={e => e.currentTarget.style.color = D.white}
-                    onMouseLeave={e => e.currentTarget.style.color = D.muted}
-                >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
-                    Back
-                </button>
-                <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>Notifications</h2>
-            </div>
-
-            <div style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, padding: '20px 24px', border: `1px solid ${D.border}` }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                    <h3 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '0.95rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        All Notifications
-                        {unread > 0 && (
-                            <span style={{ fontSize: '0.78em', backgroundColor: D.red, color: D.white, padding: '2px 8px', borderRadius: '10px' }}>{unread}</span>
+                {/* Header */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '30px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+                        <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, fontFamily: D.fontBody, fontSize: '0.95em', fontWeight: 700 }}>
+                            ← Back
+                        </button>
+                        <h2 style={{ margin: 0, color: D.white }}>Notifications</h2>
+                        {unreadCount > 0 && (
+                            <span style={{ backgroundColor: D.red, color: 'white', borderRadius: '12px', padding: '2px 10px', fontSize: '0.8em', fontWeight: 700 }}>
+                                {unreadCount} unread
+                            </span>
                         )}
-                    </h3>
-                    {unread > 0 && (
-                        <button
-                            onClick={markAllRead}
-                            style={{ fontSize: '0.82em', color: D.gold, background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody }}
-                        >
-                            Mark all read
+                    </div>
+                    {unreadCount > 0 && (
+                        <button onClick={handleMarkAllRead} style={{ padding: '8px 16px', backgroundColor: 'transparent', color: D.gold, border: `1px solid ${D.gold}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontSize: '0.85em', fontFamily: D.fontBody }}>
+                            Mark all as read
                         </button>
                     )}
                 </div>
 
-                {notifications.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px', color: D.muted2 }}>
-                        <p style={{ margin: 0, fontStyle: 'italic' }}>No notifications yet.</p>
-                    </div>
-                ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {notifications.map(n => (
-                            <div key={n.id} style={{ padding: '10px 14px', backgroundColor: n.read ? D.black3 : 'rgba(201,168,76,0.06)', borderRadius: '12px', border: `1px solid ${n.read ? D.border : 'rgba(201,168,76,0.2)'}` }}>
-                                <p style={{ margin: 0, color: D.white, fontSize: '0.88em' }}>{n.message}</p>
-                                <p style={{ margin: '4px 0 0 0', color: D.muted2, fontSize: '0.76em' }}>{new Date(n.createdAt).toLocaleString()}</p>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                {/* Notifications List */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {notifications.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '60px', color: D.muted, fontStyle: 'italic', backgroundColor: D.black2, borderRadius: D.radiusLg, border: `1px solid ${D.border}` }}>
+                            No notifications yet.
+                        </div>
+                    ) : (
+                        notifications.map(n => {
+                            const typeStyle = typeColors[n.type] || typeColors['Message'];
+                            return (
+                                <div key={n.id} style={{ padding: '16px 20px', borderRadius: D.radiusLg, border: `1px solid ${n.isRead ? D.border : 'rgba(201,168,76,0.2)'}`, backgroundColor: n.isRead ? D.black2 : 'rgba(201,168,76,0.03)', borderLeft: `4px solid ${n.isRead ? D.border : D.gold}`, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '15px' }}>
+
+                                    {/* Left side */}
+                                    <div style={{ flex: 1 }}>
+                                        {/* Type badge */}
+                                        <span style={{ display: 'inline-block', fontSize: '0.72em', fontWeight: 700, padding: '3px 10px', borderRadius: '10px', marginBottom: '8px', backgroundColor: typeStyle.bg, color: typeStyle.color, border: `1px solid ${typeStyle.border}` }}>
+                                            {n.type}
+                                        </span>
+                                        <p style={{ margin: '0 0 6px 0', color: n.isRead ? D.muted : D.white, fontSize: '0.9em', lineHeight: '1.5', fontWeight: n.isRead ? 400 : 600 }}>
+                                            {n.message}
+                                        </p>
+                                        <p style={{ margin: 0, color: D.muted2, fontSize: '0.78em' }}>{n.date}</p>
+                                    </div>
+
+                                    {/* Right side - toggle button */}
+                                    <button onClick={() => handleToggleRead(n.id)} style={{ padding: '6px 12px', backgroundColor: 'transparent', color: n.isRead ? D.gold : D.muted, border: `1px solid ${n.isRead ? D.gold : D.border}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '0.78em', fontFamily: D.fontBody, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                                        {n.isRead ? 'Mark Unread' : 'Mark Read'}
+                                    </button>
+                                </div>
+                            );
+                        })
+                    )}
+                </div>
             </div>
         </div>
     );

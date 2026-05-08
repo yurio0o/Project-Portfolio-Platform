@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 function StudentSidebar({ setCurrentView, currentView, handleLogout, user }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -27,6 +27,22 @@ function StudentSidebar({ setCurrentView, currentView, handleLogout, user }) {
 
   const totalUnread = inviteUnread + internshipUnread;
 
+const [unreadCount, setUnreadCount] = useState(0);
+
+useEffect(() => {
+    const prefs = JSON.parse(localStorage.getItem('guc_notif_prefs')) || {};
+    const myPrefs = prefs[user?.email] || {};
+    if (myPrefs.allEnabled === false) { setUnreadCount(0); return; }
+    const typePrefs = myPrefs.types || {};
+    const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    const count = all.filter(n =>
+        n.role === 'Student' &&
+        !n.isRead &&
+        typePrefs[n.type] !== false
+    ).length;
+    setUnreadCount(count);
+}, [user, currentView]);
+
  const isNotifActive = currentView === 'notifications';
   const isInviteActive = currentView === 'my-invitations';
 
@@ -41,7 +57,7 @@ function StudentSidebar({ setCurrentView, currentView, handleLogout, user }) {
     },
     {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>,
-      label: 'Notifications', view: 'notifications', badge: internshipUnread,
+      label: 'Notifications', view: 'notifications', badge: unreadCount,
     },
     {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>,
@@ -84,11 +100,11 @@ function StudentSidebar({ setCurrentView, currentView, handleLogout, user }) {
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
           </div>
-          {totalUnread > 0 && (
-            <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '16px', height: '16px', fontSize: '0.6em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
-              {totalUnread > 9 ? '9+' : totalUnread}
+          {unreadCount > 0 && (
+          <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '20px', height: '20px', fontSize: '0.7em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
+           {unreadCount > 9 ? '9+' : unreadCount}
             </span>
-          )}
+           )}
         </div>
         <span style={{ fontSize: '0.85em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>Menu</span>
       </div>

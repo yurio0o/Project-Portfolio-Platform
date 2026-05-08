@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const getTheme = (light) => light ? {
   black2: '#FFFFFF',
@@ -22,12 +22,21 @@ function EmployerSidebar({ setCurrentView, currentView, handleLogout, user, ligh
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const D = getTheme(lightMode);
 
-  const employerNotifUnread = (() => {
-    if (!user?.email) return 0;
-    const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-    const me = allUsers.find(u => u.email === user.email);
-    return (me?.employerNotifications || []).filter(n => !n.isRead).length;
-  })();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+useEffect(() => {
+    const prefs = JSON.parse(localStorage.getItem('guc_notif_prefs')) || {};
+    const myPrefs = prefs[user?.email] || {};
+    if (myPrefs.allEnabled === false) { setUnreadCount(0); return; }
+    const typePrefs = myPrefs.types || {};
+    const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    const count = all.filter(n =>
+        n.role === 'Employer' &&
+        !n.isRead &&
+        typePrefs[n.type] !== false
+    ).length;
+    setUnreadCount(count);
+}, [user, currentView]);
 
   const navItems = [
     {
@@ -36,7 +45,7 @@ function EmployerSidebar({ setCurrentView, currentView, handleLogout, user, ligh
     },
     {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>,
-      label: 'Notifications', view: 'employer-notifications', badge: employerNotifUnread,
+      label: 'Notifications', view: 'notifications', badge: unreadCount,
     },
     {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>,
@@ -50,6 +59,10 @@ function EmployerSidebar({ setCurrentView, currentView, handleLogout, user, ligh
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>,
       label: 'Search Instructors', view: 'instructors',
     },
+    {
+    icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0 .33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>,
+    label: 'Settings', view: 'settings',
+},
   ];
 
   // Lightbulb icon — filled/glowing when light mode is ON, dim outline when OFF
@@ -85,11 +98,11 @@ function EmployerSidebar({ setCurrentView, currentView, handleLogout, user, ligh
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
           </div>
-          {employerNotifUnread > 0 && (
-            <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '16px', height: '16px', fontSize: '0.6em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
-              {employerNotifUnread > 9 ? '9+' : employerNotifUnread}
-            </span>
-          )}
+          {unreadCount > 0 && (
+    <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '20px', height: '20px', fontSize: '0.7em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
+        {unreadCount > 9 ? '9+' : unreadCount}
+    </span>
+)}
         </div>
         <span style={{ fontSize: '0.85em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>Menu</span>
       </div>

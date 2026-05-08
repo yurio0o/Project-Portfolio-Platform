@@ -265,3 +265,120 @@ export const dummyCourses = [
         code: "CSEN301"
     }
 ];
+export const dummyNotifications = [
+    // Admin - Course Request notifications
+      {
+    id: 1,
+    role: 'Administrator',
+    type: 'Course Request',
+    message: 'Dr. James Smith has requested to link to course: CSEN101: Introduction to Computer Science',
+    isRead: false,
+    date: '2026-05-01'
+},
+{
+    id: 2,
+    role: 'Administrator',
+    type: 'Course Request',
+    message: 'Dr. Youssef Kamal has requested to link to course: CSEN401: Computer Science 1',
+    isRead: false,
+    date: '2026-05-02'
+},
+{
+    id: 3,
+    role: 'Administrator',
+    type: 'Course Request',
+    message: 'Dr. James Smith has requested to unlink from course: CSEN603: Software Engineering',
+    isRead: false,
+    date: '2026-05-03'
+},
+{
+    id: 13,
+    role: 'Administrator',
+    type: 'Course Request',
+    message: 'Dr. Youssef Kamal has requested to link to course: CSEN501: Advanced Databases',
+    isRead: false,
+    date: '2026-05-04'
+},
+
+    // Student - Project Flagged notifications
+    {
+        id: 4,
+        role: 'Student',
+        type: 'Project Flagged',
+        message: 'Your project "AI Traffic Optimizer" has been flagged. Reason: Contains plagiarized content from external sources.',
+        isRead: false,
+        date: '2026-05-01'
+    },
+    {
+        id: 5,
+        role: 'Student',
+        type: 'Project Flagged',
+        message: 'Your project "Smart Health Monitor" has been flagged. Reason: Inappropriate content detected in the project description.',
+        isRead: true,
+        date: '2026-05-02'
+    },
+
+    // Student - Internship notifications
+    {
+        id: 6,
+        role: 'Student',
+        type: 'Internship',
+        message: 'Your application to "Software Engineer Intern" at TechCorp Egypt has been accepted. Congratulations!',
+        isRead: false,
+        date: '2026-05-03'
+    },
+    {
+        id: 7,
+        role: 'Student',
+        type: 'Internship',
+        message: 'Your application to "Data Analyst Intern" at StartupX has been rejected.',
+        isRead: true,
+        date: '2026-05-04'
+    },
+
+    // Student - Message notifications
+    {
+        id: 8,
+        role: 'Student',
+        type: 'Message',
+        message: 'Dr. James Smith sent you a message.',
+        isRead: false,
+        date: '2026-05-05'
+    },
+
+    // Instructor - Message notifications
+    {
+        id: 9,
+        role: 'Course Instructor',
+        type: 'Message',
+        message: 'John Doe sent you a message.',
+        isRead: false,
+        date: '2026-05-01'
+    },
+    {
+        id: 10,
+        role: 'Course Instructor',
+        type: 'Message',
+        message: 'Sara Ahmed sent you a message.',
+        isRead: true,
+        date: '2026-05-02'
+    },
+
+    // Employer - Message notifications
+    {
+        id: 11,
+        role: 'Employer',
+        type: 'Message',
+        message: 'John Doe sent you a message.',
+        isRead: false,
+        date: '2026-05-01'
+    },
+    {
+        id: 12,
+        role: 'Employer',
+        type: 'Message',
+        message: 'Sara Ahmed sent you a message.',
+        isRead: true,
+        date: '2026-05-02'
+    },
+];

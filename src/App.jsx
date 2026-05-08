@@ -30,7 +30,7 @@ import CourseRequests from './Pages/AdminCourseRequests';
 import UserList from './Pages/AdminUserList';
 import EmployerApplications from './Pages/EmployerApplications';
 import CreateAdmin from './Pages/CreateAdmin';
-import { dummyUsers, dummyCourseRequests, dummyCourses } from './DummyData/dummy';
+import { dummyUsers, dummyCourseRequests, dummyCourses, dummyNotifications } from './DummyData/dummy';
 
 
 const PUBLIC_VIEWS = ['home', 'login', 'register', 'forgotPassword'];
@@ -76,6 +76,10 @@ function App() {
     if (existingCourses.length === 0) {
         localStorage.setItem('guc_courses', JSON.stringify(dummyCourses));
     }
+    const existingNotifications = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+if (existingNotifications.length === 0) {
+    localStorage.setItem('guc_notifications', JSON.stringify(dummyNotifications));
+}
 }, []);
 
   return (
