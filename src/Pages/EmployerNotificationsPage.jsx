@@ -54,7 +54,7 @@ function EmployerNotificationsPage({ user, setCurrentView, lightMode = false }) 
   };
 
   return (
-    <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
+    <div style={{ padding: '40px 26px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
       <div style={{ width: '100%', maxWidth: '620px' }}>
 
         {/* Page Title */}

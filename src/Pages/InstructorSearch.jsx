@@ -58,7 +58,7 @@ function InstructorSearch({ setCurrentView, setViewedInstructor, lightMode = fal
 
   return (
     <div style={{ backgroundColor: D.black, minHeight: '100vh', fontFamily: D.fontBody, color: D.white }}>
-      <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '60px 32px' }}>
+      <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '60px 42px' }}>
 
         {/* ── Header ── */}
         <div style={{ marginBottom: '30px' }}>

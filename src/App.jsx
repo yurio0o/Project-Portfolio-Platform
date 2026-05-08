@@ -105,7 +105,7 @@ if (existingNotifications.length === 0) {
       )}
 
       <main>
-        {currentView === 'settings' && user && <Settings user={user} />}
+        {currentView === 'settings' && user && <Settings user={user} lightMode={user?.role === 'Employer' ? employerLightMode : false} />}
 
         {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
 
@@ -169,6 +169,7 @@ if (existingNotifications.length === 0) {
           <Notifications
             user={user}
             onBack={() => setCurrentView('profile')}
+            lightMode={user?.role === 'Employer' ? employerLightMode : false}
           />
         )}
 
