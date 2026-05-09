@@ -23,22 +23,39 @@ function EmployerSidebar({ setCurrentView, currentView, handleLogout, user, ligh
   const D = getTheme(lightMode);
 
   const [unreadCount, setUnreadCount] = useState(0);
+  const [messageUnreadCount, setMessageUnreadCount] = useState(0);
 
-useEffect(() => {
+  useEffect(() => {
+    const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+    
+    // 1. Calculate Unread Messages
+    const msgCount = all.filter(n => n.role === 'Employer' && n.type === 'Message' && !n.isRead).length;
+    setMessageUnreadCount(msgCount);
+
+    // 2. Calculate Unread Notifications (EXCLUDING Messages)
     const prefs = JSON.parse(localStorage.getItem('guc_notif_prefs')) || {};
     const myPrefs = prefs[user?.email] || {};
-    if (myPrefs.allEnabled === false) { setUnreadCount(0); return; }
-    const typePrefs = myPrefs.types || {};
-    const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
-    const count = all.filter(n =>
-        n.role === 'Employer' &&
-        !n.isRead &&
-        typePrefs[n.type] !== false
-    ).length;
-    setUnreadCount(count);
-}, [user, currentView]);
+    if (myPrefs.allEnabled === false) { 
+        setUnreadCount(0); 
+    } else {
+        const typePrefs = myPrefs.types || {};
+        const notifCount = all.filter(n =>
+            n.role === 'Employer' &&
+            !n.isRead &&
+            n.type !== 'Message' &&
+            typePrefs[n.type] !== false
+        ).length;
+        setUnreadCount(notifCount);
+    }
+  }, [user, currentView]);
+
+  const hamburgerTotal = unreadCount + messageUnreadCount;
 
   const navItems = [
+    {
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>,
+      label: 'Home', view: 'employer-home',
+    },
     {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>,
       label: 'My Profile', view: 'profile',
@@ -48,9 +65,13 @@ useEffect(() => {
       label: 'Notifications', view: 'notifications', badge: unreadCount,
     },
     {
-    icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>,
-    label: 'Saved Items', view: 'saved-items',
-},
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>,
+      label: 'Messages', view: 'messages', badge: messageUnreadCount,
+    },
+    {
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>,
+      label: 'Saved Items', view: 'saved-items',
+    },
     {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>,
       label: 'Manage Internships', view: 'manage-internships',
@@ -68,9 +89,9 @@ useEffect(() => {
       label: 'Portfolios', view: 'portfolios',
     },
     {
-    icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0 .33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>,
-    label: 'Settings', view: 'settings',
-},
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0 .33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>,
+      label: 'Settings', view: 'settings',
+    },
   ];
 
   // Lightbulb icon — filled/glowing when light mode is ON, dim outline when OFF
@@ -106,11 +127,11 @@ useEffect(() => {
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
           </div>
-          {unreadCount > 0 && (
-    <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '20px', height: '20px', fontSize: '0.7em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
-        {unreadCount > 9 ? '9+' : unreadCount}
-    </span>
-)}
+          {hamburgerTotal > 0 && (
+            <span style={{ position: 'absolute', top: '-6px', right: '-8px', backgroundColor: '#dc3545', color: 'white', borderRadius: '50%', width: '20px', height: '20px', fontSize: '0.7em', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
+                {hamburgerTotal > 9 ? '9+' : hamburgerTotal}
+            </span>
+          )}
         </div>
         <span style={{ fontSize: '0.85em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>Menu</span>
       </div>
@@ -133,7 +154,18 @@ useEffect(() => {
             return (
               <div
                 key={i}
-                onClick={() => { setCurrentView(item.view); setIsSidebarOpen(false); }}
+                onClick={() => { 
+                  setCurrentView(item.view); 
+                  setIsSidebarOpen(false); 
+                  
+                  // Clear message badges instantly when opened
+                  if (item.view === 'messages') {
+                    const all = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+                    const updated = all.map(n => (n.role === 'Employer' && n.type === 'Message') ? { ...n, isRead: true } : n);
+                    localStorage.setItem('guc_notifications', JSON.stringify(updated));
+                    setMessageUnreadCount(0);
+                  }
+                }}
                 style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 20px', cursor: 'pointer', backgroundColor: isActive ? (lightMode ? `rgba(166,124,30,0.08)` : 'rgba(201,168,76,0.06)') : 'transparent', borderLeft: isActive ? `3px solid ${D.gold}` : '3px solid transparent', color: isActive ? D.gold : D.muted, fontWeight: isActive ? 700 : 500, fontSize: '0.9em', fontFamily: D.fontBody, transition: '0.15s' }}
                 onMouseEnter={e => { if (!isActive) e.currentTarget.style.backgroundColor = D.black3; }}
                 onMouseLeave={e => { if (!isActive) e.currentTarget.style.backgroundColor = 'transparent'; }}

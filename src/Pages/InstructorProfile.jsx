@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-function InstructorProfile({ user, onLogout, setCurrentView }) {
+function InstructorProfile({ user, onLogout, setCurrentView, lightMode = false }) {
     const [profile, setProfile] = useState(() => {
         const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
         const currentUser = existingUsers.find(u => u.email === user?.email);
@@ -52,7 +52,15 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
         : displayEmail.split('@')[0].split('.').map(word => word ? word.charAt(0).toUpperCase() + word.slice(1) : '').join(' ');
     const displayName = `Dr. ${baseName}`;
 
-    const D = {
+   const D = lightMode ? {
+        black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
+        border: '#DEDAD0', gold: '#A67C1E',
+        white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
+        green: '#1A6B3C', red: '#B91C1C',
+        fontDisplay: "'Lora', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+        radius: '14px', radiusLg: '20px',
+    } : {
         black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
         border: '#303030', gold: '#C9A84C',
         white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
@@ -137,9 +145,7 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
     return (
         <div style={{ backgroundColor: D.black, minHeight: '100vh', fontFamily: D.fontBody }}>
             {/* ── BANNER ── */}
-            <div style={{ position: 'relative', width: '100%', height: '210px', backgroundColor: D.black2, borderBottom: `1px solid ${D.border}` }} />
-
-            {/* ── CONTENT ── */}
+           <div style={{ position: 'relative', width: '100%', height: '210px', backgroundColor: lightMode ? '#E8E4DC' : '#1C1C1C', borderBottom: `1px solid ${D.border}` }} />{/* ── CONTENT ── */}
             <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 40px 80px' }}>
                 
                 {/* ── PROFILE HEADER ROW ── */}
@@ -147,7 +153,7 @@ function InstructorProfile({ user, onLogout, setCurrentView }) {
                     <div style={{ display: 'flex', alignItems: 'flex-start' }}>
                         <div style={{ position: 'relative', marginTop: '-44px' }}>
                             <div
-                                style={{ position: 'relative', width: '88px', height: '88px', cursor: 'pointer', borderRadius: '18px', border: `3px solid ${D.black}` }}
+                                style={{ position: 'relative', width: '88px', height: '88px', cursor: 'pointer', borderRadius: '18px', border: `3px solid ${lightMode ? '#F7F4ED' : '#0C0C0C'}` }}
                                 onClick={() => document.getElementById('avatarInputInstructor').click()}
                                 onMouseEnter={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '1'}
                                 onMouseLeave={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '0'}

@@ -28,7 +28,9 @@ import HomeInstructor from './Pages/HomeInstructor';
 import Settings from './Pages/Settings';
 import Notifications from './Pages/Notifications';
 import Portfolios from './Pages/Portfolios';
+import EmployerHome from './Pages/EmployerHome';
 import PublicPortfolio from './Pages/PublicPortfolio';
+import Messages from './Pages/Messages';
 import CourseRequests from './Pages/AdminCourseRequests';
 import UserList from './Pages/AdminUserList';
 import EmployerApplications from './Pages/EmployerApplications';
@@ -51,7 +53,18 @@ function App() {
   const [employerLightMode, setEmployerLightMode] = useState(
     () => localStorage.getItem('guc_employer_theme') === 'light'
   );
-  
+  const [globalLightMode, setGlobalLightMode] = useState(
+    () => localStorage.getItem('guc_global_theme') === 'light'
+  );
+  const [adminLightMode, setAdminLightMode] = useState(
+    () => localStorage.getItem('guc_admin_theme') === 'light'
+  );
+
+  const toggleAdminTheme = () => {
+    const next = !adminLightMode;
+    setAdminLightMode(next);
+    localStorage.setItem('guc_admin_theme', next ? 'light' : 'dark');
+  };
 
   const toggleEmployerTheme = () => {
     const next = !employerLightMode;
@@ -59,9 +72,18 @@ function App() {
     localStorage.setItem('guc_employer_theme', next ? 'light' : 'dark');
   };
 
-  const handleLogin = (email, role) => {
+  const toggleGlobalTheme = () => {
+    const next = !globalLightMode;
+    setGlobalLightMode(next);
+    localStorage.setItem('guc_global_theme', next ? 'light' : 'dark');
+  };
+
+ const activeLightMode = user?.role === 'Employer' ? employerLightMode : user?.role === 'Administrator' ? adminLightMode : globalLightMode;
+const handleLogin = (email, role) => {
     setUser({ email, role });
-    setCurrentView('profile');
+    if (role === 'Employer') setCurrentView('employer-home');
+    else if (role === 'Student' || role === 'Course Instructor') setCurrentView('student-home');
+    else setCurrentView('profile');
   };
 
   const handleLogout = () => {
@@ -108,31 +130,27 @@ if (!hasStudentsWithProjects) {
   }, []);
 
   return (
-    <div style={{ backgroundColor: (user?.role === 'Employer' && employerLightMode) ? '#F7F4ED' : '#0C0C0C', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
-
-      {/* Navbar — only when logged out */}
+   <div style={{ backgroundColor: activeLightMode ? '#F7F4ED' : '#0C0C0C', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{/* Navbar — only when logged out */}
       {!user && (
         <Navbar user={user} setCurrentView={setCurrentView} currentView={currentView} />
       )}
 
       {/* Role-specific sidebars */}
-      {showSidebar && user.role === 'Student' && (
-        <StudentSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
+     {showSidebar && user.role === 'Student' && (
+        <StudentSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} lightMode={globalLightMode} toggleTheme={toggleGlobalTheme} />
       )}
       {showSidebar && user.role === 'Course Instructor' && (
-        <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
+        <InstructorSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} lightMode={globalLightMode} toggleTheme={toggleGlobalTheme} />
       )}
       {showSidebar && user.role === 'Employer' && (
         <EmployerSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} lightMode={employerLightMode} toggleTheme={toggleEmployerTheme} />
       )}
       {showSidebar && user.role === 'Administrator' && (
-        <AdminSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} />
+        <AdminSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} lightMode={adminLightMode} toggleTheme={toggleAdminTheme} />
       )}
 
       <main>
-        {currentView === 'settings' && user && <Settings user={user} lightMode={user?.role === 'Employer' ? employerLightMode : false} />}
-
-        {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
+        {currentView === 'settings' && user && <Settings user={user} lightMode={activeLightMode} />} {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
 
         {currentView === 'login' && (
           <Login onLogin={handleLogin} onSwitchToRegister={() => setCurrentView('register')} onForgotPassword={() => setCurrentView('forgotPassword')} />
@@ -142,11 +160,13 @@ if (!hasStudentsWithProjects) {
 
         {currentView === 'forgotPassword' && <ForgotPassword onBackToLogin={() => setCurrentView('login')} />}
 
-        {currentView === 'student-home' && user && <HomeInstructor user={user} />}
+       {currentView === 'student-home' && user && <HomeInstructor user={user} lightMode={activeLightMode} />}
 
-        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} lightMode={user?.role === 'Employer' ? employerLightMode : false} setSearchSelectedProject={setSearchSelectedProject} />}
+        {currentView === 'employer-home' && user && user.role === 'Employer' && (
+          <EmployerHome user={user} setCurrentView={setCurrentView} lightMode={employerLightMode} />
+        )}
 
-        {currentView === 'public-project-detail' && (searchSelectedProject || selectedProject) && (
+        {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} lightMode={activeLightMode} setSearchSelectedProject={setSearchSelectedProject} />}{currentView === 'public-project-detail' && (searchSelectedProject || selectedProject) && (
     <PublicProjectDetail
         project={searchSelectedProject || selectedProject}
         user={user}
@@ -161,7 +181,7 @@ if (!hasStudentsWithProjects) {
     <InstructorSearch
         setCurrentView={setCurrentView}
         setViewedInstructor={setViewedInstructor}
-        lightMode={user?.role === 'Employer' ? employerLightMode : false}
+        lightMode={activeLightMode}
         user={user}
     />
 )}
@@ -172,25 +192,28 @@ if (!hasStudentsWithProjects) {
         setCurrentView={setCurrentView}
         setSearchSelectedProject={setSearchSelectedProject}
         setViewedInstructor={setViewedInstructor}
+        lightMode={activeLightMode}
     />
 )}
         {currentView === 'public-instructor-profile' && (
           <PublicInstructorProfile
             instructor={viewedInstructor}
             onBack={() => setCurrentView('instructors')}
+            lightMode={activeLightMode}
           />
         )}
 
-        {currentView === 'student-projects' && user && (
+       {currentView === 'student-projects' && user && (
           <StudentProjects
             user={user}
             onBack={() => setCurrentView('profile')}
             setCurrentView={setCurrentView}
             setSelectedProject={setSelectedProject}
+            lightMode={activeLightMode}
           />
         )}
 
-        {currentView === 'project-detail' && user && selectedProject && (
+       {currentView === 'project-detail' && user && selectedProject && (
           <ProjectDetail
             projectId={selectedProject.projectId}
             ownerEmail={selectedProject.ownerEmail}
@@ -199,6 +222,7 @@ if (!hasStudentsWithProjects) {
             setCurrentView={setCurrentView}
             setSelectedPortfolio={setSelectedPortfolio}
             setViewedInstructor={setViewedInstructor}
+            lightMode={activeLightMode}
           />
         )}
 
@@ -208,6 +232,7 @@ if (!hasStudentsWithProjects) {
             onBack={() => setCurrentView('profile')}
             setCurrentView={setCurrentView}
             setSelectedPortfolio={setSelectedPortfolio}
+            lightMode={activeLightMode}
           />
         )}
 
@@ -218,10 +243,11 @@ if (!hasStudentsWithProjects) {
             onBack={() => setCurrentView('portfolios')}
             setCurrentView={setCurrentView}
             setSelectedProject={setSelectedProject}
+            lightMode={activeLightMode}
           />
         )}
 
-        {currentView === 'public-portfolio-project' && user && selectedProject && (
+      {currentView === 'public-portfolio-project' && user && selectedProject && (
           <ProjectDetail
             projectId={selectedProject.projectId}
             ownerEmail={selectedProject.ownerEmail}
@@ -231,15 +257,17 @@ if (!hasStudentsWithProjects) {
             setCurrentView={setCurrentView}
             setSelectedPortfolio={setSelectedPortfolio}
             setViewedInstructor={setViewedInstructor}
+            lightMode={activeLightMode}
           />
         )}
         
-        {currentView === 'my-invitations' && user && (
+      {currentView === 'my-invitations' && user && (
           <MyInvitations
             user={user}
             onBack={() => setCurrentView('profile')}
             setCurrentView={setCurrentView}
             setSelectedProject={setSelectedProject}
+            lightMode={activeLightMode}
           />
         )}
 
@@ -247,7 +275,13 @@ if (!hasStudentsWithProjects) {
           <Notifications
             user={user}
             onBack={() => setCurrentView('profile')}
-            lightMode={user?.role === 'Employer' ? employerLightMode : false}
+            lightMode={activeLightMode}
+          />
+        )}
+        {currentView === 'messages' && user && (
+          <Messages 
+            user={user} 
+            lightMode={activeLightMode} 
           />
         )}
 
@@ -263,41 +297,39 @@ if (!hasStudentsWithProjects) {
           <EmployerNotificationsPage user={user} setCurrentView={setCurrentView} lightMode={employerLightMode} />
         )}
 
-        {currentView === 'search-internships' && user && (user.role === 'Student' || user.role === 'Course Instructor') && (
-          <StudentInternshipSearch user={user} setCurrentView={setCurrentView} />
+       {currentView === 'search-internships' && user && (user.role === 'Student' || user.role === 'Course Instructor') && (
+          <StudentInternshipSearch user={user} setCurrentView={setCurrentView} lightMode={activeLightMode} />
         )}
 
         {currentView === 'profile' && user && (
           <>
-            {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} />}
-            {user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} lightMode={employerLightMode} />}
+            {user.role === 'Student' && <StudentProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} lightMode={globalLightMode} />}{user.role === 'Course Instructor' && <InstructorProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} lightMode={globalLightMode} />}
+            {user.role === 'Administrator' && <AdminProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} lightMode={adminLightMode} />}{user.role === 'Employer' && <EmployerProfile user={user} onLogout={handleLogout} setCurrentView={setCurrentView} lightMode={employerLightMode} />}
           </>
         )}
         
         {currentView === 'course-requests' && user && user.role === 'Administrator' && (
-            <CourseRequests user={user} onBack={() => setCurrentView('profile')} />
+            <CourseRequests user={user} onBack={() => setCurrentView('profile')} lightMode={adminLightMode} />
         )}
         
         {currentView === 'user-list' && user && user.role === 'Administrator' && (
-            <UserList user={user} onBack={() => setCurrentView('profile')} />
+            <UserList user={user} onBack={() => setCurrentView('profile')} lightMode={adminLightMode} />
         )}
         
         {currentView === 'employer-applications' && user && user.role === 'Administrator' && (
-            <EmployerApplications user={user} onBack={() => setCurrentView('profile')} />
+            <EmployerApplications user={user} onBack={() => setCurrentView('profile')} lightMode={adminLightMode} />
         )}
         
         {currentView === 'create-admin' && user && user.role === 'Administrator' && (
-            <CreateAdmin user={user} onBack={() => setCurrentView('profile')} />
+            <CreateAdmin user={user} onBack={() => setCurrentView('profile')} lightMode={adminLightMode} />
         )}
 
         {currentView === 'admin-flagged-projects' && user && user.role === 'Administrator' && (
-            <AdminFlaggedProjects user={user} onBack={() => setCurrentView('profile')} />
+            <AdminFlaggedProjects user={user} onBack={() => setCurrentView('profile')} lightMode={adminLightMode} />
         )}
 
         {currentView === 'admin-appeals' && user && user.role === 'Administrator' && (
-            <AdminAppeals user={user} onBack={() => setCurrentView('profile')} />
+            <AdminAppeals user={user} onBack={() => setCurrentView('profile')} lightMode={adminLightMode} />
         )}
       </main>
     </div>

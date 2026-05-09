@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { MOCK_PROJECTS } from '../DummyData/dummy.jsx';
+
 import { toggleSaveProject, isProjectSaved } from '../utils/savedItems';
 const getTheme = (light) => light ? {
   black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
@@ -14,7 +14,48 @@ const getTheme = (light) => light ? {
   fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
   radius: '16px', radiusLg: '24px',
 };
-
+const dummyRecommendations = [
+  {
+    id: 'rec-1',
+    title: 'AI-Powered Resume Analyzer',
+    author: 'Omar Tariq',
+    authorEmail: 'omar.tariq@student.guc.edu.eg',
+    authorAvatar: 'https://i.pravatar.cc/150?u=omartariq', // <-- Added profile picture
+    course: 'Bachelor Project',
+    description: null,
+    programmingLanguages: 'Python, React, NLP',
+    tags: ['Python', 'React', 'NLP'],
+    createdAt: '2026-04-15T10:00:00Z',
+    githubLink: 'https://github.com/omartariq/resume-analyzer',
+    instructor: 'Dr. Slim',
+    collaborators: [],
+    avgRating: 4.9,
+    ratingCount: 8,
+    flagged: false,
+    isDeactivated: false,
+    isMock: true,
+  },
+  {
+    id: 'rec-2',
+    title: 'FinTech Crypto Dashboard',
+    author: 'Salma Youssef',
+    authorEmail: 'salma.youssef@student.guc.edu.eg',
+    authorAvatar: 'https://i.pravatar.cc/150?u=salmayoussef', // <-- Added profile picture
+    course: 'Web Development',
+    description: null,
+    programmingLanguages: 'JavaScript, Node.js, Tailwind',
+    tags: ['JavaScript', 'Node.js', 'Tailwind'],
+    createdAt: '2026-05-01T14:30:00Z',
+    githubLink: 'https://github.com/salma/crypto-dash',
+    instructor: 'Dr. Milena',
+    collaborators: [],
+    avgRating: 4.8,
+    ratingCount: 5,
+    flagged: false,
+    isDeactivated: false,
+    isMock: true,
+  }
+];
 const formatDate = (dateStr) => {
   if (!dateStr) return null;
   try { return new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
@@ -36,7 +77,9 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
 
   const allPublicProjects = useMemo(() => {
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-    const realProjects = allUsers
+    
+    // Only return real projects mapped from localStorage
+    return allUsers
       .filter(u => u.role === 'Student' && u.projects && u.projects.length > 0)
       .flatMap(u => {
         const authorName = u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email;
@@ -73,17 +116,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
             };
           });
       });
-
-    if (realProjects.length > 0) return realProjects;
-
-    return MOCK_PROJECTS.map(p => {
-      const ratings = p.ratings || [];
-      const avgRating = ratings.length
-        ? Math.round((ratings.reduce((s, r) => s + r.stars, 0) / ratings.length) * 10) / 10
-        : null;
-      return { ...p, avgRating, ratingCount: ratings.length };
-    });
-  }, []);
+  }, [isAdmin]);
 
   const courseOptions = useMemo(
     () => [...new Set(allPublicProjects.map(p => p.course).filter(Boolean))].sort(),
@@ -216,6 +249,34 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
             </div>
           )}
         </div>
+        {/* ✨ Recommended Projects Section ✨ */}
+{user?.role !== 'Administrator' && !searchTerm && !hasFilters && (
+          <div style={{ marginBottom: '32px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+              <span style={{ fontSize: '1.2rem' }}>✨</span>
+              <h2 style={{ fontFamily: D.fontBody, fontSize: '1.1rem', fontWeight: 700, color: D.white, margin: 0 }}>
+                Recommended For You
+              </h2>
+            </div>
+            
+            {/* Displaying as a 2-column Grid so they sit nicely next to each other */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '16px' }}>
+              {dummyRecommendations.map(project => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  D={D}
+                  lightMode={lightMode}
+                  onClick={() => handleSelectProject(project)}
+                  user={user}
+                />
+              ))}
+            </div>
+            
+            {/* A subtle divider before the main list */}
+            <hr style={{ border: 'none', borderBottom: `1px solid ${D.border}`, marginTop: '32px', marginBottom: '8px' }} />
+          </div>
+        )}
 
         {/* Sort controls + count — req 45 */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
@@ -385,7 +446,7 @@ function ProjectCard({ project, D, lightMode, onClick, user }) {
           </div>
         </div>
         {project.createdAt && (
-          <div style={{ color: D.muted2, fontSize: '0.75rem', flexShrink: 0, paddingTop: '2px' }}>
+          <div style={{ color: D.muted2, fontSize: '0.75rem', flexShrink: 0, paddingTop: '2px', paddingRight: '36px' }}>
             {formatDate(project.createdAt)}
           </div>
         )}

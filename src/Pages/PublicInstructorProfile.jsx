@@ -1,6 +1,6 @@
 import React from 'react';
 
-function PublicInstructorProfile({ instructor }) {
+function PublicInstructorProfile({ instructor, lightMode = false }) {
   if (!instructor) return null;
 
   const data = instructor.profileData || {};
@@ -10,7 +10,14 @@ function PublicInstructorProfile({ instructor }) {
     : `Dr. ${instructor.email.split('@')[0]}`;
 
   // ── Design tokens ──
-  const D = {
+  const D = lightMode ? {
+    black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
+    border: '#DEDAD0', gold: '#A67C1E',
+    white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
+    fontDisplay: "'Lora', Georgia, serif",
+    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+    radius: '16px', radiusLg: '24px',
+  } : {
     black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
     border: '#303030', gold: '#C9A84C',
     white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',

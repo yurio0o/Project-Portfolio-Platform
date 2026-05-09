@@ -73,28 +73,34 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
     textTransform: 'uppercase',
   };
 
-  return (
-    <div style={{ minHeight: '100vh', width: '100vw', position: 'relative', left: '50%', transform: 'translateX(-50%)', backgroundColor: '#0C0C0C', display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", padding: '24px', boxSizing: 'border-box' }}>
-      <div style={{ width: '100%', maxWidth: '460px' }}>
+  const L = {
+    bg: '#F7F4ED', card: '#FFFFFF', card3: '#EFF0E8',
+    border: '#DEDAD0', gold: '#A67C1E',
+    white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
+    green: '#1A6B3C', red: '#B91C1C',
+  };
 
-        {/* Title block */}
+  return (
+    <div style={{ minHeight: '100vh', width: '100vw', position: 'relative', left: '50%', transform: 'translateX(-50%)', backgroundColor: L.bg, display: 'flex', justifyContent: 'center', alignItems: 'center', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", padding: '24px', boxSizing: 'border-box' }}><div style={{ width: '100%', maxWidth: '460px' }}>
+
+       {/* Title block */}
         <div style={{ textAlign: 'center', marginBottom: '30px' }}>
-          <div style={{ width: '44px', height: '2px', backgroundColor: '#C9A84C', margin: '0 auto 16px' }} />
-          <h2 style={{ fontFamily: "'Lora', Georgia, serif", fontWeight: 600, fontSize: '1.75rem', color: '#F9F6EE', margin: '0 0 6px' }}>Welcome back</h2>
-          <p style={{ color: '#888070', margin: 0, fontSize: '0.9rem' }}>Sign in to the GUC Portfolio Platform</p>
+          <div style={{ width: '44px', height: '2px', backgroundColor: L.gold, margin: '0 auto 16px' }} />
+          <h2 style={{ fontFamily: "'Lora', Georgia, serif", fontWeight: 600, fontSize: '1.75rem', color: L.white, margin: '0 0 6px' }}>Welcome back</h2>
+          <p style={{ color: L.muted, margin: 0, fontSize: '0.9rem' }}>Sign in to the GUC Portfolio Platform</p>
         </div>
 
         {/* Card */}
-        <div style={{ backgroundColor: '#141414', border: '1px solid #303030', borderTop: '3px solid #C9A84C', borderRadius: '28px', padding: '32px', boxShadow: '0 8px 32px rgba(0,0,0,0.35)' }}>
+        <div style={{ backgroundColor: L.card, border: `1px solid ${L.border}`, borderTop: `3px solid ${L.gold}`, borderRadius: '28px', padding: '32px', boxShadow: '0 8px 32px rgba(0,0,0,0.08)' }}>
 
           {/* Alerts */}
           {successMessage && (
-            <div style={{ padding: '11px 16px', borderRadius: '22px', fontSize: '0.85rem', fontWeight: 500, marginBottom: '14px', backgroundColor: 'rgba(76,175,118,0.1)', border: '1px solid rgba(76,175,118,0.3)', color: '#4CAF76' }}>
+            <div style={{ padding: '11px 16px', borderRadius: '22px', fontSize: '0.85rem', fontWeight: 500, marginBottom: '14px', backgroundColor: 'rgba(26,107,60,0.08)', border: '1px solid rgba(26,107,60,0.25)', color: L.green }}>
               {successMessage}
             </div>
           )}
           {error && (
-            <div style={{ padding: '11px 16px', borderRadius: '22px', fontSize: '0.85rem', fontWeight: 500, marginBottom: '14px', backgroundColor: 'rgba(217,79,79,0.1)', border: '1px solid rgba(217,79,79,0.3)', color: '#D94F4F' }}>
+            <div style={{ padding: '11px 16px', borderRadius: '22px', fontSize: '0.85rem', fontWeight: 500, marginBottom: '14px', backgroundColor: 'rgba(185,28,28,0.08)', border: '1px solid rgba(185,28,28,0.25)', color: L.red }}>
               {error}
             </div>
           )}
@@ -103,20 +109,20 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
 
             {/* Email */}
             <div>
-              <label style={labelStyle}>Email Address</label>
+              <label style={{ ...labelStyle, color: L.muted }}>Email Address</label>
               <input
                 type="email"
                 placeholder="Enter your email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                style={inputStyle}
+                style={{ ...inputStyle, backgroundColor: L.card3, border: `1px solid ${L.border}`, color: L.white }}
               />
             </div>
 
             {/* Password */}
             <div>
-              <label style={labelStyle}>Password</label>
+              <label style={{ ...labelStyle, color: L.muted }}>Password</label>
               <div style={{ position: 'relative' }}>
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -124,10 +130,9 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  style={{ ...inputStyle, paddingRight: '46px' }}
+                  style={{ ...inputStyle, backgroundColor: L.card3, border: `1px solid ${L.border}`, color: L.white, paddingRight: '46px' }}
                 />
-                <span onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '13px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: '#888070' }}>
-                  {showPassword ? (
+                <span onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '13px', top: '50%', transform: 'translateY(-50%)', cursor: 'pointer', color: L.muted }}>{showPassword ? (
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
                       <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
@@ -143,41 +148,41 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
               </div>
             </div>
 
-            {/* Forgot password */}
+           {/* Forgot password */}
             <div style={{ textAlign: 'right', marginTop: '-4px' }}>
-              <span onClick={onForgotPassword} style={{ fontSize: '0.8rem', color: '#C9A84C', cursor: 'pointer' }}>Forgot password?</span>
+              <span onClick={onForgotPassword} style={{ fontSize: '0.8rem', color: L.gold, cursor: 'pointer' }}>Forgot password?</span>
             </div>
 
             {/* Submit */}
             <button
               type="submit"
-              style={{ width: '100%', padding: '11px 26px', borderRadius: '22px', backgroundColor: '#C9A84C', color: '#0C0C0C', border: 'none', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.25s ease' }}
+              style={{ width: '100%', padding: '11px 26px', borderRadius: '22px', backgroundColor: L.gold, color: '#FFFFFF', border: 'none', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.25s ease' }}
             >
               Sign In
             </button>
           </form>
 
           {/* Divider */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: '#5A554A', fontSize: '0.8rem', margin: '18px 0' }}>
-            <div style={{ flex: 1, height: '1px', backgroundColor: '#303030' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: L.muted2, fontSize: '0.8rem', margin: '18px 0' }}>
+            <div style={{ flex: 1, height: '1px', backgroundColor: L.border }} />
             or
-            <div style={{ flex: 1, height: '1px', backgroundColor: '#303030' }} />
+            <div style={{ flex: 1, height: '1px', backgroundColor: L.border }} />
           </div>
 
           {/* Register link */}
-          <div style={{ textAlign: 'center', fontSize: '0.85rem', color: '#888070' }}>
+          <div style={{ textAlign: 'center', fontSize: '0.85rem', color: L.muted }}>
             Don't have an account?{' '}
-            <span onClick={onSwitchToRegister} style={{ color: '#C9A84C', cursor: 'pointer', fontWeight: 600 }}>Register here</span>
+            <span onClick={onSwitchToRegister} style={{ color: L.gold, cursor: 'pointer', fontWeight: 600 }}>Register here</span>
           </div>
         </div>
 
         {/* Demo credentials */}
-        <div style={{ marginTop: '16px', padding: '14px', border: '1px dashed #303030', borderRadius: '22px', fontSize: '0.75rem', color: '#888070' }}>
-          <div style={{ fontWeight: 700, color: '#C9A84C', marginBottom: '6px' }}>Demo Credentials</div>
+        <div style={{ marginTop: '16px', padding: '14px', border: `1px dashed ${L.border}`, borderRadius: '22px', fontSize: '0.75rem', color: L.muted }}>
+          <div style={{ fontWeight: 700, color: L.gold, marginBottom: '6px' }}>Demo Credentials</div>
           Admin:{' '}
-          <code style={{ color: '#F9F6EE', backgroundColor: '#1C1C1C', padding: '2px 6px', borderRadius: '4px' }}>admin.admin@guc.edu.eg</code>
+          <code style={{ color: L.white, backgroundColor: L.card3, padding: '2px 6px', borderRadius: '4px' }}>admin.admin@guc.edu.eg</code>
           {' '}/ {' '}
-          <code style={{ color: '#F9F6EE', backgroundColor: '#1C1C1C', padding: '2px 6px', borderRadius: '4px' }}>admin1234</code>
+          <code style={{ color: L.white, backgroundColor: L.card3, padding: '2px 6px', borderRadius: '4px' }}>admin1234</code>
         </div>
 
       </div>

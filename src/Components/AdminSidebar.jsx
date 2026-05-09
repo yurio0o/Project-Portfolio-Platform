@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 
-function AdminSidebar({ setCurrentView, currentView, handleLogout, user }) {
+function AdminSidebar({ setCurrentView, currentView, handleLogout, user, lightMode = false, toggleTheme }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  const D = {
+  const D = lightMode ? {
+    black2: '#FFFFFF', black3: '#EFF0E8',
+    border: '#DEDAD0', gold: '#A67C1E',
+    white: '#1A1714', muted: '#6E6659',
+    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+  } : {
     black2: '#141414', black3: '#1C1C1C',
     border: '#303030', gold: '#C9A84C',
     white: '#F9F6EE', muted: '#888070',
@@ -74,9 +79,13 @@ const pendingAppealsCount = (() => {
     icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>,
     label: 'Employer Applications', view: 'employer-applications',
     },
-    {
+   {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>,
       label: 'Browse Projects', view: 'projects',
+    },
+    {
+      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>,
+      label: 'Portfolios', view: 'portfolios',
     },
     {
       icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3h18v18H3z" fill="none"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>,
@@ -100,8 +109,7 @@ const pendingAppealsCount = (() => {
       )}
 
       {/* HAMBURGER BUTTON */}
-      <div onClick={() => setIsSidebarOpen(true)} style={{ position: 'fixed', top: '16px', left: '16px', zIndex: 997, display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', backgroundColor: D.black2, padding: '8px 14px', borderRadius: '10px', boxShadow: '0 2px 12px rgba(0,0,0,0.4)', border: `1px solid ${D.border}` }}>
-        <div style={{ position: 'relative' }}>
+      <div onClick={() => setIsSidebarOpen(true)} style={{ position: 'fixed', top: '16px', left: '16px', zIndex: 997, display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', backgroundColor: lightMode ? '#FFFFFF' : '#141414', padding: '8px 14px', borderRadius: '10px', boxShadow: '0 2px 12px rgba(0,0,0,0.2)', border: `1px solid ${D.border}` }}><div style={{ position: 'relative' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
             <div style={{ width: '18px', height: '2px', backgroundColor: D.white, borderRadius: '2px' }} />
@@ -122,7 +130,7 @@ const pendingAppealsCount = (() => {
           <div style={{ fontSize: '1.1em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>GUC <span style={{ fontWeight: 400, color: D.muted }}>Portfolio</span></div>
           <span onClick={() => setIsSidebarOpen(false)} style={{ cursor: 'pointer', fontSize: '1.4em', color: D.muted, lineHeight: 1 }}>&times;</span>
         </div>
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1, overflowY: 'auto' }}>
           {navItems.map((item, i) => {
             const isActive = currentView === item.view && item.label !== 'Course Requests';
             return (
@@ -144,7 +152,18 @@ const pendingAppealsCount = (() => {
             );
           })}
         </div>
-        <div style={{ padding: '16px 20px', borderTop: `1px solid ${D.border}` }}>
+        <div style={{ padding: '16px 20px', borderTop: `1px solid ${D.border}`, display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <button
+            onClick={toggleTheme}
+            style={{ width: '100%', padding: '9px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: '8px', cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.85em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+          >
+            {lightMode ? (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            ) : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            )}
+            {lightMode ? 'Dark Mode' : 'Light Mode'}
+          </button>
           <button onClick={handleLogout} style={{ width: '100%', padding: '10px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.9em' }}>
             Log Out
           </button>

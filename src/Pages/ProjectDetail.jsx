@@ -73,7 +73,7 @@ function FeedbackBox({ label, value, isEditing, draft, setDraft, onEdit, onSave,
     );
 }
 
-function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, setCurrentView, setSelectedPortfolio, setViewedInstructor }) {
+function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, setCurrentView, setSelectedPortfolio, setViewedInstructor, lightMode = false }) {
     const [project, setProject]         = useState(null);
     const [activeTab, setActiveTab]     = useState('overview');
     const [successMsg, setSuccessMsg]   = useState('');
@@ -131,7 +131,15 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
     };
 
     // ── Design tokens ──
-    const D = {
+    const D = lightMode ? {
+        black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
+        border: '#DEDAD0', gold: '#A67C1E',
+        white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
+        green: '#1A6B3C', red: '#C0392B',
+        fontDisplay: "'Lora', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+        radius: '22px', radiusLg: '28px',
+    } : {
         black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
         border: '#303030', gold: '#C9A84C',
         white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
@@ -431,7 +439,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
     const displayRating = getDisplayRating();
 
     return (
-        <div style={{ padding: '40px 20px', maxWidth: '820px', margin: '0 auto', fontFamily: D.fontBody }}>
+       <div style={{ padding: '40px 20px', maxWidth: '820px', margin: '0 auto', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
 
            {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '6px' }}>
@@ -621,7 +629,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                             {/* Creator Row */}
                             {(() => {
                                 const creatorData = getUserProfileData(ownerEmail);
-                                return (
+                               return (
                                     <MemberRow 
                                         name={getUserName(ownerEmail)} 
                                         email={ownerEmail} 
@@ -629,6 +637,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                                         badgeColor={D.gold} 
                                         avatar={creatorData?.profileData?.profilePic}
                                         onClick={() => handleMemberClick(ownerEmail, 'Student')}
+                                        theme={D}
                                     />
                                 );
                             })()}
@@ -637,7 +646,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                                 ? <p style={{ color: D.muted2, fontSize: '0.88em', textAlign: 'center', margin: '8px 0', fontStyle: 'italic' }}>No collaborators yet.</p>
                                 : project.collaborators.map(c => {
                                     const cData = getUserProfileData(c.email);
-                                    return (
+                                   return (
                                         <MemberRow 
                                             key={c.email} 
                                             name={c.name} 
@@ -646,6 +655,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                                             badgeColor={c.role === 'Course Instructor' ? D.gold : D.green}
                                             avatar={cData?.profileData?.profilePic}
                                             onClick={() => handleMemberClick(c.email, c.role)}
+                                            theme={D}
                                             action={isCreator && !readOnly && c.role !== 'Course Instructor'
                                                 ? <button onClick={() => handleRemoveCollaborator(c.email)} style={{ padding: '4px 10px', fontSize: '0.78em', borderRadius: '8px', border: `1px solid rgba(217,79,79,0.4)`, backgroundColor: 'transparent', color: D.red, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Remove</button>
                                                 : null}
@@ -1021,13 +1031,19 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
     );
 }
 
-function MemberRow({ name, email, badge, badgeColor, action, avatar, onClick }) {
+function MemberRow({ name, email, badge, badgeColor, action, avatar, onClick, theme }) {
+    const bg = theme?.black3 || '#1C1C1C';
+    const bgHover = theme?.black2 || '#252525';
+    const border = theme?.border || '#303030';
+    const white = theme?.white || '#F9F6EE';
+    const muted = theme?.muted || '#888070';
+
     return (
         <div 
             onClick={onClick}
-            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: '#1C1C1C', borderRadius: '14px', border: '1px solid #303030', cursor: onClick ? 'pointer' : 'default', transition: 'all 0.2s' }}
-            onMouseEnter={e => { if (onClick) { e.currentTarget.style.borderColor = badgeColor; e.currentTarget.style.backgroundColor = '#252525'; } }}
-            onMouseLeave={e => { if (onClick) { e.currentTarget.style.borderColor = '#303030'; e.currentTarget.style.backgroundColor = '#1C1C1C'; } }}
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px', backgroundColor: bg, borderRadius: '14px', border: `1px solid ${border}`, cursor: onClick ? 'pointer' : 'default', transition: 'all 0.2s' }}
+            onMouseEnter={e => { if (onClick) { e.currentTarget.style.borderColor = badgeColor; e.currentTarget.style.backgroundColor = bgHover; } }}
+            onMouseLeave={e => { if (onClick) { e.currentTarget.style.borderColor = border; e.currentTarget.style.backgroundColor = bg; } }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                 <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: `${badgeColor}15`, border: `1px solid ${badgeColor}40`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: badgeColor, flexShrink: 0, overflow: 'hidden' }}>
@@ -1037,8 +1053,8 @@ function MemberRow({ name, email, badge, badgeColor, action, avatar, onClick }) 
                     }
                 </div>
                 <div>
-                    <div style={{ fontWeight: 600, color: '#F9F6EE', fontSize: '0.9em' }}>{name}</div>
-                    <div style={{ color: '#888070', fontSize: '0.8em' }}>{email}</div>
+                    <div style={{ fontWeight: 600, color: white, fontSize: '0.9em' }}>{name}</div>
+                    <div style={{ color: muted, fontSize: '0.8em' }}>{email}</div>
                 </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

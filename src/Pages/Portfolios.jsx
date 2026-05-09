@@ -1,8 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { toggleSavePortfolio, isPortfolioSaved } from '../utils/savedItems';
 
-function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
-    const D = {
+function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio, lightMode = false }) {
+    const D = lightMode ? {
+        black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
+        border: '#DEDAD0', gold: '#A67C1E',
+        white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
+        green: '#1A6B3C', red: '#C0392B',
+        fontDisplay: "'Lora', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+        radius: '22px', radiusLg: '28px',
+    } : {
         black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
         border: '#303030', gold: '#C9A84C',
         white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
@@ -86,7 +94,7 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
     };
 
     return (
-        <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody }}>
+        <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
             <div style={{ width: '100%', maxWidth: '900px' }}>
 
                 {/* Header */}
