@@ -36,6 +36,7 @@ import CreateAdmin from './Pages/CreateAdmin';
 import AdminFlaggedProjects from './Pages/AdminFlaggedProjects';
 import AdminAppeals from './Pages/AdminAppeals';
 import { dummyUsers, dummyCourseRequests, dummyCourses, dummyNotifications, dummyStudentsWithProjects } from './DummyData/dummy';
+import SavedItems from './Pages/SavedItems';
 
 const PUBLIC_VIEWS = ['home', 'login', 'register', 'forgotPassword'];
 
@@ -46,9 +47,11 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [searchSelectedProject, setSearchSelectedProject] = useState(null);
   const [selectedPortfolio, setSelectedPortfolio] = useState(null);
+ 
   const [employerLightMode, setEmployerLightMode] = useState(
     () => localStorage.getItem('guc_employer_theme') === 'light'
   );
+  
 
   const toggleEmployerTheme = () => {
     const next = !employerLightMode;
@@ -143,25 +146,34 @@ if (!hasStudentsWithProjects) {
 
         {currentView === 'projects' && <Projects setCurrentView={setCurrentView} user={user} lightMode={user?.role === 'Employer' ? employerLightMode : false} setSearchSelectedProject={setSearchSelectedProject} />}
 
-        {currentView === 'public-project-detail' && searchSelectedProject && (
-          <PublicProjectDetail
-            project={searchSelectedProject}
-            user={user}
-            onBack={() => setCurrentView('projects')}
-            lightMode={user?.role === 'Employer' ? employerLightMode : false}
-          />
-        )}
+        {currentView === 'public-project-detail' && (searchSelectedProject || selectedProject) && (
+    <PublicProjectDetail
+        project={searchSelectedProject || selectedProject}
+        user={user}
+        onBack={() => setCurrentView(currentView)}
+        lightMode={user?.role === 'Employer' ? employerLightMode : false}
+    />
+)}
 
         {currentView === 'courses' && <CourseManagement user={user} onBack={() => setCurrentView('profile')} />}
 
         {currentView === 'instructors' && (
-          <InstructorSearch
-            setCurrentView={setCurrentView}
-            setViewedInstructor={setViewedInstructor}
-            lightMode={user?.role === 'Employer' ? employerLightMode : false}
-          />
-        )}
-
+    <InstructorSearch
+        setCurrentView={setCurrentView}
+        setViewedInstructor={setViewedInstructor}
+        lightMode={user?.role === 'Employer' ? employerLightMode : false}
+        user={user}
+    />
+)}
+{currentView === 'saved-items' && user && (
+    <SavedItems
+        user={user}
+        onBack={() => setCurrentView('profile')}
+        setCurrentView={setCurrentView}
+        setSearchSelectedProject={setSearchSelectedProject}
+        setViewedInstructor={setViewedInstructor}
+    />
+)}
         {currentView === 'public-instructor-profile' && (
           <PublicInstructorProfile
             instructor={viewedInstructor}

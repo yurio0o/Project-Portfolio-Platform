@@ -10,6 +10,7 @@ function StudentInternshipSearch({ user, setCurrentView }) {
   const [selectedInternship, setSelectedInternship] = useState(null);
   const [coverLetter, setCoverLetter] = useState('');
   const [loading, setLoading] = useState(true);
+  
 
   // ── Design tokens ──
   const D = {
@@ -21,7 +22,8 @@ function StudentInternshipSearch({ user, setCurrentView }) {
     fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
     radius: '16px', radiusLg: '24px',
   };
-
+  const uniqueCompanies = [...new Set(internships.map(i => i.companyName).filter(Boolean))].sort();
+  
   // Hardcoded fallback image for companies without a logo
   const defaultCompanyPic = "https://images.unsplash.com/photo-1560179707-f14e90ef3623?q=80&w=200&auto=format&fit=crop";
 
@@ -167,6 +169,7 @@ function StudentInternshipSearch({ user, setCurrentView }) {
         </div>
 
         {/* Filters */}
+                {/* Filters */}
         <div style={{
           backgroundColor: D.black2,
           padding: '24px',
@@ -178,6 +181,7 @@ function StudentInternshipSearch({ user, setCurrentView }) {
           gap: '16px',
           alignItems: 'flex-end'
         }}>
+          
           <div style={{ flex: 1, minWidth: '240px' }}>
             <label style={labelStyle}>Search</label>
             <div style={{ position: 'relative' }}>
@@ -192,15 +196,19 @@ function StudentInternshipSearch({ user, setCurrentView }) {
             </div>
           </div>
 
-          <div style={{ flex: 1, minWidth: '200px' }}>
+          {/* Company Name - Dropdown */}
+          <div style={{ minWidth: '220px' }}>
             <label style={labelStyle}>Company Name</label>
-            <input
-              type="text"
-              placeholder="Type company name..."
-              value={companyFilter}
-              onChange={(e) => setCompanyFilter(e.target.value)}
-              style={inputStyle}
-            />
+            <select 
+              value={companyFilter} 
+              onChange={(e) => setCompanyFilter(e.target.value)} 
+              style={selectStyle}
+            >
+              <option value="">All Companies</option>
+              {uniqueCompanies.map(company => (
+                <option key={company} value={company}>{company}</option>
+              ))}
+            </select>
           </div>
 
           <div style={{ minWidth: '160px' }}>

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { toggleSavePortfolio, isPortfolioSaved } from '../utils/savedItems';
 
 function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
     const D = {
@@ -15,6 +16,9 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
     const [majorFilter, setMajorFilter] = useState('');
     const [skillFilter, setSkillFilter] = useState('');
     const [sortBy, setSortBy] = useState('name');
+
+    // Local state for instant bookmark UI update
+    const [savedPortfolios, setSavedPortfolios] = useState(new Set());
 
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const students = allUsers.filter(u => u.role === 'Student');
@@ -57,6 +61,19 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
         return list;
     }, [search, majorFilter, skillFilter, sortBy, allUsers.length]);
 
+    const handleSavePortfolio = (email, name) => {
+        const result = toggleSavePortfolio(user.email, email, name);
+        
+        setSavedPortfolios(prev => {
+            const newSet = new Set(prev);
+            if (result) newSet.add(email);
+            else newSet.delete(email);
+            return newSet;
+        });
+    };
+
+    const isSaved = (email) => savedPortfolios.has(email) || (user && isPortfolioSaved(user.email, email));
+
     const inputStyle = {
         width: '100%', padding: '10px 14px', borderRadius: D.radius,
         border: `1px solid ${D.border}`, backgroundColor: D.black3,
@@ -89,7 +106,6 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
                 {/* Filters Box */}
                 <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderRadius: D.radiusLg, padding: '20px 24px', marginBottom: '24px' }}>
                     
-                    {/* Search taking full width */}
                     <div style={{ marginBottom: '16px' }}>
                         <label style={labelStyle}>Search by Name or Email</label>
                         <div style={{ position: 'relative' }}>
@@ -104,7 +120,6 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
                         </div>
                     </div>
 
-                    {/* 2-Column Grid for Filters */}
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                         <div>
                             <label style={labelStyle}>Filter by Major</label>
@@ -140,7 +155,6 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
                         {portfolios.length} portfolio{portfolios.length !== 1 ? 's' : ''} found
                     </div>
 
-                    {/* Sort Pill Buttons */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em', marginRight: '4px' }}>Sort:</span>
                         {[
@@ -163,8 +177,6 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
                                     cursor: 'pointer',
                                     transition: 'all 0.2s'
                                 }}
-                                onMouseEnter={e => { if (sortBy !== opt.id) { e.currentTarget.style.borderColor = D.muted; e.currentTarget.style.color = D.white; } }}
-                                onMouseLeave={e => { if (sortBy !== opt.id) { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.color = D.muted; } }}
                             >
                                 {opt.label}
                             </button>
@@ -179,44 +191,83 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio }) {
                     </div>
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        {portfolios.map(p => (
-                            <div
-                                key={p.email}
-                                onClick={() => { setSelectedPortfolio(p.email); setCurrentView('public-portfolio'); }}
-                                style={{ backgroundColor: D.black2, borderRadius: D.radiusLg, padding: '20px 24px', border: `1px solid ${D.border}`, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '16px', transition: 'all 0.2s' }}
-                                onMouseEnter={e => { e.currentTarget.style.borderColor = D.gold; e.currentTarget.style.backgroundColor = D.black3; }}
-                                onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.backgroundColor = D.black2; }}
-                            >
-                                {/* Avatar - Circle layout */}
-                                <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(201,168,76,0.1)', border: `1px solid ${D.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold, flexShrink: 0, overflow: 'hidden' }}>
-                                    {p.avatar
-                                        ? <img src={p.avatar} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                                        : <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>{p.name.charAt(0).toUpperCase()}</span>
-                                    }
-                                </div>
+                        {portfolios.map(p => {
+                            const saved = isSaved(p.email);
 
-                                {/* Info */}
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontWeight: 700, color: D.white, fontSize: '0.95rem', marginBottom: '3px' }}>{p.name}</div>
-                                    <div style={{ color: D.muted, fontSize: '0.82rem', marginBottom: '6px' }}>{p.email}{p.major ? ` · ${p.major}` : ''}</div>
-                                    {p.skills && (
-                                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                            {p.skills.split(',').slice(0, 4).map((s, i) => s.trim() && (
-                                                <span key={i} style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '8px', backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, border: '1px solid rgba(201,168,76,0.2)', fontWeight: 600 }}>
-                                                    {s.trim()}
-                                                </span>
-                                            ))}
-                                        </div>
+                            return (
+                                <div
+                                    key={p.email}
+                                    onClick={() => { 
+                                        setSelectedPortfolio(p.email); 
+                                        setCurrentView('public-portfolio'); 
+                                    }}
+                                    style={{ 
+                                        backgroundColor: D.black2, 
+                                        borderRadius: D.radiusLg, 
+                                        padding: '20px 24px', 
+                                        border: `1px solid ${D.border}`, 
+                                        cursor: 'pointer', 
+                                        display: 'flex', 
+                                        alignItems: 'center', 
+                                        gap: '16px', 
+                                        transition: 'all 0.2s',
+                                        position: 'relative'
+                                    }}
+                                    onMouseEnter={e => { e.currentTarget.style.borderColor = D.gold; e.currentTarget.style.backgroundColor = D.black3; }}
+                                    onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.backgroundColor = D.black2; }}
+                                >
+                                    {/* Avatar */}
+                                    <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(201,168,76,0.1)', border: `1px solid ${D.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold, flexShrink: 0, overflow: 'hidden' }}>
+                                        {p.avatar
+                                            ? <img src={p.avatar} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                            : <span style={{ fontWeight: 700, fontSize: '1.1rem' }}>{p.name.charAt(0).toUpperCase()}</span>
+                                        }
+                                    </div>
+
+                                    {/* Info */}
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div style={{ fontWeight: 700, color: D.white, fontSize: '0.95rem', marginBottom: '3px' }}>{p.name}</div>
+                                        <div style={{ color: D.muted, fontSize: '0.82rem', marginBottom: '6px' }}>{p.email}{p.major ? ` · ${p.major}` : ''}</div>
+                                        {p.skills && (
+                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                                                {p.skills.split(',').slice(0, 4).map((s, i) => s.trim() && (
+                                                    <span key={i} style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '8px', backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, border: '1px solid rgba(201,168,76,0.2)', fontWeight: 600 }}>
+                                                        {s.trim()}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Project count */}
+                                    <div style={{ textAlign: 'center', flexShrink: 0, marginRight: '12px' }}>
+                                        <div style={{ fontSize: '1.4rem', fontWeight: 700, color: D.gold, lineHeight: 1 }}>{p.projectCount}</div>
+                                        <div style={{ fontSize: '0.72rem', color: D.muted, marginTop: '2px' }}>project{p.projectCount !== 1 ? 's' : ''}</div>
+                                    </div>
+
+                                    {/* Save Portfolio Button */}
+                                    {user && (user.role === 'Student' || user.role === 'Employer') && (
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleSavePortfolio(p.email, p.name);
+                                            }}
+                                            style={{ 
+                                                background: 'none', 
+                                                border: 'none', 
+                                                cursor: 'pointer', 
+                                                color: saved ? D.gold : D.muted,
+                                                padding: '8px'
+                                            }}
+                                        >
+                                            <svg width="22" height="22" viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                            </svg>
+                                        </button>
                                     )}
                                 </div>
-
-                                {/* Project count */}
-                                <div style={{ textAlign: 'center', flexShrink: 0 }}>
-                                    <div style={{ fontSize: '1.4rem', fontWeight: 700, color: D.gold, lineHeight: 1 }}>{p.projectCount}</div>
-                                    <div style={{ fontSize: '0.72rem', color: D.muted, marginTop: '2px' }}>project{p.projectCount !== 1 ? 's' : ''}</div>
-                                </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>

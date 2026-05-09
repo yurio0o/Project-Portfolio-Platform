@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { MOCK_PROJECTS } from '../DummyData/dummy.jsx';
-
+import { toggleSaveProject, isProjectSaved } from '../utils/savedItems';
 const getTheme = (light) => light ? {
   black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
   border: '#DEDAD0', gold: '#A67C1E',
@@ -270,6 +270,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
                   D={D}
                   lightMode={lightMode}
                   onClick={() => handleSelectProject(project)}
+                  user={user}
                 />
               ))}
               {remaining > 0 && (
@@ -282,6 +283,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
                   >
                     Load More ({remaining} remaining)
                   </button>
+                 
                 </div>
               )}
             </>
@@ -293,10 +295,22 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
   );
 }
 
-function ProjectCard({ project, D, lightMode, onClick }) {
+function ProjectCard({ project, D, lightMode, onClick, user }) {
   const [hovered, setHovered] = useState(false);
   const isFlagged = project.flagged;
   const isDeactivated = project.isDeactivated;
+
+  const [saved, setSaved] = useState(() => 
+    user ? isProjectSaved(user.email, project.id, project.authorEmail) : false
+  );
+
+  const handleBookmark = (e) => {
+    e.stopPropagation();           // Prevents opening the project when clicking bookmark
+    if (!user) return;
+    
+    const result = toggleSaveProject(user.email, project);
+    setSaved(result);
+  };
 
   return (
     <div
@@ -313,6 +327,7 @@ function ProjectCard({ project, D, lightMode, onClick }) {
         transform: hovered ? 'translateY(-2px)' : 'none',
         boxShadow: hovered ? '0 4px 16px rgba(0,0,0,0.15)' : '0 1px 4px rgba(0,0,0,0.06)',
         opacity: isDeactivated && !isFlagged ? 0.7 : 1,
+        position: 'relative'
       }}
     >
       {/* Admin status badges */}
@@ -329,6 +344,29 @@ function ProjectCard({ project, D, lightMode, onClick }) {
             </span>
           )}
         </div>
+      )}
+
+      {/* Bookmark Button - Top Right */}
+      {user && (user.role === 'Student' || user.role === 'Employer') && (
+        <button
+          onClick={handleBookmark}
+          title={saved ? 'Remove from saved' : 'Save project'}
+          style={{
+            position: 'absolute',
+            top: '18px',
+            right: '18px',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            color: saved ? D.gold : D.muted,
+            padding: '6px',
+            zIndex: 10
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </button>
       )}
 
       {/* Row 1: avatar + author + course + instructor + date */}

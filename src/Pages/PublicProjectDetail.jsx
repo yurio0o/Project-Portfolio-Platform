@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { toggleSaveProject, isProjectSaved, toggleSavePortfolio, isPortfolioSaved } from '../utils/savedItems';
 
 const getTheme = (light) => light ? {
   black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
@@ -21,6 +22,7 @@ const TASK_STATUS_COLORS = {
   Postponed: { bg: 'rgba(201,168,76,0.15)',  color: '#C9A84C' },
   Completed: { bg: 'rgba(76,175,118,0.15)',  color: '#4CAF76' },
 };
+
 
 function Stars({ value, max = 5, interactive = false, hovered = 0, onHover, onClick, size = '1.5em' }) {
   return (
@@ -49,6 +51,7 @@ const formatDate = (dateStr) => {
 };
 
 function PublicProjectDetail({ project: initialProject, user, onBack, lightMode = false }) {
+  
   const [project, setProject] = useState(null);
   const [isUnavailable, setIsUnavailable] = useState(false);
   const [myRating, setMyRating] = useState(0);
@@ -59,22 +62,21 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
   const [flagModalOpen, setFlagModalOpen] = useState(false);
   const [flagReason, setFlagReason] = useState('');
   const [flagError, setFlagError] = useState('');
-  const [isFav, setIsFav] = useState(() => {
-    if (!user || user.role !== 'Employer') return false;
-    const users = JSON.parse(localStorage.getItem('guc_users')) || [];
-    const me = users.find(u => u.email === user.email);
-    return (me?.favorites || []).includes(initialProject.authorEmail);
-  });
+
+  // ✅ Only ONE declaration for each
+  const [isProjectBookmarked, setIsProjectBookmarked] = useState(false);
+  const [isPortfolioBookmarked, setIsPortfolioBookmarked] = useState(false);
 
   const D = getTheme(lightMode);
-
-  useEffect(() => {
+    useEffect(() => {
     if (initialProject.isMock) {
       setProject(initialProject);
+      setIsProjectBookmarked(user ? isProjectSaved(user.email, initialProject.id, initialProject.authorEmail) : false);
+      setIsPortfolioBookmarked(user ? isPortfolioSaved(user.email, initialProject.authorEmail) : false);
       return;
     }
 
-    // Re-read from localStorage to check current visibility (req 46 edge case)
+    // Re-read from localStorage to check current visibility
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
     const owner = allUsers.find(u => u.email === initialProject.authorEmail);
     const p = owner?.projects?.find(proj => proj.id === initialProject.id);
@@ -109,11 +111,15 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
     };
     setProject(rebuilt);
 
+    // Initialize Bookmark States
+    setIsProjectBookmarked(user ? isProjectSaved(user.email, rebuilt.id, rebuilt.authorEmail) : false);
+    setIsPortfolioBookmarked(user ? isPortfolioSaved(user.email, rebuilt.authorEmail) : false);
+
     if (user?.role === 'Course Instructor') {
       const mine = ratings.find(r => r.instructorEmail === user.email);
       if (mine) setMyRating(mine.stars);
     }
-  }, [initialProject]);
+  }, [initialProject, user, onBack]);
 
   const persist = (updatedProject) => {
     const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
@@ -236,6 +242,7 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
     );
   }
 
+  
   if (!project) return (
     <div style={{ backgroundColor: D.black, minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.muted, fontFamily: D.fontBody }}>
       Loading…
@@ -472,16 +479,36 @@ function PublicProjectDetail({ project: initialProject, user, onBack, lightMode 
           )}
 
           {/* Employer save to favorites */}
-          {user?.role === 'Employer' && project.authorEmail && (
-            <div style={card}>
-              <button
-                onClick={toggleFavorite}
-                style={{ width: '100%', padding: '12px', backgroundColor: isFav ? 'transparent' : D.gold, color: isFav ? D.gold : '#0C0C0C', border: `1px solid ${isFav ? D.gold : 'transparent'}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.92rem', transition: 'all 0.15s' }}
-              >
-                {isFav ? '★ Saved to Favorites' : '☆ Save Student to Favorites'}
-              </button>
-            </div>
-          )}
+          {/* Save project + portfolio — students and employers */}
+{(user?.role === 'Student' || user?.role === 'Employer') && (
+    <div style={{ ...card, display: 'flex', gap: '12px' }}>
+        <button
+            onClick={() => {
+                const result = toggleSaveProject(user.email, project);
+                setIsProjectBookmarked(result);
+            }}
+            style={{ flex: 1, padding: '11px', backgroundColor: isProjectBookmarked ? 'rgba(201,168,76,0.1)' : 'transparent', color: isProjectBookmarked ? D.gold : D.muted, border: `1px solid ${isProjectBookmarked ? D.gold : D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.15s' }}
+        >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill={isProjectBookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            {isProjectBookmarked ? 'Project Saved' : 'Save Project'}
+        </button>
+        <button
+            onClick={() => {
+                const ownerName = project.author || project.authorEmail;
+                const result = toggleSavePortfolio(user.email, project.authorEmail, ownerName);
+                setIsPortfolioBookmarked(result);
+            }}
+            style={{ flex: 1, padding: '11px', backgroundColor: isPortfolioBookmarked ? 'rgba(201,168,76,0.1)' : 'transparent', color: isPortfolioBookmarked ? D.gold : D.muted, border: `1px solid ${isPortfolioBookmarked ? D.gold : D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', transition: 'all 0.15s' }}
+        >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill={isPortfolioBookmarked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            {isPortfolioBookmarked ? 'Portfolio Saved' : 'Save Portfolio'}
+        </button>
+    </div>
+)}
 
           {/* Flagged status banner */}
           {project.flagged && (
