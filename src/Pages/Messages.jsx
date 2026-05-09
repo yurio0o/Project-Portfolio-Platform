@@ -45,7 +45,9 @@ const getDynamicChats = (role) => {
           { id: 1, text: 'Your employer account has been officially verified by the university.', sender: 'them', time: 'Monday' },
           { id: 2, text: 'Excellent, thank you. I will start posting internships today.', sender: 'me', time: 'Monday' },
         ]
-      }
+      },
+      
+
     ];
   }
 
@@ -115,7 +117,97 @@ const getDynamicChats = (role) => {
         { id: 2, text: 'Yes! I booked room B.', sender: 'me', time: 'Tuesday' },
         { id: 3, text: 'Perfect, see you then.', sender: 'them', time: 'Tuesday' },
       ]
-    }
+    },
+    {
+  id: 'chat-stu-4',
+  user: { 
+    name: 'Dean Winchester', 
+    role: 'Student', 
+    avatar: '/images/dean2.jpg',
+    isOnline: true 
+  },
+  unread: 1,
+  messages: [
+    { 
+      id: 1, 
+      text: 'Hey, are you always this good at designing interfaces or am I just distracted by you?', 
+      sender: 'them', 
+      time: '2:14 PM' 
+    },
+    { 
+      id: 2, 
+      text: 'I opened the project to review the dashboard and somehow ended up staring at your profile instead.', 
+      sender: 'them', 
+      time: '2:15 PM' 
+    },
+    { 
+      id: 3, 
+      text: 'Also… if you survive this semester, I think I owe you coffee.', 
+      sender: 'them', 
+      time: '2:16 PM' 
+    },
+  ]
+},
+{
+  id: 'chat-stu-5',
+  user: { 
+    name: 'Tamer hos hos', 
+    role: 'Student', 
+    avatar: '/images/tamer0.jpg',
+    isOnline: true 
+  },
+  unread: 1,
+  messages: [
+    { 
+      id: 1, 
+      text: 'mesh hateb3atili sowarek?', 
+      sender: 'them', 
+      time: '2:14 PM' 
+    },
+    { 
+      id: 2, 
+      text: 'mesh betrod 3alaya leh ya gameel', 
+      sender: 'them', 
+      time: '2:15 PM' 
+    },
+    { 
+      id: 3, 
+      text: '...', 
+      sender: 'them', 
+      time: '2:16 PM' 
+    },
+  ]
+},
+{
+  id: 'chat-stu-6',
+  user: { 
+    name: 'Hesham <33', 
+    role: 'Student', 
+    avatar: '/images/image.png',
+    isOnline: true 
+  },
+  unread: 1,
+  messages: [
+    { 
+      id: 1, 
+      text: 'ana nazel el sho8l dlwa2ti, mosalsal el le3ba fl taree2', 
+      sender: 'them', 
+      time: '2:14 PM' 
+    },
+    { 
+      id: 2, 
+      text: 'wa7ashtini ya 7lwa', 
+      sender: 'them', 
+      time: '2:15 PM' 
+    },
+    { 
+      id: 3, 
+      text: 'hatigi el tasweer 3ala emta', 
+      sender: 'them', 
+      time: '2:16 PM' 
+    },
+  ]
+},
   ];
 };
 
