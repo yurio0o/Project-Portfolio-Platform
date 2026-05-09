@@ -106,8 +106,14 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
     const [draftFeedbackDraft, setDraftFeedbackDraft]     = useState('');
 
     // Project edit modal
+    // Project edit modal
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [editForm, setEditForm]     = useState({});
+
+    // Flag modal
+    const [flagModalOpen, setFlagModalOpen] = useState(false);
+    const [flagReason, setFlagReason]       = useState('');
+    const [flagError, setFlagError]         = useState('');
 
     const openEditModal = () => {
         setEditForm({
@@ -128,6 +134,44 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
         saveProject(updated);
         setIsEditOpen(false);
         showSuccess('Project updated.');
+    };
+
+    const handleFlag = () => {
+        if (!flagReason.trim()) { setFlagError('Please provide a reason for flagging.'); return; }
+        const flaggerName = getUserName(user.email);
+        const updated = {
+            ...project,
+            flagged: true,
+            flagReason: flagReason.trim(),
+            flaggedBy: user.email,
+            flaggedByName: flaggerName,
+            flaggedAt: new Date().toISOString(),
+            isDeactivated: true,
+            appeal: null,
+        };
+        saveProject(updated);
+        pushOldNotif(ownerEmail, `Your project "${project.title}" has been flagged by ${flaggerName}. Reason: ${flagReason.trim()}`);
+        pushUserNotif(ownerEmail, `Your project "${project.title}" has been flagged and deactivated. Reason: ${flagReason.trim()}`, 'flag');
+        setFlagModalOpen(false);
+        setFlagReason('');
+        setFlagError('');
+        showSuccess('Project flagged and deactivated.');
+    };
+
+    const handleUnflag = () => {
+        const updated = {
+            ...project,
+            flagged: false,
+            flagReason: '',
+            flaggedBy: '',
+            flaggedByName: '',
+            flaggedAt: '',
+            isDeactivated: false,
+            appeal: null,
+        };
+        saveProject(updated);
+        pushUserNotif(ownerEmail, `Your project "${project.title}" has been reactivated.`, 'flag');
+        showSuccess('Project unflagged and reactivated.');
     };
 
     // ── Design tokens ──
@@ -244,6 +288,23 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
         }
     };
 
+   const notifyStudent = (toEmail, message, type) => {
+        const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+        const updated = allUsers.map(u => u.email !== toEmail ? u : {
+            ...u,
+            notifications: [...(u.notifications || []), { id: Date.now() + Math.random(), message, type, date: new Date().toISOString(), isRead: false }]
+        });
+        localStorage.setItem('guc_users', JSON.stringify(updated));
+    };
+
+    
+
+    const handleAdminToggleDeactivate = () => {
+        const next = !project.isDeactivated;
+        saveProject({ ...project, isDeactivated: next });
+        showSuccess(next ? 'Project deactivated.' : 'Project activated.');
+    };
+
     if (!project) return (
         <div style={{ padding: '40px', textAlign: 'center', color: D.muted, fontFamily: D.fontBody }}>
             Loading project…
@@ -251,12 +312,14 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
     );
 
     const isBachelor       = project.course === 'Bachelor Project';
+    const isAdmin          = user?.role === 'Administrator';
     const isCreator        = user?.email === ownerEmail;
     const isCollaborator   = !isCreator && (project.collaborators || []).some(c => c.email === user?.email && c.role === 'Collaborator');
     const isAssignedInstructor = user?.role === 'Course Instructor' && (project.collaborators || []).some(c => c.email === user?.email && c.role === 'Course Instructor');
     const isMember         = isCreator || isCollaborator || isAssignedInstructor;
     const studentCollabs   = (project.collaborators || []).filter(c => c.role === 'Collaborator');
     const myInstructorName = user ? getUserName(user.email) : '';
+    const canFlag = !project.flagged && (user?.role === 'Course Instructor' || isAdmin);
 
     const tabs = ['overview', 'team', 'tasks'];
     if (isBachelor && isMember) tabs.push('drafts');
@@ -453,6 +516,27 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                     Back
                 </button>
                 <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>{project.title}</h2>
+               {(user?.role === 'Administrator' || user?.role === 'Course Instructor') && !isCreator && (
+                    project.flagged ? (
+                        <button
+                            onClick={handleUnflag}
+                            style={{ background: 'none', border: `1px solid rgba(76,175,118,0.4)`, cursor: 'pointer', color: D.green, padding: '4px 12px', display: 'flex', alignItems: 'center', gap: '5px', borderRadius: '8px', fontFamily: D.fontBody, fontSize: '0.78rem', fontWeight: 700, flexShrink: 0 }}
+                            title="Remove flag"
+                        >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>
+                            Unflag
+                        </button>
+                    ) : (
+                        <button
+                            onClick={() => { setFlagModalOpen(true); setFlagReason(''); setFlagError(''); }}
+                            style={{ background: 'none', border: `1px solid rgba(217,79,79,0.4)`, cursor: 'pointer', color: D.red, padding: '4px 12px', display: 'flex', alignItems: 'center', gap: '5px', borderRadius: '8px', fontFamily: D.fontBody, fontSize: '0.78rem', fontWeight: 700, flexShrink: 0 }}
+                            title="Flag project"
+                        >
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                            Flag Project
+                        </button>
+                    )
+                )}
                {isCreator && !readOnly && (
                     <button
                         onClick={openEditModal}
@@ -499,6 +583,22 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                     </button>
                 ))}
             </div>
+
+            {/* ── Flagged banner ── */}
+            {project.flagged && (
+                <div style={{ backgroundColor: 'rgba(217,79,79,0.08)', border: '1px solid rgba(217,79,79,0.3)', borderRadius: D.radius, padding: '14px 18px', marginBottom: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={D.red} strokeWidth="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                        <span style={{ color: D.red, fontWeight: 700, fontSize: '0.82rem' }}>This project has been flagged and deactivated</span>
+                    </div>
+                    <p style={{ margin: '0 0 4px', color: D.muted, fontSize: '0.82rem' }}>
+                        <strong style={{ color: D.white }}>Reason:</strong> {project.flagReason}
+                    </p>
+                    <p style={{ margin: 0, color: D.muted2, fontSize: '0.78rem' }}>
+                        Flagged by {project.flaggedByName} · {project.flaggedAt ? new Date(project.flaggedAt).toLocaleDateString('en-GB') : ''}
+                    </p>
+                </div>
+            )}
 
             {/* ════ OVERVIEW ════ */}
             {activeTab === 'overview' && (
@@ -617,6 +717,50 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                             </div>
                         )}
                     </div>
+                </div>
+            )}
+
+            {/* ── Flagged banner ── */}
+            {activeTab === 'overview' && project.flagged && (
+                <div style={{ backgroundColor: 'rgba(217,79,79,0.06)', border: `1px solid rgba(217,79,79,0.4)`, borderRadius: D.radius, padding: '16px 20px', marginTop: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                        <span style={{ fontSize: '1.2rem', flexShrink: 0 }}>🚩</span>
+                        <div>
+                            <div style={{ fontWeight: 700, color: D.red, marginBottom: '4px', fontSize: '0.95rem' }}>Project Flagged</div>
+                            <div style={{ color: D.muted, fontSize: '0.85rem', marginBottom: '6px' }}>Flagged by {project.flaggedByName || project.flaggedBy}</div>
+                            <div style={{ backgroundColor: 'rgba(217,79,79,0.08)', borderRadius: '8px', padding: '8px 12px', fontSize: '0.85rem', color: D.muted, lineHeight: 1.5 }}>
+                                <strong style={{ color: D.red }}>Reason:</strong> {project.flagReason}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ── Flag button ── */}
+            {activeTab === 'overview' && canFlag && !readOnly && (
+                <div style={{ marginTop: '8px' }}>
+                    <button
+                        onClick={() => setFlagModalOpen(true)}
+                        style={{ width: '100%', padding: '11px', backgroundColor: 'transparent', color: D.red, border: `1px solid rgba(217,79,79,0.4)`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
+                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(217,79,79,0.08)'}
+                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                    >
+                        🚩 Flag This Project
+                    </button>
+                </div>
+            )}
+
+            {/* ── Admin deactivate toggle ── */}
+            {activeTab === 'overview' && isAdmin && !readOnly && (
+                <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderRadius: D.radius, padding: '16px 20px', marginTop: '8px' }}>
+                    <div style={{ marginBottom: '8px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Admin Controls</div>
+                    <button
+                        onClick={handleAdminToggleDeactivate}
+                        style={{ padding: '9px 20px', backgroundColor: project.isDeactivated ? D.green : 'transparent', color: project.isDeactivated ? '#0C0C0C' : D.muted, border: `1px solid ${project.isDeactivated ? D.green : D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }}
+                    >
+                        {project.isDeactivated ? 'Activate Project' : 'Deactivate Project'}
+                    </button>
+                    <span style={{ marginLeft: '10px', fontSize: '0.78rem', color: D.muted2, fontStyle: 'italic' }}>Silent — no student notification</span>
                 </div>
             )}
 
@@ -985,6 +1129,31 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                 </div>
             )}
       
+
+       {/* ── Flag Modal ── */}
+        {flagModalOpen && (
+            <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.red}`, padding: '30px', borderRadius: D.radiusLg, width: '90%', maxWidth: '480px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box' }}>
+                    <h3 style={{ margin: '0 0 6px', fontFamily: D.fontDisplay, color: D.white, fontWeight: 700 }}>Flag This Project</h3>
+                    <p style={{ margin: '0 0 18px', color: D.muted, fontSize: '0.85rem', lineHeight: 1.5 }}>The project will be deactivated and the student will be notified.</p>
+                    <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Flag Reason *</label>
+                    <textarea
+                        value={flagReason}
+                        onChange={e => { setFlagReason(e.target.value); setFlagError(''); }}
+                        rows={4}
+                        placeholder="Explain why this project is being flagged…"
+                        style={{ width: '100%', padding: '10px 12px', borderRadius: '12px', border: `1px solid ${flagError ? D.red : D.border}`, backgroundColor: D.black3, fontFamily: D.fontBody, fontSize: '0.88rem', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }}
+                    />
+                    {flagError && <div style={{ color: D.red, fontSize: '0.82rem', marginTop: '6px', fontWeight: 600 }}>{flagError}</div>}
+                    <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+                        <button onClick={() => { setFlagModalOpen(false); setFlagReason(''); setFlagError(''); }} style={{ flex: 1, padding: '11px', backgroundColor: 'transparent', color: D.white, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.88rem' }}>Cancel</button>
+                        <button onClick={handleFlag} style={{ flex: 1, padding: '11px', backgroundColor: D.red, color: D.white, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}>Confirm Flag</button>
+                    </div>
+                </div>
+            </div>
+        )}
+
+        
 
         {/* ── Edit Project Modal ── */}
         {isEditOpen && (

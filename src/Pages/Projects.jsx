@@ -162,8 +162,23 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
   };
 
   const handleSelectProject = (project) => {
-    if (setSearchSelectedProject) setSearchSelectedProject(project);
-    setCurrentView('public-project-detail');
+    if (project.isMock) {
+      if (setSearchSelectedProject) setSearchSelectedProject(project);
+      setCurrentView('public-project-detail');
+      return;
+    }
+    const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const owner = allUsers.find(u => u.email === project.authorEmail);
+    const p = owner?.projects?.find(proj => proj.id === project.id);
+    const isOwner = user?.email === project.authorEmail;
+    const isCollab = (p?.collaborators || []).some(c => c.email === user?.email);
+    if (isOwner || isCollab) {
+      if (setSearchSelectedProject) setSearchSelectedProject({ projectId: project.id, ownerEmail: project.authorEmail });
+      setCurrentView('project-detail-from-search');
+    } else {
+      if (setSearchSelectedProject) setSearchSelectedProject(project);
+      setCurrentView('public-project-detail');
+    }
   };
 
   const resetCount = () => setVisibleCount(6);

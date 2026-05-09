@@ -55,22 +55,23 @@ function ForgotPassword({ onBackToLogin }) {
     };
 
     // ── Design tokens ──
-    const D = {
-        black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
-        border: '#303030', gold: '#C9A84C',
-        white: '#F9F6EE', muted: '#888070', muted2: '#5A554A',
-        green: '#4CAF76', red: '#D94F4F',
-        fontDisplay: "'Lora', Georgia, serif",
-        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
-        radius: '22px', radiusLg: '28px',
-    };
+   const D = {
+    black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
+    border: '#DEDAD0', gold: '#A67C1E',
+    white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
+    green: '#1A6B3C', red: '#B91C1C',
+    fontDisplay: "'Lora', Georgia, serif",
+    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+    radius: '22px', radiusLg: '28px',
+};
 
     const inputStyle = {
-        width: '100%', padding: '11px 15px', borderRadius: D.radius,
-        backgroundColor: D.black3, border: `1px solid ${D.border}`,
-        color: D.white, fontFamily: D.fontBody, fontSize: '0.88rem',
-        outline: 'none', boxSizing: 'border-box',
-    };
+    width: '100%', padding: '11px 15px', borderRadius: D.radius,
+    backgroundColor: D.black3, border: `1px solid ${D.border}`,
+    color: D.white, fontFamily: D.fontBody, fontSize: '0.88rem',
+    outline: 'none', boxSizing: 'border-box',
+    boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
+};
 
     const labelStyle = {
         display: 'block', marginBottom: '5px', fontSize: '0.72rem',

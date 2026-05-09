@@ -18,7 +18,7 @@ const getTheme = (light) => light ? {
   radius: '14px', radiusLg: '22px',
 };
 
-function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = false }) {
+function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = false, setCurrentView, setSelectedPortfolio }) {
   const D = getTheme(lightMode);
 
   const [internships, setInternships] = useState([]);
@@ -352,30 +352,57 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   {getSortedApplicants().map(applicant => {
-                    const sc = statusColors[applicant.status] || statusColors['Pending'];
-                    return (
-                      <div key={applicant.email} style={{ border: `1px solid ${D.border}`, borderRadius: D.radiusLg, padding: '20px', backgroundColor: D.black3 }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
-                          <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                              <span style={{ fontWeight: 700, color: D.white, fontSize: '1.05rem' }}>{applicant.name}</span>
-                              {applicant.isFavorite && <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '20px', backgroundColor: 'rgba(124,58,237,0.12)', color: '#9d6cf5', fontWeight: 800 }}>★ Saved</span>}
-                            </div>
-                            <div style={{ color: D.muted, fontSize: '0.88rem' }}>{applicant.email}</div>
-                            <div style={{ color: D.muted, fontSize: '0.83rem', marginTop: '4px' }}>
-                              📁 {applicant.projectCount} public project{applicant.projectCount !== 1 ? 's' : ''} · Applied {new Date(applicant.appliedDate).toLocaleDateString()}
-                            </div>
-                          </div>
-                          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '0.8rem', padding: '4px 12px', borderRadius: '20px', fontWeight: 700, backgroundColor: sc.bg, color: sc.color, border: `1px solid ${sc.border}` }}>{applicant.status}</span>
-                            <select value={applicant.status} onChange={e => handleUpdateStatus(applicant.email, e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: `1px solid ${D.border}`, fontSize: '0.85rem', cursor: 'pointer', backgroundColor: D.black2, color: D.white, fontFamily: D.fontBody, outline: 'none' }}>
-                              <option value="Pending">Pending</option>
-                              <option value="Nominated">Nominated</option>
-                              <option value="Accepted">Accepted</option>
-                              <option value="Rejected">Rejected</option>
-                            </select>
-                          </div>
-                        </div>
+  const sc = statusColors[applicant.status] || statusColors['Pending'];
+  return (
+    <div key={applicant.email} style={{ border: `1px solid ${D.border}`, borderRadius: D.radiusLg, padding: '20px', backgroundColor: D.black3 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+            <span style={{ fontWeight: 700, color: D.white, fontSize: '1.05rem' }}>{applicant.name}</span>
+            {applicant.isFavorite && <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '20px', backgroundColor: 'rgba(124,58,237,0.12)', color: '#9d6cf5', fontWeight: 800 }}>★ Saved</span>}
+          </div>
+          <div style={{ color: D.muted, fontSize: '0.88rem' }}>{applicant.email}</div>
+          <div style={{ color: D.muted, fontSize: '0.83rem', marginTop: '4px' }}>
+            📁 {applicant.projectCount} public project{applicant.projectCount !== 1 ? 's' : ''} · Applied {new Date(applicant.appliedDate).toLocaleDateString()}
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '0.8rem', padding: '4px 12px', borderRadius: '20px', fontWeight: 700, backgroundColor: sc.bg, color: sc.color, border: `1px solid ${sc.border}` }}>
+            {applicant.status}
+          </span>
+
+          {/* NEW: View Portfolio Button */}
+          <button
+            onClick={() => {
+              setViewingApplicants(null);
+              if (setSelectedPortfolio) setSelectedPortfolio(applicant.email);
+              if (setCurrentView) setCurrentView('public-portfolio');
+            }} // go to portfolio page
+            
+            style={{ 
+              padding: '8px 14px', 
+              backgroundColor: 'transparent', 
+              color: D.gold, 
+              border: `1px solid ${D.gold}`, 
+              borderRadius: '10px', 
+              cursor: 'pointer', 
+              fontWeight: 700, 
+              fontSize: '0.82rem',
+              fontFamily: D.fontBody 
+            }}
+          >
+            View Portfolio
+          </button>
+
+          <select value={applicant.status} onChange={e => handleUpdateStatus(applicant.email, e.target.value)} style={{ padding: '8px 12px', borderRadius: '10px', border: `1px solid ${D.border}`, fontSize: '0.85rem', cursor: 'pointer', backgroundColor: D.black2, color: D.white, fontFamily: D.fontBody, outline: 'none' }}>
+            <option value="Pending">Pending</option>
+            <option value="Nominated">Nominated</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
                         {applicant.coverLetter && (
                           <div style={{ marginTop: '12px' }}>
                             <button onClick={() => setExpandedCoverLetter(expandedCoverLetter === applicant.email ? null : applicant.email)} style={{ background: 'none', border: 'none', color: D.gold, cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, padding: 0, fontFamily: D.fontBody }}>

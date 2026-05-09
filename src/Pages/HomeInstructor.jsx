@@ -112,9 +112,9 @@ function HomeInstructor({ user, lightMode = false }) {
           {label}
         </span>
       </div>
-      <h3 style={{ margin: 0, color: D.white, fontSize: '1.8rem', fontWeight: 700, fontFamily: D.fontBody, letterSpacing: '-0.02em' }}>
-        {value}
-      </h3>
+      <h3 style={{ margin: 0, color: D.muted, fontSize: '1.8rem', fontWeight: 700, fontFamily: D.fontBody, letterSpacing: '-0.02em' }}>
+    {value}
+</h3>
     </div>
   );
 
@@ -140,7 +140,7 @@ function HomeInstructor({ user, lightMode = false }) {
             Overview
           </h2>
           <h1 style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', color: D.white, margin: '0', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-2px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '15px', fontFamily: D.fontDisplay, position: 'relative' }}>
-            <span>Welcome,</span>
+            <span style={{ color: '#4a4946' }}>Welcome,</span>
             <span style={{ color: D.gold }}>{stats.displayName}.</span>
           </h1>
           <p style={{ fontSize: '1.1rem', color: D.muted, marginTop: '24px', maxWidth: '550px', marginInline: 'auto', lineHeight: '1.7', fontWeight: 400, position: 'relative' }}>
@@ -149,7 +149,7 @@ function HomeInstructor({ user, lightMode = false }) {
         </div>
 
         {/* --- DASHBOARD CONTENT --- */}
-        <div style={{ backgroundColor: D.black2, borderRadius: '24px', padding: '32px', border: `1px solid ${D.border}`, boxShadow: '0 4px 20px rgba(0,0,0,0.2)' }}>
+        <div style={{ backgroundColor: D.black2, borderRadius: '24px', padding: '32px', border: `1px solid ${D.border}`, boxShadow: '0 4px 20px rgba(47, 46, 46, 0.2)' }}>
           <h4 style={{ margin: '0 0 20px 0', color: D.white, fontSize: '1.05em', fontWeight: 600 }}>
             {isStudent ? 'Your Portfolio Metrics' : 'Supervision Overview'}
           </h4>

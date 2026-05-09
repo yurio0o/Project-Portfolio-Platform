@@ -79,14 +79,14 @@ function EmployerHome({ user, setCurrentView, lightMode = false }) {
             <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '60px 32px' }}>
 
                {/* Welcome Banner */}
-                <div style={{ background: D.black2, padding: '60px 40px', borderRadius: '32px', textAlign: 'center', boxShadow: '0 8px 40px rgba(0,0,0,0.4)', border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, position: 'relative', overflow: 'hidden', marginBottom: '32px' }}>
+                <div style={{ background: D.black2, padding: '60px 40px', borderRadius: '32px', textAlign: 'center', boxShadow: '0 8px 40px rgba(43, 43, 43, 0.4)', border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, position: 'relative', overflow: 'hidden', marginBottom: '32px' }}>
                     <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
                     <div style={{ width: '44px', height: '2px', backgroundColor: D.gold, margin: '0 auto 20px', position: 'relative' }} />
                     <h2 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '5px', color: D.muted, marginBottom: '20px', fontWeight: 500, fontFamily: D.fontBody, position: 'relative' }}>
                         Overview
                     </h2>
                     <h1 style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', color: D.white, margin: '0', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-2px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '15px', fontFamily: D.fontDisplay, position: 'relative' }}>
-                        <span>Welcome,</span>
+                        <span style={{ color: '#4a4946' }}>Welcome,</span>
                         <span style={{ color: D.gold }}>{displayName}.</span>
                     </h1>
                     <p style={{ fontSize: '1.1rem', color: D.muted, marginTop: '24px', maxWidth: '550px', marginInline: 'auto', lineHeight: '1.7', fontWeight: 400, position: 'relative' }}>
@@ -102,7 +102,7 @@ function EmployerHome({ user, setCurrentView, lightMode = false }) {
                                 {card.icon}
                                 <span style={{ fontSize: '0.68rem', fontWeight: 700, color: D.muted, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{card.label}</span>
                             </div>
-                            <div style={{ fontSize: '2.2rem', fontWeight: 800, color: D.white, lineHeight: 1 }}>{card.value}</div>
+                            <div style={{ fontSize: '2.2rem', fontWeight: 800, color: D.muted, lineHeight: 1 }}>{card.value}</div>
                         </div>
                     ))}
                 </div>
