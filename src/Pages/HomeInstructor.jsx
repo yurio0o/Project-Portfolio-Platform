@@ -155,26 +155,7 @@ function HomeInstructor({ user, lightMode = false }) {
       <div style={{ width: '100%', maxWidth: '960px', display: 'flex', flexDirection: 'column', gap: '30px' }}>
         
         {/* --- MAIN WELCOME HERO (ONLY SHOW FOR INSTRUCTOR) --- */}
-        {!isStudent && (
-          <div style={{
-            background: D.black2, padding: '60px 40px', borderRadius: '32px', textAlign: 'center',
-            boxShadow: '0 8px 40px rgba(0,0,0,0.4)', border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`,
-            position: 'relative', overflow: 'hidden',
-          }}>
-            <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-            <div style={{ width: '44px', height: '2px', backgroundColor: D.gold, margin: '0 auto 20px', position: 'relative' }} />
-            <h2 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '5px', color: D.muted, marginBottom: '20px', fontWeight: 500, fontFamily: D.fontBody, position: 'relative' }}>
-              Overview
-            </h2>
-            <h1 style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', color: D.white, margin: '0', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-2px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '15px', fontFamily: D.fontDisplay, position: 'relative' }}>
-              <span style={{ color: '#4a4946' }}>Welcome,</span>
-              <span style={{ color: D.gold }}>{stats.displayName}.</span>
-            </h1>
-            <p style={{ fontSize: '1.1rem', color: D.muted, marginTop: '24px', maxWidth: '550px', marginInline: 'auto', lineHeight: '1.7', fontWeight: 400, position: 'relative' }}>
-              It's a great day to build something meaningful. Your dashboard is ready for you to explore.
-            </p>
-          </div>
-        )}
+        
 
         {/* --- DASHBOARD CONTENT --- */}
         <div style={{ backgroundColor: D.black2, borderRadius: '24px', padding: '32px', border: `1px solid ${D.border}`, boxShadow: '0 4px 20px rgba(0, 0, 0, 0.15)' }}>
@@ -201,6 +182,35 @@ function HomeInstructor({ user, lightMode = false }) {
                 <StatCard icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>} label="Projects Supervised" value={stats.supervisedProjectsCount} />
                 <StatCard icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>} label="Mentored Students" value={stats.supervisedStudentsCount} />
                 <StatCard icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>} label="Active Courses" value={stats.coursesCount} />
+                <StatCard
+  highlight
+  icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>}
+  label="Students Guided"
+  value="84"
+/>
+
+
+
+<StatCard
+  icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>}
+  label="Projects Reviewed"
+  value="126"
+/>
+
+
+
+<StatCard
+  icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>}
+  label="Top Performing Team"
+  value="AI Vision Lab"
+/>
+
+<StatCard
+  highlight
+  icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>}
+  label="Feedback Sessions"
+  value="53"
+/>
               </>
             )}
           </div>
@@ -242,6 +252,94 @@ function HomeInstructor({ user, lightMode = false }) {
                 )}
               </div>
             </div>
+                {isInstructor && (
+  <div style={{
+    backgroundColor: D.black3,
+    border: `1px solid ${D.border}`,
+    borderRadius: D.radius,
+    padding: '24px'
+  }}>
+    
+    <div style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '22px'
+    }}>
+      <h4 style={{
+        margin: 0,
+        color: D.white,
+        fontSize: '0.95em',
+        fontWeight: 600
+      }}>
+        Student Project Activity
+      </h4>
+
+      <span style={{
+        fontSize: '0.75em',
+        color: D.muted,
+        fontWeight: 600
+      }}>
+        Last 6 Months
+      </span>
+    </div>
+
+    <div style={{
+      display: 'flex',
+      alignItems: 'flex-end',
+      justifyContent: 'space-between',
+      height: '180px',
+      borderBottom: `1px solid ${D.border}`,
+      paddingBottom: '12px'
+    }}>
+      {[
+        { month: 'Nov', projects: 8 },
+        { month: 'Dec', projects: 14 },
+        { month: 'Jan', projects: 11 },
+        { month: 'Feb', projects: 19 },
+        { month: 'Mar', projects: 26 },
+        { month: 'Apr', projects: 31 },
+      ].map((item, idx) => (
+        <div
+          key={idx}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            width: '14%',
+            height: '100%',
+            justifyContent: 'flex-end',
+            gap: '8px'
+          }}
+        >
+          <span style={{
+            fontSize: '0.75em',
+            color: D.white,
+            fontWeight: 700
+          }}>
+            {item.projects}
+          </span>
+
+          <div style={{
+            width: '24px',
+            height: `${item.projects * 4}px`,
+            backgroundColor: idx === 5 ? D.green : D.gold,
+            borderRadius: '6px 6px 0 0',
+            opacity: idx === 5 ? 1 : 0.85
+          }} />
+
+          <span style={{
+            color: D.muted,
+            fontSize: '0.75em',
+            fontWeight: 600
+          }}>
+            {item.month}
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
 
             {/* 2. ACTIVITY TIMELINE (VERTICAL BAR CHART) - Pulls strictly from gold/green tokens */}
             {isStudent && (

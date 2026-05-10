@@ -284,95 +284,74 @@ function EmployerProfile({ user, onLogout, setCurrentView, lightMode = false }) 
     <div style={{ backgroundColor: D.black, minHeight: '100vh', fontFamily: D.fontBody }}>
 
       {/* ── BANNER ── */}
-      <div
-        style={{ position: 'relative', width: '100%', height: '210px', backgroundColor: D.black2, backgroundImage: profile.bannerPic ? `url(${profile.bannerPic})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center', cursor: 'pointer', borderBottom: `1px solid ${D.border}` }}
-        onClick={() => document.getElementById('bannerInput').click()}
-        onMouseEnter={e => e.currentTarget.querySelector('.banner-ov').style.opacity = '1'}
-        onMouseLeave={e => e.currentTarget.querySelector('.banner-ov').style.opacity = '0'}
-      >
-        {profile.bannerPic && <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '90px', background: 'linear-gradient(to bottom, transparent, rgba(0,0,0,0.45))', pointerEvents: 'none' }} />}
+      {/* ── BANNER ── */}
+<div style={{ position: 'relative', width: '100%', height: '120px', backgroundColor: lightMode ? '#E8E4DC' : '#1C1C1C', borderBottom: `1px solid ${D.border}` }} />
 
-        <div className="banner-ov" style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.38)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s', gap: '8px', color: '#F9F6EE', fontWeight: 600, fontSize: '0.88rem' }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          Change Banner
+      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 52px 80px' }}>
+
+  {/* ── PROFILE HEADER ROW ── */}
+  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '28px' }}>
+
+      {/* Avatar */}
+      <div style={{ flexShrink: 0, marginTop: '-55px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div
+          style={{ position: 'relative', width: '110px', height: '110px', cursor: 'pointer', borderRadius: '22px', border: `3px solid ${D.black}`, boxSizing: 'border-box', backgroundColor: D.black }}
+          onClick={() => document.getElementById('logoInput').click()}
+          onMouseEnter={e => e.currentTarget.querySelector('.logo-ov').style.opacity = '1'}
+          onMouseLeave={e => e.currentTarget.querySelector('.logo-ov').style.opacity = '0'}
+        >
+          {profile.profilePic ? (
+            <img src={profile.profilePic} alt="Logo" style={{ width: '100%', height: '100%', borderRadius: '18px', objectFit: 'cover', display: 'block' }} />
+          ) : (
+            <div style={{ width: '100%', height: '100%', borderRadius: '18px', backgroundColor: 'rgba(201,168,76,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+          )}
+          <div className="logo-ov" style={{ position: 'absolute', inset: 0, borderRadius: '18px', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <input id="logoInput" type="file" accept="image/*" style={{ display: 'none' }}
+            onChange={e => handleFileChange('profilePic', e.target.files[0])} />
         </div>
-
-        <input id="bannerInput" type="file" accept="image/*" style={{ display: 'none' }}
-          onChange={e => handleFileChange('bannerPic', e.target.files[0])} />
-
-        {profile.bannerPic && (
-          <button
-            onClick={e => { e.stopPropagation(); const u = { ...profile, bannerPic: null }; setProfile(u); persist(u); }}
-            style={{ position: 'absolute', top: '12px', right: '14px', background: 'rgba(0,0,0,0.55)', border: 'none', borderRadius: '6px', color: '#F9F6EE', cursor: 'pointer', padding: '4px 10px', fontSize: '0.75rem', fontWeight: 600, fontFamily: D.fontBody }}
-          >
-            Remove banner
-          </button>
+        {profile.profilePic && (
+          <span onClick={() => { const u = { ...profile, profilePic: null }; setProfile(u); persist(u); }}
+            style={{ display: 'block', marginTop: '6px', fontSize: '0.72rem', color: D.red, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}>
+            Remove
+          </span>
         )}
       </div>
 
-      {/* ── CONTENT ── */}
-      <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 52px 80px' }}>
-
-        {/* ── PROFILE HEADER ── */}
-        <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-          <div style={{ position: 'relative', marginTop: '-44px' }}>
-            <div
-              style={{ position: 'relative', width: '88px', height: '88px', cursor: 'pointer', borderRadius: '18px', border: `3px solid ${D.black}` }}
-              onClick={() => document.getElementById('logoInput').click()}
-              onMouseEnter={e => e.currentTarget.querySelector('.logo-ov').style.opacity = '1'}
-              onMouseLeave={e => e.currentTarget.querySelector('.logo-ov').style.opacity = '0'}
-            >
-              {profile.profilePic ? (
-                <img src={profile.profilePic} alt="Logo" style={{ width: '88px', height: '88px', borderRadius: '16px', objectFit: 'cover', display: 'block' }} />
-              ) : (
-                <div style={{ width: '88px', height: '88px', borderRadius: '16px', backgroundColor: 'rgba(201,168,76,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
-                  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                </div>
-              )}
-              <div className="logo-ov" style={{ position: 'absolute', inset: 0, borderRadius: '16px', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              </div>
-              <input id="logoInput" type="file" accept="image/*" style={{ display: 'none' }}
-                onChange={e => handleFileChange('profilePic', e.target.files[0])} />
-            </div>
-            {profile.profilePic && (
-              <span onClick={() => { const u = { ...profile, profilePic: null }; setProfile(u); persist(u); }}
-                style={{ display: 'block', marginTop: '5px', fontSize: '0.72rem', color: D.red, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}>
-                Remove
-              </span>
-            )}
+      {/* Name + email */}
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingBottom: '8px' }}>
+        {editingField === 'companyName' ? (
+          <div>
+            <input type="text" value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="Company Name"
+              style={{ ...inputStyle, fontSize: '1.5rem', fontFamily: D.fontDisplay, fontWeight: 700, padding: '8px 14px' }} />
+            {saveCancelRow()}
           </div>
-        </div>
-
-        {/* ── NAME + EMAIL ── */}
-        <div style={{ marginTop: '18px' }}>
-          {editingField === 'companyName' ? (
-            <div>
-              <input type="text" value={draftValue} onChange={e => setDraftValue(e.target.value)} placeholder="Company Name"
-                style={{ ...inputStyle, fontSize: '1.5rem', fontFamily: D.fontDisplay, fontWeight: 700, padding: '8px 14px' }} />
-              {saveCancelRow()}
-            </div>
-          ) : (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <h1 style={{ margin: 0, fontFamily: D.fontDisplay, fontWeight: 700, fontSize: '1.75rem', color: D.white }}>
-                {profile.companyName || 'Company Name Not Set'}
-              </h1>
-              <button onClick={() => startEdit('companyName', profile.companyName)} style={pencilBtnStyle}
-                onMouseEnter={e => e.currentTarget.style.color = D.gold}
-                onMouseLeave={e => e.currentTarget.style.color = D.muted}>
-                <PencilIcon />
-              </button>
-            </div>
-          )}
-          <p style={{ margin: '6px 0 0', color: D.muted, fontSize: '0.9rem' }}>{displayEmail}</p>
-
-          {profile.mapLocation && editingField !== 'mapLocation' && (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', marginTop: '10px', backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, padding: '5px 12px', borderRadius: '20px', fontSize: '0.82rem', fontWeight: 700, border: '1px solid rgba(201,168,76,0.2)' }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              {profile.mapLocation}
-            </span>
-          )}
-        </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h1 style={{ margin: 0, fontFamily: D.fontDisplay, fontWeight: 700, fontSize: '1.9rem', color: D.white, lineHeight: 1.1 }}>
+              {profile.companyName || 'Company Name Not Set'}
+            </h1>
+            <button onClick={() => startEdit('companyName', profile.companyName)} style={pencilBtnStyle}
+              onMouseEnter={e => e.currentTarget.style.color = D.gold}
+              onMouseLeave={e => e.currentTarget.style.color = D.muted}>
+              <PencilIcon />
+            </button>
+          </div>
+        )}
+        <p style={{ margin: '6px 0 0', color: D.muted, fontSize: '0.92rem' }}>{displayEmail}</p>
+        {profile.mapLocation && editingField !== 'mapLocation' && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', marginTop: '10px', backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, padding: '5px 12px', borderRadius: '20px', fontSize: '0.82rem', fontWeight: 700, border: '1px solid rgba(201,168,76,0.2)' }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            {profile.mapLocation}
+          </span>
+        )}
+      </div>
+    </div>
+  </div>
 
         {successMessage && (
           <div style={{ marginTop: '16px', padding: '11px 16px', borderRadius: D.radius, backgroundColor: 'rgba(76,175,118,0.1)', border: '1px solid rgba(76,175,118,0.3)', color: D.green, fontWeight: 600, fontSize: '0.88rem' }}>
@@ -539,31 +518,7 @@ function EmployerProfile({ user, onLogout, setCurrentView, lightMode = false }) 
         </section>
       </div>
 
-      {/* ── CROP MODAL — Banner ── */}
-      {cropTarget === 'bannerPic' && cropSrc && (
-        <CropModal
-          src={cropSrc}
-          previewW={560} previewH={130}
-          outputW={900} outputH={210}
-          rounded={false}
-          onApply={handleCropApply}
-          onCancel={handleCropCancel}
-          D={D} lightMode={lightMode}
-        />
-      )}
-
-      {/* ── CROP MODAL — Logo ── */}
-      {cropTarget === 'profilePic' && cropSrc && (
-        <CropModal
-          src={cropSrc}
-          previewW={220} previewH={220}
-          outputW={220} outputH={220}
-          rounded={false}
-          onApply={handleCropApply}
-          onCancel={handleCropCancel}
-          D={D} lightMode={lightMode}
-        />
-      )}
+      
 
       {/* ── MAP MODAL ── */}
       {isMapModalOpen && (
@@ -571,7 +526,8 @@ function EmployerProfile({ user, onLogout, setCurrentView, lightMode = false }) 
           <div style={{ backgroundColor: D.black2, padding: '30px', borderRadius: D.radiusLg, borderTop: `3px solid ${D.gold}`, width: '90%', maxWidth: '700px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', border: `1px solid ${D.border}` }}>
             <h3 style={{ marginTop: 0, marginBottom: '5px', color: D.white, fontFamily: D.fontBody }}>Select Company Location</h3>
             <p style={{ color: D.muted, marginBottom: '20px', fontSize: '0.9rem' }}>Drag the map and use <b>+</b> / <b>−</b> to position your pin, then confirm.</p>
-            <div style={{ position: 'relative', width: '100%', height: '380px', borderRadius: D.radius, overflow: 'hidden', border: `1px solid ${D.border}` }}>
+            
+<div style={{ position: 'relative', width: '100%', height: '100px', backgroundColor: lightMode ? '#E8E4DC' : '#1C1C1C', borderBottom: `1px solid ${D.border}` }} >
               <iframe width="100%" height="100%" frameBorder="0" scrolling="no" marginHeight="0" marginWidth="0"
                 src="https://www.openstreetmap.org/export/embed.html?bbox=31.2,29.95,31.6,30.15&layer=mapnik"
                 style={{ pointerEvents: 'auto' }} />

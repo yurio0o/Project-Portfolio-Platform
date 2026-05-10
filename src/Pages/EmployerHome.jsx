@@ -70,7 +70,33 @@ function EmployerHome({ user, setCurrentView, lightMode = false }) {
             label: 'TOTAL APPLICATIONS',
             value: totalApplications,
         },
+        {
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>,
+    label: 'PROFILE VIEWS',
+    value: '2.4K',
+},
+
+{
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>,
+    label: 'AVG RESPONSE TIME',
+    value: '4h',
+},
+
+{
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>,
+    label: 'INTERVIEWS SENT',
+    value: '37',
+},
+
+{
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>,
+    label: 'OPEN POSITIONS',
+    value: '6',
+},
+
+
     ];
+    
 
      
 
@@ -78,26 +104,21 @@ function EmployerHome({ user, setCurrentView, lightMode = false }) {
         <div style={{ backgroundColor: D.black, minHeight: '100vh', fontFamily: D.fontBody, color: D.white }}>
             <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '60px 32px' }}>
 
-               {/* Welcome Banner */}
-                <div style={{ background: D.black2, padding: '60px 40px', borderRadius: '32px', textAlign: 'center', boxShadow: '0 8px 40px rgba(43, 43, 43, 0.4)', border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, position: 'relative', overflow: 'hidden', marginBottom: '32px' }}>
-                    <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%)', pointerEvents: 'none' }} />
-                    <div style={{ width: '44px', height: '2px', backgroundColor: D.gold, margin: '0 auto 20px', position: 'relative' }} />
-                    <h2 style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '5px', color: D.muted, marginBottom: '20px', fontWeight: 500, fontFamily: D.fontBody, position: 'relative' }}>
-                        Overview
-                    </h2>
-                    <h1 style={{ fontSize: 'clamp(2.5rem, 6vw, 4.5rem)', color: D.white, margin: '0', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-2px', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '15px', fontFamily: D.fontDisplay, position: 'relative' }}>
-                        <span style={{ color: '#4a4946' }}>Welcome,</span>
-                        <span style={{ color: D.gold }}>{displayName}.</span>
-                    </h1>
-                    <p style={{ fontSize: '1.1rem', color: D.muted, marginTop: '24px', maxWidth: '550px', marginInline: 'auto', lineHeight: '1.7', fontWeight: 400, position: 'relative' }}>
-                        It's a great day to find your next talent. Your dashboard is ready for you to explore.
-                    </p>
-                </div>
+               
 
                 {/* Stat Cards */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
                     {statCards.map((card, i) => (
-                        <div key={i} style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderRadius: D.radius, padding: '24px 20px' }}>
+                        <div key={i} style={{ 
+    backgroundColor: D.black2, 
+    border: `1px solid ${D.border}`, 
+    borderRadius: D.radius, 
+    padding: '24px 20px',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    minHeight: '140px'
+}}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px', color: D.gold }}>
                                 {card.icon}
                                 <span style={{ fontSize: '0.68rem', fontWeight: 700, color: D.muted, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{card.label}</span>
@@ -106,11 +127,100 @@ function EmployerHome({ user, setCurrentView, lightMode = false }) {
                         </div>
                     ))}
                 </div>
+{/* Internship Application Activity */}
+<div style={{
+    backgroundColor: D.black2,
+    border: `1px solid ${D.border}`,
+    borderRadius: D.radiusLg,
+    padding: '28px',
+}}>
+    
+    <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: '24px'
+    }}>
+        <h3 style={{
+            margin: 0,
+            color: D.white,
+            fontSize: '1rem',
+            fontWeight: 700
+        }}>
+            Internship Application Activity
+        </h3>
 
+        <span style={{
+            color: D.muted,
+            fontSize: '0.8rem',
+            fontWeight: 600
+        }}>
+            Last 6 Months
+        </span>
+    </div>
+
+    <div style={{
+        display: 'flex',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        height: '220px',
+        borderBottom: `1px solid ${D.border}`,
+        paddingBottom: '14px'
+    }}>
+        {[
+            { month: 'Nov', applications: 24 },
+            { month: 'Dec', applications: 38 },
+            { month: 'Jan', applications: 31 },
+            { month: 'Feb', applications: 52 },
+            { month: 'Mar', applications: 67 },
+            { month: 'Apr', applications: 81 },
+        ].map((item, idx) => (
+            <div
+                key={idx}
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    width: '14%',
+                    height: '100%',
+                    justifyContent: 'flex-end',
+                    gap: '10px'
+                }}
+            >
+                <span style={{
+                    fontSize: '0.78rem',
+                    color: D.white,
+                    fontWeight: 700
+                }}>
+                    {item.applications}
+                </span>
+
+                <div style={{
+                    width: '28px',
+                    height: `${item.applications * 2.2}px`,
+                    backgroundColor: idx === 5 ? D.gold : D.muted,
+                    borderRadius: '8px 8px 0 0',
+                    transition: '0.3s',
+                    opacity: idx === 5 ? 1 : 0.8
+                }} />
+
+                <span style={{
+                    color: D.muted,
+                    fontSize: '0.75rem',
+                    fontWeight: 600
+                }}>
+                    {item.month}
+                </span>
+            </div>
+        ))}
+    </div>
+</div>
                  
             </div>
         </div>
+        
     );
+    
 }
 
 export default EmployerHome;

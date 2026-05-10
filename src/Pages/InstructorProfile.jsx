@@ -145,61 +145,68 @@ function InstructorProfile({ user, onLogout, setCurrentView, lightMode = false }
     return (
         <div style={{ backgroundColor: D.black, minHeight: '100vh', fontFamily: D.fontBody }}>
             {/* ── BANNER ── */}
-           <div style={{ position: 'relative', width: '100%', height: '210px', backgroundColor: lightMode ? '#E8E4DC' : '#1C1C1C', borderBottom: `1px solid ${D.border}` }} />{/* ── CONTENT ── */}
+           
+<div style={{ position: 'relative', width: '100%', height: '120px', backgroundColor: lightMode ? '#E8E4DC' : '#1C1C1C', borderBottom: `1px solid ${D.border}` }} />
             <div style={{ maxWidth: '900px', margin: '0 auto', padding: '0 40px 80px' }}>
                 
-                {/* ── PROFILE HEADER ROW ── */}
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-                        <div style={{ position: 'relative', marginTop: '-44px' }}>
-                            <div
-                                style={{ position: 'relative', width: '88px', height: '88px', cursor: 'pointer', borderRadius: '18px', border: `3px solid ${lightMode ? '#F7F4ED' : '#0C0C0C'}` }}
-                                onClick={() => document.getElementById('avatarInputInstructor').click()}
-                                onMouseEnter={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '1'}
-                                onMouseLeave={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '0'}
-                            >
-                                {profile.profilePic ? (
-                                    <img src={profile.profilePic} alt="Avatar" style={{ width: '100%', height: '100%', borderRadius: '15px', objectFit: 'cover', display: 'block' }} />
-                                ) : (
-                                    <div style={{ width: '100%', height: '100%', borderRadius: '15px', backgroundColor: 'rgba(201,168,76,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
-                                        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                            <circle cx="12" cy="7" r="4"></circle>
-                                        </svg>
-                                    </div>
-                                )}
-                                <div className="avatar-ov" style={{ position: 'absolute', inset: 0, borderRadius: '15px', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                                </div>
-                                <input id="avatarInputInstructor" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
-                                    const file = e.target.files[0];
-                                    if (!file) return;
-                                    const reader = new FileReader();
-                                    reader.onloadend = () => {
-                                        const updatedProfile = { ...profile, profilePic: reader.result };
-                                        setProfile(updatedProfile);
-                                        saveToStorage(updatedProfile);
-                                    };
-                                    reader.readAsDataURL(file);
-                                }} />
-                            </div>
-                            {profile.profilePic && (
-                                <span onClick={removePic} style={{ display: 'block', marginTop: '5px', fontSize: '0.72rem', color: D.red, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}>
-                                    Remove
-                                </span>
-                            )}
-                        </div>
-                    </div>
-                    <button onClick={handleLogout} style={{ marginTop: '16px', background: 'none', border: 'none', color: D.muted, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }} onMouseEnter={e => e.currentTarget.style.color = D.white} onMouseLeave={e => e.currentTarget.style.color = D.muted}>Log Out</button>
-                </div>
+  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '28px' }}>
+
+    {/* Avatar */}
+    <div style={{ flexShrink: 0, marginTop: '-55px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div
+        style={{ position: 'relative', width: '110px', height: '110px', cursor: 'pointer', borderRadius: '22px', border: `3px solid ${D.black}`, boxSizing: 'border-box', backgroundColor: D.black }}
+        onClick={() => document.getElementById('avatarInputInstructor').click()}
+        onMouseEnter={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '1'}
+        onMouseLeave={e => e.currentTarget.querySelector('.avatar-ov').style.opacity = '0'}
+      >
+        {profile.profilePic ? (
+          <img src={profile.profilePic} alt="Avatar" style={{ width: '100%', height: '100%', borderRadius: '18px', objectFit: 'cover', display: 'block' }} />
+        ) : (
+          <div style={{ width: '100%', height: '100%', borderRadius: '18px', backgroundColor: 'rgba(201,168,76,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold }}>
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+        )}
+        <div className="avatar-ov" style={{ position: 'absolute', inset: 0, borderRadius: '18px', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0, transition: 'opacity 0.2s' }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        </div>
+        <input id="avatarInputInstructor" type="file" accept="image/*" style={{ display: 'none' }} onChange={(e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const updatedProfile = { ...profile, profilePic: reader.result };
+            setProfile(updatedProfile);
+            saveToStorage(updatedProfile);
+          };
+          reader.readAsDataURL(file);
+        }} />
+      </div>
+      {profile.profilePic && (
+        <span onClick={removePic} style={{ display: 'block', marginTop: '6px', fontSize: '0.72rem', color: D.red, cursor: 'pointer', textDecoration: 'underline', textAlign: 'center' }}>
+          Remove
+        </span>
+      )}
+    </div>
+
+    {/* Name + email */}
+    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingBottom: '8px' }}>
+      <h1 style={{ margin: 0, fontFamily: D.fontDisplay, fontWeight: 700, fontSize: '1.9rem', color: D.white, lineHeight: 1.1 }}>
+        {displayName}
+      </h1>
+      <p style={{ margin: '6px 0 0', color: D.muted, fontSize: '0.92rem' }}>{displayEmail}</p>
+    </div>
+  </div>
+
+  {/* Logout */}
+  
+</div>
 
                 {/* ── NAME + EMAIL ── */}
-                <div style={{ marginTop: '18px' }}>
-                    <h1 style={{ margin: 0, fontFamily: D.fontDisplay, fontWeight: 700, fontSize: '1.75rem', color: D.white }}>
-                        {displayName}
-                    </h1>
-                    <p style={{ margin: '6px 0 0', color: D.muted, fontSize: '0.9rem' }}>{displayEmail}</p>
-                </div>
+                
 
                 {/* Alerts */}
                 {successMessage && (

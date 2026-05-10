@@ -199,13 +199,7 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
       {/* ── Header ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '40px', flexWrap: 'wrap', gap: '20px' }}>
         <div>
-          <button
-            onClick={() => onBack()}
-            style={{ background: 'none', border: 'none', color: D.muted, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '15px', fontWeight: 700, padding: 0, fontFamily: D.fontBody }}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-            Back to Profile
-          </button>
+          
           <div style={{ width: '44px', height: '2px', backgroundColor: D.gold, marginBottom: '12px' }} />
           <h1 style={{ margin: 0, color: D.white, fontSize: '2rem', fontFamily: D.fontDisplay, letterSpacing: '-1px' }}>Manage Internships</h1>
           <p style={{ color: D.muted, marginTop: '8px', fontSize: '0.9rem' }}>Post and manage opportunities for GUC students.</p>
@@ -271,48 +265,101 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
               </div>
 
               {/* ── Right: action buttons ── */}
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '10px', padding: '26px 20px', borderLeft: `1px solid ${D.border}`, flexShrink: 0, width: '148px', boxSizing: 'border-box' }}>
+<div
+  style={{
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    gap: '10px',
+    padding: '26px 16px',
+    borderLeft: `1px solid ${D.border}`,
+    flexShrink: 0,
+    width: '82px',
+    boxSizing: 'border-box',
+    alignItems: 'center'
+  }}
+>
 
-                {/* Edit */}
-                <button
-                  onClick={() => handleOpenModal(item)}
-                  style={{ width: '100%', padding: '11px 0', backgroundColor: D.black3, color: D.white, border: `1px solid ${D.border}`, borderRadius: '10px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.84rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px', transition: 'border-color 0.15s, color 0.15s' }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = D.gold; e.currentTarget.style.color = D.gold; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.color = D.white; }}
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  Edit
-                </button>
+  {/* Edit */}
+  <button
+    onClick={() => handleOpenModal(item)}
+    style={{
+      width: '46px',
+      height: '46px',
+      backgroundColor: D.black3,
+      color: D.white,
+      border: `1px solid ${D.border}`,
+      borderRadius: '12px',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      transition: 'border-color 0.15s, color 0.15s'
+    }}
+    onMouseEnter={e => {
+      e.currentTarget.style.borderColor = D.gold;
+      e.currentTarget.style.color = D.gold;
+    }}
+    onMouseLeave={e => {
+      e.currentTarget.style.borderColor = D.border;
+      e.currentTarget.style.color = D.white;
+    }}
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+    </svg>
+  </button>
 
-                {/* Applicants */}
-                <button
-                  onClick={() => handleOpenApplicants(item)}
-                  style={{ width: '100%', padding: '11px 0', backgroundColor: 'rgba(201,168,76,0.07)', color: D.gold, border: '1px solid rgba(201,168,76,0.25)', borderRadius: '10px', cursor: 'pointer', fontWeight: 700, fontSize: '0.84rem', fontFamily: D.fontBody, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px', transition: 'background-color 0.15s' }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.15)'}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.07)'}
-                >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  Applicants
-                </button>
-
-                {/* Complete / Done */}
-                {item.isCompleted ? (
-                  <div style={{ width: '100%', padding: '11px 0', fontSize: '0.84rem', fontWeight: 700, backgroundColor: 'rgba(76,175,118,0.08)', color: D.green, border: '1px solid rgba(76,175,118,0.25)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px' }}>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    Done
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => handleMarkComplete(item.id)}
-                    style={{ width: '100%', padding: '11px 0', backgroundColor: 'rgba(76,175,118,0.07)', color: D.green, border: '1px solid rgba(76,175,118,0.25)', borderRadius: '10px', cursor: 'pointer', fontWeight: 700, fontSize: '0.84rem', fontFamily: D.fontBody, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px', transition: 'background-color 0.15s' }}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(76,175,118,0.15)'}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(76,175,118,0.07)'}
-                  >
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    Complete
-                  </button>
-                )}
-              </div>
+  {/* Applicants */}
+  <button
+    onClick={() => handleOpenApplicants(item)}
+    style={{
+      width: '46px',
+      height: '46px',
+      backgroundColor: 'rgba(201,168,76,0.07)',
+      color: D.gold,
+      border: '1px solid rgba(201,168,76,0.25)',
+      borderRadius: '12px',
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      transition: 'background-color 0.15s'
+    }}
+    onMouseEnter={e =>
+      e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.15)'
+    }
+    onMouseLeave={e =>
+      e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.07)'
+    }
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+  </button>
+</div>
             </div>
           ))
         ) : (
@@ -432,7 +479,7 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
       {/* ── Post / Edit Modal ── */}
       {isModalOpen && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-          <div style={{ backgroundColor: D.black2, borderRadius: '28px', borderTop: `3px solid ${D.gold}`, padding: '36px 40px', width: '100%', maxWidth: '660px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 25px 60px rgba(0,0,0,0.5)', border: `1px solid ${D.border}` }}>
+          <div style={{ backgroundColor: D.black2, borderRadius: '28px', borderTop: `3px solid ${D.gold}`, padding: '36px 40px', width: '100%', maxWidth: '1150px', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 25px 60px rgba(0,0,0,0.5)', border: `1px solid ${D.border}` }}>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px' }}>
               <div>
@@ -442,10 +489,20 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
               <button onClick={() => setIsModalOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, fontSize: '26px', lineHeight: 1, padding: 0 }}>×</button>
             </div>
 
-            <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+            <form
+  onSubmit={handleSave}
+  style={{
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: '32px',
+    alignItems: 'start',
+  }}
+>
 
-              {/* ── Section: Posting ── */}
-              <div style={{ marginBottom: '24px' }}>
+              {/* LEFT COLUMN */}
+<div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+  {/* ── Section: Posting ── */}
+  <div style={{ marginBottom: '24px', display: 'flex', flexDirection: 'column', flex: 1 }}>
                 <p style={{ margin: '0 0 14px', fontSize: '0.72rem', fontWeight: 800, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Posting</p>
 
                 {/* Status toggle */}
@@ -470,14 +527,32 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
                 </div>
 
                 {/* Description */}
-                <div>
-                  <label style={labelStyle}>Short Description</label>
-                  <textarea rows={2} value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder="One or two sentences summarising what this role is about..." style={{ ...inputStyle, resize: 'vertical', lineHeight: '1.5' }} />
+                
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', marginTop: '10px' }}>
+  <label style={labelStyle}>Short Description</label>
+                  
+                  <textarea
+  rows={1}
+  value={formData.description}
+  onChange={e =>
+    setFormData({ ...formData, description: e.target.value })
+  }
+  placeholder="One or two sentences summarising what this role is about..."
+  style={{
+    ...inputStyle,
+    resize: 'vertical',
+    lineHeight: '1.5',
+    height: '205px', 
+    minHeight: '155px', 
+  }}
+/>
                 </div>
               </div>
+               </div>
 
-              {/* ── Divider ── */}
-              <div style={{ height: '1px', backgroundColor: D.border, marginBottom: '24px' }} />
+
+                {/* RIGHT COLUMN */}
+                <div>
 
               {/* ── Section: Details ── */}
               <div style={{ marginBottom: '24px' }}>
@@ -512,19 +587,12 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
               </div>
 
               {/* ── Save / Cancel ── */}
-              <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-                <button type="submit" style={{ flex: 2, padding: '14px', backgroundColor: D.gold, color: lightMode ? '#FFFFFF' : '#0C0C0C', border: 'none', borderRadius: D.radiusLg, fontWeight: 800, cursor: 'pointer', fontSize: '0.95rem', fontFamily: D.fontBody }}>
-                  {editingId ? 'Save Changes' : 'Confirm & Post'}
-                </button>
-                <button type="button" onClick={() => setIsModalOpen(false)} style={{ flex: 1, padding: '14px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: D.radiusLg, fontWeight: 700, cursor: 'pointer', fontSize: '0.95rem', fontFamily: D.fontBody }}>
-                  Cancel
-                </button>
-              </div>
+            
 
               {/* ── Danger Zone (edit only) ── */}
               {editingId && (
-                <div style={{ marginTop: '28px', paddingTop: '24px', borderTop: `1px solid ${D.border}` }}>
-                  <p style={{ margin: '0 0 14px', fontSize: '0.72rem', fontWeight: 800, color: D.red, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Danger Zone</p>
+              <div style={{ marginTop: '28px', paddingTop: '24px' }}>
+                  
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {/* Archive toggle */}
                     <button
@@ -534,6 +602,28 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
                     >
                       {currentEditItem?.isArchived ? '📥 Unarchive' : '📦 Archive'}
                     </button>
+                    {/* Complete Internship */}
+<button
+  type="button"
+  onClick={() => handleMarkComplete(editingId)}
+  style={{
+    padding: '9px 16px',
+    backgroundColor: currentEditItem?.isCompleted
+      ? 'rgba(76,175,118,0.12)'
+      : 'rgba(76,175,118,0.08)',
+    color: D.green,
+    border: '1px solid rgba(76,175,118,0.25)',
+    borderRadius: D.radius,
+    cursor: 'pointer',
+    fontWeight: 700,
+    fontFamily: D.fontBody,
+    fontSize: '0.83rem'
+  }}
+>
+  {currentEditItem?.isCompleted
+    ? '✓ Internship Completed'
+    : '✓ Mark as Completed'}
+</button>
                     {/* Delete */}
                     <button
                       type="button"
@@ -545,6 +635,25 @@ function ManageInternshipsE({ user, onBack, autoOpenModal = false, lightMode = f
                   </div>
                 </div>
               )}
+               <div
+  style={{
+    display: 'flex',
+    gap: '12px',
+    marginTop: '8px',
+    paddingTop: '24px',
+    borderTop: `1px solid ${D.border}`,
+    gridColumn: '1 / -1',
+    justifyContent: 'flex-end',  // ← right align
+  }}
+>
+  <button type="button" onClick={() => setIsModalOpen(false)} style={{ padding: '10px 20px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: D.radiusLg, fontWeight: 700, cursor: 'pointer', fontSize: '0.88rem', fontFamily: D.fontBody }}>
+    Cancel
+  </button>
+  <button type="submit" style={{ padding: '10px 24px', backgroundColor: D.gold, color: lightMode ? '#FFFFFF' : '#0C0C0C', border: 'none', borderRadius: D.radiusLg, fontWeight: 800, cursor: 'pointer', fontSize: '0.88rem', fontFamily: D.fontBody }}>
+    {editingId ? 'Save Changes' : 'Confirm & Post'}
+  </button>
+</div>
+              </div>
             </form>
           </div>
         </div>

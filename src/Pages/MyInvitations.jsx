@@ -118,19 +118,21 @@ function MyInvitations({ user, onBack, setCurrentView, setSelectedProject, light
     };
 
     return (
-        <div style={{ padding: '40px 20px', maxWidth: '700px', margin: '0 auto', fontFamily: D.fontBody }}>
+        <div style={{ padding: '40px 20px', maxWidth: '900px', margin: '0 auto', fontFamily: D.fontBody }}>
 
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '30px' }}>
-                <button
-                    onClick={onBack}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: D.fontBody, fontSize: '0.85rem', fontWeight: 500, padding: 0, transition: 'color 0.2s' }}
-                    onMouseEnter={e => e.currentTarget.style.color = D.white}
-                    onMouseLeave={e => e.currentTarget.style.color = D.muted}
-                >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
-                    Back
-                </button>
+                {user?.role === 'Student' && (
+                    <button
+                        onClick={onBack}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: D.fontBody, fontSize: '0.85rem', fontWeight: 500, padding: 0, transition: 'color 0.2s' }}
+                        onMouseEnter={e => e.currentTarget.style.color = D.white}
+                        onMouseLeave={e => e.currentTarget.style.color = D.muted}
+                    >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+                        Back
+                    </button>
+                )}
                 <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>My Invitations</h2>
             </div>
 
@@ -156,7 +158,13 @@ function MyInvitations({ user, onBack, setCurrentView, setSelectedProject, light
                         {invitations.map(inv => {
                             const sc = STATUS_COLORS[inv.status] || STATUS_COLORS.Pending;
                             return (
-                                <div key={`${inv.projectId}-${inv.id}`} style={{ padding: '16px', borderRadius: D.radius, border: `1px solid ${D.border}`, backgroundColor: D.black3 }}>
+                                <div
+                                    key={`${inv.projectId}-${inv.id}`}
+                                    onClick={() => { if (inv.status === 'Accepted' && setCurrentView && setSelectedProject) { setSelectedProject({ projectId: inv.projectId, ownerEmail: inv.ownerEmail }); setCurrentView('project-detail'); } }}
+                                    style={{ padding: '16px', borderRadius: D.radius, border: `1px solid ${inv.status === 'Accepted' ? 'rgba(201,168,76,0.3)' : D.border}`, backgroundColor: D.black3, cursor: inv.status === 'Accepted' ? 'pointer' : 'default', transition: 'border-color 0.2s' }}
+                                    onMouseEnter={e => { if (inv.status === 'Accepted') e.currentTarget.style.borderColor = D.gold; }}
+                                    onMouseLeave={e => { if (inv.status === 'Accepted') e.currentTarget.style.borderColor = 'rgba(201,168,76,0.3)'; }}
+                                >
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: inv.status === 'Pending' ? '12px' : '0' }}>
                                         <div>
                                             <div style={{ fontWeight: 600, color: D.white, fontSize: '0.95em' }}>{inv.projectTitle}</div>
@@ -183,14 +191,7 @@ function MyInvitations({ user, onBack, setCurrentView, setSelectedProject, light
                                             </button>
                                         </div>
                                     )}
-                                    {inv.status === 'Accepted' && setCurrentView && setSelectedProject && (
-                                        <button
-                                            onClick={() => { setSelectedProject({ projectId: inv.projectId, ownerEmail: inv.ownerEmail }); setCurrentView('project-detail'); }}
-                                            style={{ marginTop: '10px', padding: '7px 14px', backgroundColor: 'transparent', color: D.gold, border: `1px solid rgba(201,168,76,0.4)`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.85em' }}
-                                        >
-                                            View Project →
-                                        </button>
-                                    )}
+                                    
                                 </div>
                             );
                         })}
