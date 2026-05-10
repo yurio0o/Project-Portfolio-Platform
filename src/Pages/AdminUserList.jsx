@@ -18,11 +18,23 @@ function UserList({ user, onBack, lightMode = false }) {
     };
 
     const [usersList, setUsersList] = useState([]);
+    const [activeFilter, setActiveFilter] = useState(null); // null = show all buttons; role string = one button selected
 
     useEffect(() => {
         const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
         setUsersList(allUsers);
     }, []);
+
+    const FILTERS = [
+        { label: 'Students',    role: 'Student'           },
+        { label: 'Instructors', role: 'Course Instructor'  },
+        { label: 'Employers',   role: 'Employer'           },
+        { label: 'Admins',      role: 'Administrator'      },
+    ];
+
+    const filteredUsers = activeFilter && activeFilter !== 'all'
+        ? usersList.filter(u => u.role === activeFilter)
+        : usersList;
 
     const handleToggleActive = (targetEmail) => {
         const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
@@ -41,7 +53,7 @@ function UserList({ user, onBack, lightMode = false }) {
             <div style={{ width: '100%', maxWidth: '1000px' }}>
 
                 {/* Header */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '30px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                         <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, fontFamily: D.fontBody, fontSize: '0.95em', fontWeight: 'bold' }}>
                             ← Back
@@ -49,18 +61,68 @@ function UserList({ user, onBack, lightMode = false }) {
                         <h2 style={{ margin: 0, color: D.white }}>All Registered Users</h2>
                     </div>
                     <span style={{ backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, padding: '4px 12px', borderRadius: '12px', fontSize: '0.8em', fontWeight: 700, border: `1px solid rgba(201,168,76,0.2)` }}>
-                        Total: {usersList.length}
+                        {activeFilter && activeFilter !== 'all' ? `${filteredUsers.length} of ${usersList.length}` : `Total: ${usersList.length}`}
                     </span>
+                </div>
+
+                {/* Filter bar */}
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', flexWrap: 'wrap' }}>
+                    {FILTERS.map(f => {
+                        const isSelected = activeFilter === f.role;
+
+                        // When a filter is active, only show the active button
+                        if (activeFilter !== null && !isSelected) return null;
+
+                        return (
+                            <button
+                                key={f.role}
+                                onClick={() => { if (!isSelected) setActiveFilter(f.role); }}
+                                style={{
+                                    display: 'flex', alignItems: 'center', gap: '6px',
+                                    padding: '7px 14px', borderRadius: '20px',
+                                    border: `1px solid ${isSelected ? D.gold : D.border}`,
+                                    backgroundColor: isSelected ? 'rgba(201,168,76,0.12)' : 'transparent',
+                                    color: isSelected ? D.gold : D.muted,
+                                    fontWeight: isSelected ? 700 : 500,
+                                    fontSize: '0.82em', fontFamily: D.fontBody,
+                                    cursor: isSelected ? 'default' : 'pointer',
+                                    transition: 'all 0.15s',
+                                }}
+                                onMouseEnter={e => { if (!isSelected) { e.currentTarget.style.borderColor = D.gold; e.currentTarget.style.color = D.gold; } }}
+                                onMouseLeave={e => { if (!isSelected) { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.color = D.muted; } }}
+                            >
+                                {f.label}
+                                {isSelected && (
+                                    <span
+                                        onClick={e => { e.stopPropagation(); setActiveFilter(null); }}
+                                        title="Clear filter"
+                                        style={{
+                                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                            width: '16px', height: '16px', borderRadius: '50%',
+                                            backgroundColor: 'rgba(201,168,76,0.2)',
+                                            color: D.gold, fontSize: '0.75em', fontWeight: 900,
+                                            cursor: 'pointer', lineHeight: 1, flexShrink: 0,
+                                            transition: 'background-color 0.15s',
+                                        }}
+                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.4)'}
+                                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'rgba(201,168,76,0.2)'}
+                                    >
+                                        ×
+                                    </span>
+                                )}
+                            </button>
+                        );
+                    })}
                 </div>
 
                 {/* Users List */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {usersList.length === 0 ? (
+                    {filteredUsers.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '60px', color: D.muted, fontStyle: 'italic', backgroundColor: D.black2, borderRadius: D.radiusLg, border: `1px solid ${D.border}` }}>
-                            No users registered yet.
+                            No users found.
                         </div>
                     ) : (
-                        usersList.map((u, index) => {
+                        filteredUsers.map((u, index) => {
                             const isActive = u.isActive !== false;
                             return (
                                 <div key={index} style={{ padding: '20px', borderRadius: D.radiusLg, border: `1px solid ${D.border}`, backgroundColor: D.black2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '15px' }}>

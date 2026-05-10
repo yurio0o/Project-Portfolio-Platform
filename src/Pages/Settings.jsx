@@ -18,7 +18,7 @@ const getTheme = (light) => light ? {
     radius: '14px', radiusLg: '20px',
 };
 
-function Settings({ user, lightMode = false }) {
+function Settings({ user, lightMode = false, toggleTheme }) {
     const D = getTheme(lightMode);
 
     const notifTypesByRole = {
@@ -113,6 +113,24 @@ function Settings({ user, lightMode = false }) {
                         </p>
                     </div>
                 </div>
+
+                {/* ── Appearance ── */}
+                {toggleTheme && (
+                    <div style={{ background: D.black2, padding: '24px', borderRadius: D.radiusLg, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}` }}>
+                        <h3 style={{ margin: '0 0 16px', color: D.white, fontWeight: 700 }}>Appearance</h3>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', backgroundColor: D.black3, borderRadius: D.radius, border: `1px solid ${D.border}` }}>
+                            <div>
+                                <p style={{ margin: '0 0 2px', color: D.white, fontWeight: 700, fontSize: '0.92rem' }}>
+                                    {lightMode ? 'Light Mode' : 'Dark Mode'}
+                                </p>
+                                <p style={{ margin: 0, color: D.muted, fontSize: '0.78rem' }}>
+                                    {lightMode ? 'Switch to dark mode' : 'Switch to light mode'}
+                                </p>
+                            </div>
+                            <Toggle enabled={!lightMode} onToggle={toggleTheme} />
+                        </div>
+                    </div>
+                )}
 
                 {/* ── Notification Preferences ── */}
                 <div style={{ background: D.black2, padding: '24px', borderRadius: D.radiusLg, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}` }}>

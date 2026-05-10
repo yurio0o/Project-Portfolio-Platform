@@ -22,6 +22,7 @@ import InstructorSidebar from './Components/Instructorsidebar';
 import StudentSidebar from './Components/StudentSidebar';
 import EmployerSidebar from './Components/EmployerSidebar';
 import AdminSidebar from './Components/AdminSidebar';
+import AdminNavBar from './Components/AdminNavBar';
 import ManageInternshipsE from './Pages/ManageInternshipsE';
 import EmployerNotificationsPage from './Pages/EmployerNotificationsPage';
 import StudentInternshipSearch from './Pages/StudentInternshipSearch';
@@ -139,7 +140,7 @@ function App() {
   }, []);
 
   // Shift main view area to prevent overlapping the permanently fixed sidebar for all 3 main roles
-  const hasFixedSidebar = showSidebar && ['Student', 'Course Instructor', 'Employer'].includes(user?.role);
+  const hasFixedSidebar = showSidebar && ['Student', 'Course Instructor', 'Employer', 'Administrator'].includes(user?.role);
 
   const mainStyle = {
     marginLeft: hasFixedSidebar ? '240px' : '0px',
@@ -152,11 +153,21 @@ function App() {
       
      {/* Universal Top Navbar for Student, Instructor, and Employer */}
       {showSidebar && ['Student', 'Course Instructor', 'Employer'].includes(user?.role) && (
-        <NavBar2 
-          user={user} 
-          setCurrentView={setCurrentView} 
-          handleLogout={handleLogout} 
-          lightMode={activeLightMode} 
+        <NavBar2
+          user={user}
+          setCurrentView={setCurrentView}
+          handleLogout={handleLogout}
+          lightMode={activeLightMode}
+        />
+      )}
+
+      {/* Top Navbar for Administrator */}
+      {showSidebar && user?.role === 'Administrator' && (
+        <AdminNavBar
+          user={user}
+          setCurrentView={setCurrentView}
+          handleLogout={handleLogout}
+          lightMode={adminLightMode}
         />
       )}
 
@@ -176,7 +187,7 @@ function App() {
 
       {/* Pages shifted automatically when the fixed sidebar is present */}
       <main style={mainStyle}>
-        {currentView === 'settings' && user && <Settings user={user} lightMode={activeLightMode} />} 
+        {currentView === 'settings' && user && <Settings user={user} lightMode={activeLightMode} toggleTheme={handleToggleTheme} />}
         {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
 
         {currentView === 'login' && (

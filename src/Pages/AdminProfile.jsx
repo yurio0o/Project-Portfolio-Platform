@@ -147,15 +147,6 @@ function AdminProfile({ user, onLogout, setCurrentView, lightMode = false }) {
           </div>
         </div>
 
-        {/* --- LOGOUT --- */}
-        <div style={{ marginTop: '32px', paddingTop: '24px', borderTop: `1px solid ${D.border}` }}>
-          <button onClick={onLogout} style={{ width: '100%', padding: '10px', backgroundColor: 'transparent', color: '#D94F4F', border: `1px solid rgba(217, 79, 79, 0.2)`, borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontSize: '0.9em', fontFamily: D.fontBody, transition: '0.2s' }}
-            onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(217, 79, 79, 0.05)'}
-            onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-          >
-            Log Out
-          </button>
-        </div>
       </div>
     </div>
   );

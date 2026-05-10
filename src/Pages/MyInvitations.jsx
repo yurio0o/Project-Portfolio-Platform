@@ -47,6 +47,13 @@ function MyInvitations({ user, onBack, setCurrentView, setSelectedProject, light
             });
         });
         setInvitations(mine);
+
+        // Mark all invitation notifications for this user as read so the sidebar badge clears
+        const notifs = JSON.parse(localStorage.getItem('guc_notifications')) || [];
+        const updated = notifs.map(n =>
+            n.toEmail === user.email ? { ...n, read: true, isRead: true } : n
+        );
+        localStorage.setItem('guc_notifications', JSON.stringify(updated));
     };
 
     const pushNotification = (toEmail, message, projectId) => {
