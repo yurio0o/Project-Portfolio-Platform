@@ -720,21 +720,7 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
                 </div>
             )}
 
-            {/* ── Flagged banner ── */}
-            {activeTab === 'overview' && project.flagged && (
-                <div style={{ backgroundColor: 'rgba(217,79,79,0.06)', border: `1px solid rgba(217,79,79,0.4)`, borderRadius: D.radius, padding: '16px 20px', marginTop: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                        <span style={{ fontSize: '1.2rem', flexShrink: 0 }}>🚩</span>
-                        <div>
-                            <div style={{ fontWeight: 700, color: D.red, marginBottom: '4px', fontSize: '0.95rem' }}>Project Flagged</div>
-                            <div style={{ color: D.muted, fontSize: '0.85rem', marginBottom: '6px' }}>Flagged by {project.flaggedByName || project.flaggedBy}</div>
-                            <div style={{ backgroundColor: 'rgba(217,79,79,0.08)', borderRadius: '8px', padding: '8px 12px', fontSize: '0.85rem', color: D.muted, lineHeight: 1.5 }}>
-                                <strong style={{ color: D.red }}>Reason:</strong> {project.flagReason}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+            
 
             {/* ── Flag button ── */}
             {activeTab === 'overview' && canFlag && !readOnly && (

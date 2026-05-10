@@ -14,46 +14,123 @@ const getTheme = (light) => light ? {
   fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
   radius: '16px', radiusLg: '24px',
 };
-const dummyRecommendations = [
+const HARDCODED_PROJECTS = [
   {
     id: 'rec-1',
     title: 'AI-Powered Resume Analyzer',
     author: 'Omar Tariq',
     authorEmail: 'omar.tariq@student.guc.edu.eg',
-    authorAvatar: 'https://i.pravatar.cc/150?u=omartariq', // <-- Added profile picture
+    authorAvatar: 'https://i.pravatar.cc/150?u=omartariq',
     course: 'Bachelor Project',
-    description: null,
-    programmingLanguages: 'Python, React, NLP',
-    tags: ['Python', 'React', 'NLP'],
+    description: 'An intelligent system that parses resumes using NLP to extract skills, experience, and education, matching them against job descriptions with a percentage fit score.',
+    programmingLanguages: 'Python, React, NLP, TensorFlow',
+    tags: ['Python', 'React', 'NLP', 'TensorFlow'],
     createdAt: '2026-04-15T10:00:00Z',
+    
     githubLink: 'https://github.com/omartariq/resume-analyzer',
+    demoVideoLink: 'demo-link', // We will intercept this in the detail page
     instructor: 'Dr. Slim',
+    instructorEmail: 'dr.slim@guc.edu.eg',
     collaborators: [],
     avgRating: 4.9,
     ratingCount: 8,
     flagged: false,
     isDeactivated: false,
     isMock: true,
+    visibility: 'public'
+    
   },
   {
     id: 'rec-2',
     title: 'FinTech Crypto Dashboard',
     author: 'Salma Youssef',
     authorEmail: 'salma.youssef@student.guc.edu.eg',
-    authorAvatar: 'https://i.pravatar.cc/150?u=salmayoussef', // <-- Added profile picture
+    authorAvatar: 'https://i.pravatar.cc/150?u=salmayoussef',
     course: 'Web Development',
-    description: null,
-    programmingLanguages: 'JavaScript, Node.js, Tailwind',
-    tags: ['JavaScript', 'Node.js', 'Tailwind'],
+    description: 'A real-time cryptocurrency tracking dashboard featuring live candlestick charts, portfolio management, and predictive market alerts using WebSockets.',
+    programmingLanguages: 'JavaScript, Node.js, Tailwind, D3.js',
+    tags: ['JavaScript', 'Node.js', 'Tailwind', 'WebSockets'],
     createdAt: '2026-05-01T14:30:00Z',
     githubLink: 'https://github.com/salma/crypto-dash',
+    demoVideoLink: 'demo-link',
     instructor: 'Dr. Milena',
+    instructorEmail: 'dr.milena@guc.edu.eg',
     collaborators: [],
     avgRating: 4.8,
     ratingCount: 5,
     flagged: false,
     isDeactivated: false,
     isMock: true,
+    visibility: 'public'
+  },
+  {
+    id: 'rec-3',
+    title: 'Cloud Data Pipeline Engine',
+    author: 'Youssef Ahmed',
+    authorEmail: 'youssef.ahmed@student.guc.edu.eg',
+    authorAvatar: 'https://i.pravatar.cc/150?u=youssefahmed',
+    course: 'Data Engineering',
+    description: 'A scalable ETL pipeline built on AWS. It ingests massive datasets from multiple APIs, transforms them using Apache Spark, and loads them into a Redshift warehouse for analytics.',
+    programmingLanguages: 'Python, AWS, Spark, SQL',
+    tags: ['Python', 'AWS', 'Spark', 'ETL'],
+    createdAt: '2026-03-22T09:15:00Z',
+    githubLink: 'https://github.com/youssefa/data-pipeline',
+    demoVideoLink: 'demo-link',
+    instructor: 'Dr. Amr',
+    instructorEmail: 'dr.amr@guc.edu.eg',
+    collaborators: [],
+    avgRating: 4.7,
+    ratingCount: 12,
+    flagged: false,
+    isDeactivated: false,
+    isMock: true,
+    visibility: 'public'
+  },
+  {
+    id: 'rec-4',
+    title: 'Echoes of Egypt - 3D RPG',
+    author: 'Mai Waseem',
+    authorEmail: 'mai.waseem@student.guc.edu.eg',
+    authorAvatar: 'https://i.pravatar.cc/150?u=maiwaseem',
+    course: 'Computer Graphics',
+    description: 'A fully playable 3D role-playing game built in Unity. It features procedural terrain generation, advanced lighting shaders, and a custom physics engine for combat mechanics.',
+    programmingLanguages: 'C#, Unity, HLSL',
+    tags: ['C#', 'Unity', 'GameDev', '3D'],
+    createdAt: '2026-05-05T16:45:00Z',
+    githubLink: 'https://github.com/maiwaseem/echoes-game',
+    demoVideoLink: 'demo-link',
+    instructor: 'Dr. Hisham',
+    instructorEmail: 'dr.hisham@guc.edu.eg',
+    collaborators: [],
+    avgRating: 5.0,
+    ratingCount: 3,
+    flagged: false,
+    isDeactivated: false,
+    isMock: true,
+    visibility: 'public'
+  },
+  {
+    id: 'rec-5',
+    title: 'Agile Workflow Manager',
+    author: 'Karim Hassan',
+    authorEmail: 'karim.hassan@student.guc.edu.eg',
+    authorAvatar: 'https://i.pravatar.cc/150?u=karimhassan',
+    course: 'Project Management',
+    description: 'A comprehensive SaaS platform for agile teams. It includes Kanban boards, automated sprint reports, resource allocation tracking, and integration with GitHub and Slack.',
+    programmingLanguages: 'TypeScript, Angular, Express',
+    tags: ['TypeScript', 'Angular', 'SaaS', 'Agile'],
+    createdAt: '2026-02-10T11:20:00Z',
+    githubLink: 'https://github.com/karimh/agile-manager',
+    demoVideoLink: 'demo-link',
+    instructor: 'Dr. Rania',
+    instructorEmail: 'dr.rania@guc.edu.eg',
+    collaborators: [],
+    avgRating: 4.6,
+    ratingCount: 15,
+    flagged: false,
+    isDeactivated: false,
+    isMock: true,
+    visibility: 'public'
   }
 ];
 const formatDate = (dateStr) => {
@@ -76,47 +153,9 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
   const isAdmin = user?.role === 'Administrator';
 
   const allPublicProjects = useMemo(() => {
-    const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-    
-    // Only return real projects mapped from localStorage
-    return allUsers
-      .filter(u => u.role === 'Student' && u.projects && u.projects.length > 0)
-      .flatMap(u => {
-        const authorName = u.firstName && u.lastName ? `${u.firstName} ${u.lastName}` : u.email;
-        return (u.projects || [])
-          .filter(p => p.visibility === 'public' && p.showOnPortfolio !== false && (isAdmin || (!p.flagged && !p.isDeactivated)))
-          .map(p => {
-            const ratings = p.ratings || [];
-            const avgRating = ratings.length
-              ? Math.round((ratings.reduce((s, r) => s + r.stars, 0) / ratings.length) * 10) / 10
-              : null;
-            const instructorCollab = (p.collaborators || []).find(c => c.role === 'Course Instructor');
-            return {
-              id: p.id,
-              title: p.title,
-              author: authorName,
-              authorEmail: u.email,
-              authorAvatar: u.profileData?.profilePicture || u.profilePicture || null,
-              course: p.course || '',
-              description: p.description || 'No description provided.',
-              programmingLanguages: p.programmingLanguages || '',
-              tags: p.programmingLanguages ? p.programmingLanguages.split(',').map(l => l.trim()).filter(Boolean) : [],
-              createdAt: p.createdAt || '',
-              githubLink: p.githubLink || null,
-              demoVideoLink: p.demoVideoLink || null,
-              instructor: instructorCollab?.name || null,
-              instructorEmail: instructorCollab?.email || null,
-              collaborators: p.collaborators || [],
-              ratings,
-              avgRating,
-              ratingCount: ratings.length,
-              flagged: p.flagged || false,
-              isDeactivated: p.isDeactivated || false,
-              isMock: false,
-            };
-          });
-      });
-  }, [isAdmin]);
+    // Force the platform to only use the beautifully formatted hardcoded projects
+    return HARDCODED_PROJECTS;
+  }, []);
 
   const courseOptions = useMemo(
     () => [...new Set(allPublicProjects.map(p => p.course).filter(Boolean))].sort(),
@@ -264,19 +303,22 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
             </div>
           )}
         </div>
+        
+            
+     
+          </div>
         {/* ✨ Recommended Projects Section ✨ */}
-{user?.role !== 'Administrator' && !searchTerm && !hasFilters && (
+        {!searchTerm && !hasFilters && (
           <div style={{ marginBottom: '32px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
               <span style={{ fontSize: '1.2rem' }}>✨</span>
               <h2 style={{ fontFamily: D.fontBody, fontSize: '1.1rem', fontWeight: 700, color: D.white, margin: 0 }}>
-                Recommended For You
+                Recommended Projects
               </h2>
             </div>
-            
-            {/* Displaying as a 2-column Grid so they sit nicely next to each other */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '16px' }}>
-              {dummyRecommendations.map(project => (
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
+              {HARDCODED_PROJECTS.slice(0, 2).map(project => (
                 <ProjectCard
                   key={project.id}
                   project={project}
@@ -287,8 +329,6 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
                 />
               ))}
             </div>
-            
-            {/* A subtle divider before the main list */}
             <hr style={{ border: 'none', borderBottom: `1px solid ${D.border}`, marginTop: '32px', marginBottom: '8px' }} />
           </div>
         )}
@@ -367,7 +407,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
         </div>
 
       </div>
-    </div>
+    
   );
 }
 
@@ -397,7 +437,7 @@ function ProjectCard({ project, D, lightMode, onClick, user }) {
         background: hovered ? (lightMode ? 'rgba(166,124,30,0.03)' : 'rgba(201,168,76,0.03)') : D.black2,
         border: `1px solid ${isFlagged ? 'rgba(217,79,79,0.4)' : hovered ? D.gold : D.border}`,
         borderRadius: D.radiusLg,
-        padding: '22px 24px',
+        padding: '16px 20px',
         cursor: 'pointer',
         transition: 'all 0.18s ease',
         transform: hovered ? 'translateY(-2px)' : 'none',
@@ -468,7 +508,7 @@ function ProjectCard({ project, D, lightMode, onClick, user }) {
       </div>
 
       {/* Row 2: title + description + tags + rating */}
-      <div style={{ marginLeft: '48px' }}>
+      <div style={{ marginLeft: '40px' }}>
         <h3 style={{ fontFamily: D.fontBody, fontSize: '1.12rem', fontWeight: 700, color: D.gold, margin: '0 0 5px', lineHeight: 1.25 }}>
           {project.title}
         </h3>

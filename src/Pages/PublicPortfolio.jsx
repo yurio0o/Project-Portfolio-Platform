@@ -1,5 +1,122 @@
+import React, { useState, useMemo } from 'react'; // Added useMemo here
 
-import React, { useState } from 'react';
+// ── SYNCED DUMMY DATABASE ──
+const HARDCODED_USERS = [
+  {
+    email: 'omar.tariq@student.guc.edu.eg',
+    firstName: 'Omar',
+    lastName: 'Tariq',
+    role: 'Student',
+    profileData: {
+      major: 'Computer Science',
+      faculty: 'IET',
+      skills: 'Python, React, NLP, Machine Learning',
+      status: 'Active',
+      profilePic: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop',
+      linkedin: 'linkedin.com/in/omartariq'
+    },
+    projects: [
+    {
+        id: 'rec-1',
+        title: 'AI-Powered Resume Analyzer',
+        visibility: 'public',
+        course: 'Bachelor Project',
+        programmingLanguages: 'Python, React, NLP',
+        description: 'An intelligent system using NLP to match resumes with job descriptions.',
+        ratings: [{ stars: 5 }, { stars: 5 }, { stars: 4 }],
+        createdAt: '2026-04-15',
+        instructorFeedback: [
+          { instructorEmail: 'dr.ali@guc.edu.eg', instructorName: 'Dr. Ali Hassan', comment: 'Excellent work on the NLP pipeline. The resume matching accuracy is impressive and the UI is clean and intuitive. Minor suggestion: add more edge case handling for non-standard resume formats.', updatedAt: '2026-04-20T10:00:00Z' }
+        ]
+      }
+    ]
+  },
+  {
+    email: 'salma.youssef@student.guc.edu.eg',
+    firstName: 'Salma',
+    lastName: 'Youssef',
+    role: 'Student',
+    profileData: {
+      major: 'Business Informatics',
+      faculty: 'Management Technology',
+      skills: 'JavaScript, Node.js, Tailwind, SQL',
+      status: 'Active',
+      profilePic: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop',
+      linkedin: 'linkedin.com/in/salmayoussef'
+    },
+    projects: [
+     {
+        id: 'rec-2',
+        title: 'FinTech Crypto Dashboard',
+        visibility: 'public',
+        course: 'Web Development',
+        programmingLanguages: 'JavaScript, Node.js, Tailwind',
+        description: 'Real-time crypto tracking with predictive analytics.',
+        ratings: [{ stars: 5 }, { stars: 4 }],
+        createdAt: '2026-05-01',
+        instructorFeedback: [
+          { instructorEmail: 'dr.mona@guc.edu.eg', instructorName: 'Dr. Mona Samir', comment: 'Very well-structured dashboard with real-time data updates. The predictive analytics feature shows strong understanding of financial data. Consider adding more detailed error handling for API failures.', updatedAt: '2026-05-05T09:30:00Z' }
+        ]
+      }
+    ]
+  },
+  {
+    email: 'ahmed.hassan@student.guc.edu.eg',
+    firstName: 'Ahmed',
+    lastName: 'Hassan',
+    role: 'Student',
+    profileData: {
+      major: 'Engineering',
+      faculty: 'IET',
+      skills: 'C++, Arduino, Python, Robotics',
+      status: 'Active',
+      profilePic: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop',
+    },
+    projects: [
+     {
+        id: 'dummy-3',
+        title: 'Smart City Traffic IoT',
+        visibility: 'public',
+        course: 'Embedded Systems',
+        programmingLanguages: 'C++, Arduino, Python',
+        description: 'An IoT system for dynamic traffic signal control.',
+        ratings: [{ stars: 5 }, { stars: 4 }, { stars: 5 }],
+        createdAt: '2026-03-20',
+        instructorFeedback: [
+          { instructorEmail: 'dr.karim@guc.edu.eg', instructorName: 'Dr. Karim Nabil', comment: 'Outstanding hardware-software integration. The traffic control algorithm handles edge cases well. The Python data logging component is particularly well-designed. Recommend exploring MQTT for more scalable sensor communication.', updatedAt: '2026-03-25T14:00:00Z' }
+        ]
+      }
+    ]
+  },
+  {
+    email: 'laila.kamel@student.guc.edu.eg',
+    firstName: 'Laila',
+    lastName: 'Kamel',
+    role: 'Student',
+    profileData: {
+      major: 'Computer Science',
+      faculty: 'IET',
+      skills: 'React, Firebase, UI/UX, Cybersecurity',
+      status: 'Active',
+      profilePic: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&h=150&fit=crop',
+    },
+    projects: [
+     {
+        id: 'dummy-4',
+        title: 'E-Health Patient Portal',
+        visibility: 'public',
+        course: 'Software Engineering',
+        programmingLanguages: 'React, Firebase, Node.js',
+        description: 'Secure platform for patients to access medical records.',
+        ratings: [{ stars: 5 }, { stars: 4 }],
+        createdAt: '2026-02-10',
+        instructorFeedback: [
+          { instructorEmail: 'dr.sara@guc.edu.eg', instructorName: 'Dr. Sara Fouad', comment: 'Impressive implementation of security features and HIPAA-compliant data handling. The Firebase authentication integration is seamless. Suggest adding two-factor authentication and an audit log for sensitive record access.', updatedAt: '2026-02-15T11:00:00Z' }
+        ]
+      }
+    ]
+  }
+];
 
 function PublicPortfolio({ ownerEmail, user, onBack, setCurrentView, setSelectedProject, lightMode = false }) {
     const D = lightMode ? {
@@ -20,11 +137,13 @@ function PublicPortfolio({ ownerEmail, user, onBack, setCurrentView, setSelected
         radius: '22px', radiusLg: '28px',
     };
 
-    const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-    const owner = allUsers.find(u => u.email === ownerEmail);
+    const owner = useMemo(() => {
+        const allUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+        return HARDCODED_USERS.find(u => u.email === ownerEmail) || allUsers.find(u => u.email === ownerEmail);
+    }, [ownerEmail]);
 
     if (!owner) return (
-        <div style={{ padding: '40px', textAlign: 'center', color: D.muted, fontFamily: D.fontBody }}>
+        <div style={{ padding: '40px', textAlign: 'center', color: D.muted, backgroundColor: D.black, minHeight: '100vh' }}>
             Portfolio not found.
         </div>
     );
@@ -33,12 +152,11 @@ function PublicPortfolio({ ownerEmail, user, onBack, setCurrentView, setSelected
     const name = owner.firstName && owner.lastName ? `${owner.firstName} ${owner.lastName}` : ownerEmail;
     const publicProjects = (owner.projects || []).filter(p => p.visibility === 'public' && p.showOnPortfolio !== false && !p.flagged && !p.isDeactivated);
 
-    const isOwner = user?.email === ownerEmail;
-return (
+    return (
         <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
             <div style={{ width: '100%', maxWidth: '820px' }}>
 
-                {/* Header */}
+             {/* Back Button */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '28px' }}>
                     <button
                         onClick={onBack}
@@ -51,7 +169,7 @@ return (
                     </button>
                 </div>
 
-                {/* Profile Card */}
+              {/* Profile Card */}
                 <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderRadius: D.radiusLg, padding: '28px', marginBottom: '24px', display: 'flex', alignItems: 'flex-start', gap: '20px' }}>
                     <div style={{ width: '72px', height: '72px', borderRadius: '16px', backgroundColor: 'rgba(201,168,76,0.1)', border: `1px solid ${D.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold, flexShrink: 0, overflow: 'hidden' }}>
                         {profile.profilePic
@@ -61,7 +179,7 @@ return (
                     </div>
                     <div style={{ flex: 1 }}>
                         <h2 style={{ margin: '0 0 4px', fontFamily: D.fontDisplay, color: D.white, fontSize: '1.4rem', fontWeight: 700 }}>{name}</h2>
-                        <p style={{ margin: '0 0 10px', color: D.muted, fontSize: '0.88rem' }}>{ownerEmail}</p>
+                        <p style={{ margin: '0 0 10px', color: D.muted, fontSize: '0.88rem' }}>{owner.email}</p>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
                             {profile.major && <span style={{ fontSize: '0.78rem', padding: '3px 10px', borderRadius: '8px', backgroundColor: 'rgba(201,168,76,0.1)', color: D.gold, border: '1px solid rgba(201,168,76,0.2)', fontWeight: 600 }}>{profile.major}</span>}
                             {profile.faculty && <span style={{ fontSize: '0.78rem', padding: '3px 10px', borderRadius: '8px', backgroundColor: D.black3, color: D.muted, border: `1px solid ${D.border}`, fontWeight: 600 }}>{profile.faculty}</span>}
@@ -70,7 +188,7 @@ return (
                         {profile.skills && (
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                                 {profile.skills.split(',').map((s, i) => s.trim() && (
-                                    <span key={i} style={{ fontSize: '0.75rem', padding: '3px 10px', borderRadius: '8px', backgroundColor: D.black3, color: D.muted, border: `1px solid ${D.border}`, fontWeight: 600 }}>
+                                    <span key={i} style={{ fontSize: '0.75rem', padding: '3px 12px', borderRadius: '20px', backgroundColor: D.black3, color: D.muted, border: `1px solid ${D.border}`, fontWeight: 600 }}>
                                         {s.trim()}
                                     </span>
                                 ))}
@@ -86,7 +204,7 @@ return (
                     </div>
                 </div>
 
-                {/* Projects */}
+                {/* Projects Section */}
                 <h3 style={{ margin: '0 0 16px', fontFamily: D.fontDisplay, color: D.white, fontSize: '1.1rem', fontWeight: 600 }}>
                     Projects <span style={{ color: D.muted, fontWeight: 400, fontSize: '0.9rem' }}>({publicProjects.length})</span>
                 </h3>
@@ -103,24 +221,33 @@ return (
                             return (
                                 <div
                                     key={project.id}
-                                   onClick={() => {
-                                    if (setSelectedProject && setCurrentView) {
-                                        setSelectedProject({ projectId: project.id, ownerEmail });
-                                        setCurrentView(isOwner ? 'project-detail' : 'public-portfolio-project');
-                                    }
-                                }}
-                                style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderRadius: D.radiusLg, padding: '20px 24px', cursor: 'pointer', transition: 'all 0.2s' }}
-                                onMouseEnter={e => { e.currentTarget.style.borderColor = D.gold; e.currentTarget.style.backgroundColor = D.black3; }}
-                                onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.backgroundColor = D.black2; }}>
+                                    onClick={() => {
+                                        if (setSelectedProject && setCurrentView) {
+                                            setSelectedProject({
+                                                ...project,
+                                                author: name,
+                                                authorEmail: owner.email,
+                                                authorAvatar: profile.profilePic || null,
+                                                tags: project.programmingLanguages ? project.programmingLanguages.split(',').map(l => l.trim()) : [],
+                                                avgRating: avg,
+                                                ratingCount: ratings.length
+                                            });
+                                            setCurrentView('public-project-detail');
+                                        }
+                                    }}
+                                    style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderRadius: D.radiusLg, padding: '20px 24px', cursor: 'pointer', transition: 'all 0.2s' }}
+                                    onMouseEnter={e => { e.currentTarget.style.borderColor = D.gold; e.currentTarget.style.backgroundColor = D.black3; }}
+                                    onMouseLeave={e => { e.currentTarget.style.borderColor = D.border; e.currentTarget.style.backgroundColor = D.black2; }}
+                                >
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                         <div style={{ flex: 1 }}>
                                             <h4 style={{ margin: '0 0 6px', fontFamily: D.fontDisplay, color: D.white, fontSize: '1rem', fontWeight: 600 }}>{project.title}</h4>
                                             <span style={{ fontSize: '0.75rem', backgroundColor: 'rgba(201,168,76,0.12)', color: D.gold, padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>{project.course}</span>
                                             {project.programmingLanguages && (
                                                 <div style={{ marginTop: '10px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                                    {project.programmingLanguages.split(',').map((l, i) => l.trim() && (
-                                                        <span key={i} style={{ fontSize: '0.72rem', padding: '2px 8px', borderRadius: '6px', backgroundColor: D.black3, color: D.muted, border: `1px solid ${D.border}` }}>{l.trim()}</span>
-                                                    ))}
+                                                  {project.programmingLanguages.split(',').map((l, i) => l.trim() && (
+                                                    <span key={i} style={{ fontSize: '0.72rem', padding: '3px 12px', borderRadius: '20px', backgroundColor: D.black3, color: D.muted, border: `1px solid ${D.border}` }}>{l.trim()}</span>
+                                                ))}
                                                 </div>
                                             )}
                                         </div>
