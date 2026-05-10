@@ -176,14 +176,7 @@ function Login({ onLogin, onSwitchToRegister, onForgotPassword }) {
           </div>
         </div>
 
-        {/* Demo credentials */}
-        <div style={{ marginTop: '16px', padding: '14px', border: `1px dashed ${L.border}`, borderRadius: '22px', fontSize: '0.75rem', color: L.muted }}>
-          <div style={{ fontWeight: 700, color: L.gold, marginBottom: '6px' }}>Demo Credentials</div>
-          Admin:{' '}
-          <code style={{ color: L.white, backgroundColor: L.card3, padding: '2px 6px', borderRadius: '4px' }}>admin.admin@guc.edu.eg</code>
-          {' '}/ {' '}
-          <code style={{ color: L.white, backgroundColor: L.card3, padding: '2px 6px', borderRadius: '4px' }}>admin1234</code>
-        </div>
+         
 
       </div>
     </div>
