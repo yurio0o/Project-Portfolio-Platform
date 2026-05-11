@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
+
 const STATUS_COLORS = {
     Pending:   { bg: 'rgba(136,128,112,0.15)', color: '#888070' },
     Postponed: { bg: 'rgba(201,168,76,0.15)',  color: '#C9A84C' },
@@ -114,6 +115,13 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
     const [flagModalOpen, setFlagModalOpen] = useState(false);
     const [flagReason, setFlagReason]       = useState('');
     const [flagError, setFlagError]         = useState('');
+
+    // Thesis drafts
+const [isThesisModalOpen, setIsThesisModalOpen] = useState(false);
+const [thesisFile, setThesisFile] = useState(null);
+const [thesisFileName, setThesisFileName] = useState('');
+const [thesisSubmitting, setThesisSubmitting] = useState(false);
+const [thesisError, setThesisError] = useState('');
 
     const openEditModal = () => {
         setEditForm({
@@ -403,6 +411,49 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
             showSuccess('Feedback removed.');
         }
     };
+    const handleThesisSubmit = () => {
+    if (!thesisFile) { setThesisError('Please attach a file.'); return; }
+    setThesisSubmitting(true);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+        const newDraft = {
+            id: Date.now(),
+            name: thesisFileName || thesisFile.name,
+            data: reader.result,
+            isFinal: false,
+            isVisible: true,
+            submittedAt: new Date().toISOString(),
+            instructorComments: [],
+        };
+        const updated = { ...project, thesisDrafts: [...(project.thesisDrafts || []), newDraft] };
+        saveProject(updated);
+        setIsThesisModalOpen(false);
+        setThesisFile(null);
+        setThesisFileName('');
+        setThesisError('');
+        setThesisSubmitting(false);
+        showSuccess('Thesis draft submitted.');
+        if (isAssignedInstructor || project.collaborators.some(c => c.role === 'Course Instructor')) {
+            notifyFeedback(
+                [project.collaborators.find(c => c.role === 'Course Instructor')?.email].filter(Boolean),
+                `A new thesis draft "${newDraft.name}" was submitted for "${project.title}".`
+            );
+        }
+    };
+    reader.readAsDataURL(thesisFile);
+};
+
+const handleSetFinalDraft = (draftId) => {
+    const thesisDrafts = (project.thesisDrafts || []).map(d => ({ ...d, isFinal: d.id === draftId }));
+    saveProject({ ...project, thesisDrafts });
+    showSuccess('Final draft updated.');
+};
+
+const handleDeleteDraft = (draftId) => {
+    const thesisDrafts = (project.thesisDrafts || []).filter(d => d.id !== draftId);
+    saveProject({ ...project, thesisDrafts });
+    showSuccess('Draft removed.');
+};
 
     const handleSearch = (q) => {
         setSearchQuery(q);
@@ -1034,86 +1085,201 @@ function ProjectDetail({ projectId, ownerEmail, user, onBack, readOnly = false, 
 
             {/* ════ DRAFTS (Bachelor Project, members only) ════ */}
             {activeTab === 'drafts' && isBachelor && isMember && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    {(project.thesisDrafts || []).length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '60px 20px', color: D.muted2, ...card, fontStyle: 'italic' }}>
-                            <p style={{ margin: 0 }}>No thesis drafts submitted yet.</p>
-                        </div>
-                    ) : (
-                        (project.thesisDrafts || []).map(draft => {
-                            const myDraftComment = isAssignedInstructor ? getMyDraftComment(draft) : null;
-                            const isEditingDraft = editingDraftFeedback === draft.id;
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
-                            return (
-                                <div key={draft.id} style={{ ...card }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                            <span style={{ fontSize: '1.2em' }}>{draft.isFinal ? '⭐' : '📄'}</span>
-                                            <div>
-                                                <div style={{ fontWeight: 600, color: D.white, fontSize: '0.95em' }}>{draft.name}</div>
-                                                <div style={{ display: 'flex', gap: '6px', marginTop: '3px' }}>
-                                                    {draft.isFinal && <span style={{ fontSize: '0.72em', backgroundColor: 'rgba(76,175,118,0.12)', color: D.green, padding: '2px 7px', borderRadius: '6px', fontWeight: 700 }}>Final Draft</span>}
-                                                    {!draft.isVisible && !draft.isFinal && <span style={{ fontSize: '0.72em', backgroundColor: D.black3, color: D.muted2, padding: '2px 7px', borderRadius: '6px', fontWeight: 700 }}>Private</span>}
-                                                </div>
-                                            </div>
-                                        </div>
-                                        {(isCreator || isAssignedInstructor) && draft.data && (
-                                            <button
-                                                onClick={() => { const l = document.createElement('a'); l.href = draft.data; l.download = draft.name; document.body.appendChild(l); l.click(); document.body.removeChild(l); }}
-                                                style={{ padding: '5px 12px', fontSize: '0.78em', backgroundColor: 'rgba(76,175,118,0.12)', color: D.green, border: '1px solid rgba(76,175,118,0.3)', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}
-                                            >
-                                                ↓ Download
-                                            </button>
+        {/* Submit button — creator only */}
+        {isCreator && !readOnly && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                    onClick={() => { setIsThesisModalOpen(true); setThesisFile(null); setThesisFileName(''); setThesisError(''); }}
+                    style={{ padding: '9px 20px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }}
+                >
+                    + Submit Thesis Draft
+                </button>
+            </div>
+        )}
+
+        {(project.thesisDrafts || []).length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '60px 20px', color: D.muted2, ...card, fontStyle: 'italic' }}>
+                <p style={{ margin: 0 }}>No thesis drafts submitted yet.</p>
+            </div>
+        ) : (
+            (project.thesisDrafts || []).map(draft => {
+                const myDraftComment = isAssignedInstructor ? getMyDraftComment(draft) : null;
+                const isEditingDraft = editingDraftFeedback === draft.id;
+
+                return (
+                    <div key={draft.id} style={{ ...card, border: draft.isFinal ? `1px solid rgba(76,175,118,0.4)` : `1px solid ${D.border}` }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <span style={{ fontSize: '1.2em' }}>{draft.isFinal ? '⭐' : '📄'}</span>
+                                <div>
+                                    <div style={{ fontWeight: 600, color: D.white, fontSize: '0.95em' }}>{draft.name}</div>
+                                    <div style={{ display: 'flex', gap: '6px', marginTop: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
+                                        {draft.isFinal && (
+                                            <span style={{ fontSize: '0.72em', backgroundColor: 'rgba(76,175,118,0.12)', color: D.green, padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>✓ Final Draft</span>
                                         )}
-                                    </div>
-
-                                    {/* Instructor feedback on this draft */}
-                                    <div style={{ paddingTop: '12px', borderTop: `1px dashed ${D.border}` }}>
-                                        <div style={{ fontWeight: 600, color: D.muted, fontSize: '0.82em', marginBottom: '8px' }}>💬 Instructor Feedback</div>
-
-                                        {(draft.instructorComments || []).filter(c => c.instructorEmail !== user?.email).map(c => (
-                                            <div key={c.instructorEmail} style={{ marginBottom: '8px', padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.15)` }}>
-                                                <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em', marginBottom: '3px' }}>{c.instructorName}</div>
-                                                <p style={{ margin: 0, color: D.muted, fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{c.comment}</p>
-                                            </div>
-                                        ))}
-
-                                        {isAssignedInstructor && (
-                                            isEditingDraft ? (
-                                                <div style={{ padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.2)` }}>
-                                                    <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em', marginBottom: '5px' }}>{myInstructorName} (you)</div>
-                                                    <textarea value={draftFeedbackDraft} onChange={e => setDraftFeedbackDraft(e.target.value)} rows={3} placeholder="Write your feedback on this draft…" style={{ width: '100%', padding: '7px', borderRadius: '8px', border: `1px solid ${D.border}`, backgroundColor: D.black3, fontFamily: D.fontBody, fontSize: '0.83em', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} autoFocus />
-                                                    <div style={{ display: 'flex', gap: '6px', marginTop: '5px' }}>
-                                                        <button onClick={() => saveDraftComment(draft.id, draftFeedbackDraft)} style={{ padding: '4px 10px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.78em' }}>Save</button>
-                                                        {myDraftComment && <button onClick={() => saveDraftComment(draft.id, '')} style={{ padding: '4px 10px', backgroundColor: 'transparent', color: D.red, border: `1px solid rgba(217,79,79,0.4)`, borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.78em' }}>Remove</button>}
-                                                        <button onClick={() => { setEditingDraftFeedback(null); setDraftFeedbackDraft(''); }} style={{ padding: '4px 8px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: '7px', cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.78em' }}>Cancel</button>
-                                                    </div>
-                                                </div>
-                                            ) : myDraftComment ? (
-                                                <div style={{ padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.2)` }}>
-                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
-                                                        <span style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em' }}>{myInstructorName} (you)</span>
-                                                        <button onClick={() => { setEditingDraftFeedback(draft.id); setDraftFeedbackDraft(myDraftComment.comment); }} style={{ padding: '2px 8px', fontSize: '0.72em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '5px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Edit</button>
-                                                    </div>
-                                                    <p style={{ margin: 0, color: D.muted, fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{myDraftComment.comment}</p>
-                                                </div>
-                                            ) : (
-                                                <button onClick={() => { setEditingDraftFeedback(draft.id); setDraftFeedbackDraft(''); }} style={{ padding: '4px 10px', fontSize: '0.78em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
-                                                    + Add Feedback
-                                                </button>
-                                            )
-                                        )}
-
-                                        {!isAssignedInstructor && (draft.instructorComments || []).length === 0 && (
-                                            <span style={{ color: D.muted2, fontSize: '0.82em', fontStyle: 'italic' }}>No feedback on this draft yet.</span>
+                                        {draft.submittedAt && (
+                                            <span style={{ fontSize: '0.72em', color: D.muted2 }}>
+                                                {new Date(draft.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                            </span>
                                         )}
                                     </div>
                                 </div>
-                            );
-                        })
+                            </div>
+
+                            {/* Action buttons */}
+                            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
+                                {/* Set as final — creator only */}
+                                {isCreator && !readOnly && !draft.isFinal && (
+                                    <button
+                                        onClick={() => handleSetFinalDraft(draft.id)}
+                                        style={{ padding: '5px 12px', fontSize: '0.75em', backgroundColor: 'rgba(76,175,118,0.08)', color: D.green, border: '1px solid rgba(76,175,118,0.3)', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}
+                                    >
+                                        Set as Final
+                                    </button>
+                                )}
+                                {/* Download */}
+                                {(isCreator || isAssignedInstructor) && draft.data && (
+                                    <button
+                                        onClick={() => { const l = document.createElement('a'); l.href = draft.data; l.download = draft.name; document.body.appendChild(l); l.click(); document.body.removeChild(l); }}
+                                        style={{ padding: '5px 12px', fontSize: '0.75em', backgroundColor: 'rgba(76,175,118,0.08)', color: D.green, border: '1px solid rgba(76,175,118,0.3)', borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}
+                                    >
+                                        ↓ Download
+                                    </button>
+                                )}
+                                {/* Delete — creator only */}
+                                {isCreator && !readOnly && (
+                                    <button
+                                        onClick={() => handleDeleteDraft(draft.id)}
+                                        style={{ padding: '5px 10px', fontSize: '0.75em', backgroundColor: 'transparent', color: D.red, border: `1px solid rgba(217,79,79,0.3)`, borderRadius: '8px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}
+                                    >
+                                        Delete
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Instructor feedback on this draft */}
+                        <div style={{ paddingTop: '12px', borderTop: `1px dashed ${D.border}` }}>
+                            <div style={{ fontWeight: 600, color: D.muted, fontSize: '0.82em', marginBottom: '8px' }}>💬 Instructor Feedback</div>
+
+                            {(draft.instructorComments || []).filter(c => c.instructorEmail !== user?.email).map(c => (
+                                <div key={c.instructorEmail} style={{ marginBottom: '8px', padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.15)` }}>
+                                    <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em', marginBottom: '3px' }}>{c.instructorName}</div>
+                                    <p style={{ margin: 0, color: D.muted, fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{c.comment}</p>
+                                </div>
+                            ))}
+
+                            {isAssignedInstructor && (
+                                isEditingDraft ? (
+                                    <div style={{ padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.2)` }}>
+                                        <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em', marginBottom: '5px' }}>{myInstructorName} (you)</div>
+                                        <textarea value={draftFeedbackDraft} onChange={e => setDraftFeedbackDraft(e.target.value)} rows={3} placeholder="Write your feedback on this draft…" style={{ width: '100%', padding: '7px', borderRadius: '8px', border: `1px solid ${D.border}`, backgroundColor: D.black3, fontFamily: D.fontBody, fontSize: '0.83em', color: D.white, resize: 'vertical', boxSizing: 'border-box', outline: 'none' }} autoFocus />
+                                        <div style={{ display: 'flex', gap: '6px', marginTop: '5px' }}>
+                                            <button onClick={() => saveDraftComment(draft.id, draftFeedbackDraft)} style={{ padding: '4px 10px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.78em' }}>Save</button>
+                                            {myDraftComment && <button onClick={() => saveDraftComment(draft.id, '')} style={{ padding: '4px 10px', backgroundColor: 'transparent', color: D.red, border: `1px solid rgba(217,79,79,0.4)`, borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.78em' }}>Remove</button>}
+                                            <button onClick={() => { setEditingDraftFeedback(null); setDraftFeedbackDraft(''); }} style={{ padding: '4px 8px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: '7px', cursor: 'pointer', fontFamily: D.fontBody, fontSize: '0.78em' }}>Cancel</button>
+                                        </div>
+                                    </div>
+                                ) : myDraftComment ? (
+                                    <div style={{ padding: '8px 10px', backgroundColor: D.black3, borderRadius: '10px', border: `1px solid rgba(201,168,76,0.2)` }}>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
+                                            <span style={{ fontWeight: 700, color: D.gold, fontSize: '0.78em' }}>{myInstructorName} (you)</span>
+                                            <button onClick={() => { setEditingDraftFeedback(draft.id); setDraftFeedbackDraft(myDraftComment.comment); }} style={{ padding: '2px 8px', fontSize: '0.72em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '5px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>Edit</button>
+                                        </div>
+                                        <p style={{ margin: 0, color: D.muted, fontSize: '0.85em', lineHeight: '1.4', whiteSpace: 'pre-wrap' }}>{myDraftComment.comment}</p>
+                                    </div>
+                                ) : (
+                                    <button onClick={() => { setEditingDraftFeedback(draft.id); setDraftFeedbackDraft(''); }} style={{ padding: '4px 10px', fontSize: '0.78em', backgroundColor: 'transparent', color: D.gold, border: '1px solid rgba(201,168,76,0.35)', borderRadius: '7px', cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
+                                        + Add Feedback
+                                    </button>
+                                )
+                            )}
+
+                            {!isAssignedInstructor && (draft.instructorComments || []).length === 0 && (
+                                <span style={{ color: D.muted2, fontSize: '0.82em', fontStyle: 'italic' }}>No feedback on this draft yet.</span>
+                            )}
+                        </div>
+                    </div>
+                );
+            })
+        )}
+
+        {/* ── Submit Thesis Modal ── */}
+        {isThesisModalOpen && (
+            <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+                <div style={{ backgroundColor: D.black2, border: `1px solid ${D.border}`, borderTop: `3px solid ${D.gold}`, padding: '30px', borderRadius: D.radiusLg, width: '90%', maxWidth: '480px', boxShadow: '0 20px 60px rgba(0,0,0,0.5)', boxSizing: 'border-box' }}>
+                    <h3 style={{ margin: '0 0 6px', fontFamily: D.fontDisplay, color: D.white, fontWeight: 700 }}>Submit Thesis Draft</h3>
+                    <p style={{ margin: '0 0 22px', color: D.muted, fontSize: '0.85rem', lineHeight: 1.5 }}>Attach your thesis file. You can submit multiple drafts and mark one as final.</p>
+
+                    {/* Custom name */}
+                    <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Draft Name (optional)</label>
+                    <input
+                        type="text"
+                        value={thesisFileName}
+                        onChange={e => setThesisFileName(e.target.value)}
+                        placeholder="e.g. Chapter 3 Revision, Final Submission…"
+                        style={{ ...inputStyle, marginBottom: '18px' }}
+                    />
+
+                    {/* File picker */}
+                    <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.72rem', fontWeight: 700, color: D.muted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Attach File *</label>
+                    <div
+                        onClick={() => document.getElementById('thesisFileInput').click()}
+                        style={{ border: `2px dashed ${thesisFile ? D.green : D.border}`, borderRadius: D.radius, padding: '24px', textAlign: 'center', cursor: 'pointer', backgroundColor: D.black3, transition: 'border-color 0.2s', marginBottom: '8px' }}
+                        onMouseEnter={e => e.currentTarget.style.borderColor = D.gold}
+                        onMouseLeave={e => e.currentTarget.style.borderColor = thesisFile ? D.green : D.border}
+                    >
+                        {thesisFile ? (
+                            <div>
+                                <div style={{ fontSize: '1.5em', marginBottom: '6px' }}>📄</div>
+                                <div style={{ color: D.green, fontWeight: 700, fontSize: '0.88rem' }}>{thesisFile.name}</div>
+                                <div style={{ color: D.muted2, fontSize: '0.78rem', marginTop: '3px' }}>
+                                    {(thesisFile.size / (1024 * 1024)).toFixed(2)} MB
+                                </div>
+                            </div>
+                        ) : (
+                            <div>
+                                <div style={{ fontSize: '1.5em', marginBottom: '6px' }}>📎</div>
+                                <div style={{ color: D.muted, fontSize: '0.88rem' }}>Click to attach a file</div>
+                                <div style={{ color: D.muted2, fontSize: '0.78rem', marginTop: '3px' }}>PDF, DOCX, or any document format</div>
+                            </div>
+                        )}
+                    </div>
+                    <input
+                        id="thesisFileInput"
+                        type="file"
+                        accept=".pdf,.doc,.docx,.txt,.zip"
+                        style={{ display: 'none' }}
+                        onChange={e => { const f = e.target.files[0]; if (f) { setThesisFile(f); setThesisError(''); } }}
+                    />
+
+                    {thesisError && (
+                        <div style={{ color: D.red, fontSize: '0.82rem', marginTop: '6px', fontWeight: 600, marginBottom: '8px' }}>{thesisError}</div>
                     )}
+
+                    {/* Buttons — cancel left, submit right */}
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '24px' }}>
+                        <button
+                            onClick={() => { setIsThesisModalOpen(false); setThesisFile(null); setThesisFileName(''); setThesisError(''); }}
+                            style={{ padding: '10px 20px', backgroundColor: 'transparent', color: D.muted, border: `1px solid ${D.border}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 600, fontFamily: D.fontBody, fontSize: '0.88rem' }}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            onClick={handleThesisSubmit}
+                            disabled={thesisSubmitting}
+                            style={{ padding: '10px 22px', backgroundColor: thesisSubmitting ? D.muted2 : D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: thesisSubmitting ? 'default' : 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.88rem' }}
+                        >
+                            {thesisSubmitting ? 'Submitting…' : 'Submit Draft'}
+                        </button>
+                    </div>
                 </div>
-            )}
+            </div>
+        )}
+    </div>
+)}
       
 
        {/* ── Flag Modal ── */}

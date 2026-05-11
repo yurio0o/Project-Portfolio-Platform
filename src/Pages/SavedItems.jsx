@@ -12,7 +12,7 @@ function SavedItems({ user, onBack, setCurrentView, setSearchSelectedProject, se
         border: '#DEDAD0', gold: '#A67C1E',
         white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
         green: '#1A6B3C', red: '#C0392B',
-        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+        fontBody: "'Lori, Plus Jakarta Sans', system-ui, sans-serif",
         radius: '14px', radiusLg: '20px',
     } : {
         black: '#0C0C0C', black2: '#141414', black3: '#1C1C1C',
@@ -99,6 +99,7 @@ const HARDCODED_PROJECTS = [
             }
         }
         setCurrentView('public-project-detail');
+        
     };
 
     const handleViewPortfolio = (item) => {
@@ -127,10 +128,8 @@ const HARDCODED_PROJECTS = [
 
                 {/* Header */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '30px' }}>
-                    <button onClick={onBack} style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, fontFamily: D.fontBody, fontSize: '0.95em', fontWeight: 700 }}>
-                        ← Back
-                    </button>
-                    <h2 style={{ margin: 0, color: D.white }}>Saved Items</h2>
+                    
+                    <h2 style={{ margin: 0, color: D.white,fontFamily:'system-ui'  }}>Saved Items</h2>
                 </div>
 
                 {/* Browser-style tabs */}

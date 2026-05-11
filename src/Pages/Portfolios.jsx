@@ -136,17 +136,7 @@ function Portfolios({ user, onBack, setCurrentView, setSelectedPortfolio, lightM
 
                 {/* Header */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '30px' }}>
-                    {user?.role === 'Student' && (
-                        <button
-                            onClick={onBack}
-                            style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, display: 'inline-flex', alignItems: 'center', gap: '6px', fontFamily: D.fontBody, fontSize: '0.85rem', fontWeight: 500, padding: 0 }}
-                            onMouseEnter={e => e.currentTarget.style.color = D.white}
-                            onMouseLeave={e => e.currentTarget.style.color = D.muted}
-                        >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                            Back
-                        </button>
-                    )}
+                    
                     <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>Student Portfolios</h2>
                 </div>
 {/* Filters */}

@@ -234,6 +234,7 @@ function App() {
               } else {
                 setCurrentView('public-portfolio');
               }
+              
             }}
             lightMode={activeLightMode}
           />
@@ -258,6 +259,7 @@ function App() {
                 setSearchSelectedProject={setSearchSelectedProject}
                 setViewedInstructor={setViewedInstructor}
                 lightMode={activeLightMode}
+                
             />
         )}
 
