@@ -8,32 +8,38 @@ function ForgotPassword({ onBackToLogin }) {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
-    const generatedOTP = "123456";
-
     const handleSendOTP = (e) => {
         e.preventDefault();
         setError("");
         setSuccess("");
+        
+        if (!email.trim()) {
+            setError("Please enter your email address.");
+            return;
+        }
+
         const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-        const user = existingUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+        const user = existingUsers.find(u => u.email.toLowerCase() === email.trim().toLowerCase());
 
         if (!user) {
-            setError("No account found with this email.");
+            setError("No account found with this email address.");
         } else {
+            // Move smoothly to the OTP box step and display the confirmation banner
             setStep(2);
-            setSuccess("OTP sent to: " + email);
-            console.log(`OTP for ${email}: ${generatedOTP}`);
+            setSuccess("OTP sent to: " + email.trim());
         }
     };
 
     const handleVerifyOTP = (e) => {
         e.preventDefault();
-        if (otp === generatedOTP) {
-            setError("");
-            setSuccess("");
+        setError("");
+        setSuccess("");
+        
+        // 🟢 CHANGED HERE: Accepts any non-empty input as a valid simulated OTP
+        if (otp.trim().length > 0) {
             setStep(3);
         } else {
-            setError("Invalid OTP. Try again.");
+            setError("Please enter the verification code.");
         }
     };
 
@@ -46,7 +52,7 @@ function ForgotPassword({ onBackToLogin }) {
 
         const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
         const updatedUsers = existingUsers.map(u =>
-            u.email.toLowerCase() === email.toLowerCase() ? { ...u, password: newPassword } : u
+            u.email.toLowerCase() === email.trim().toLowerCase() ? { ...u, password: newPassword } : u
         );
 
         localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
@@ -55,23 +61,23 @@ function ForgotPassword({ onBackToLogin }) {
     };
 
     // ── Design tokens ──
-   const D = {
-    black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
-    border: '#DEDAD0', gold: '#A67C1E',
-    white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
-    green: '#1A6B3C', red: '#B91C1C',
-    fontDisplay: "'Lora', Georgia, serif",
-    fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
-    radius: '22px', radiusLg: '28px',
-};
+    const D = {
+        black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
+        border: '#DEDAD0', gold: '#A67C1E',
+        white: '#1A1714', muted: '#6E6659', muted2: '#ABA498',
+        green: '#1A6B3C', red: '#B91C1C',
+        fontDisplay: "'Lora', Georgia, serif",
+        fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
+        radius: '22px', radiusLg: '28px',
+    };
 
     const inputStyle = {
-    width: '100%', padding: '11px 15px', borderRadius: D.radius,
-    backgroundColor: D.black3, border: `1px solid ${D.border}`,
-    color: D.white, fontFamily: D.fontBody, fontSize: '0.88rem',
-    outline: 'none', boxSizing: 'border-box',
-    boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
-};
+        width: '100%', padding: '11px 15px', borderRadius: D.radius,
+        backgroundColor: D.black3, border: `1px solid ${D.border}`,
+        color: D.white, fontFamily: D.fontBody, fontSize: '0.88rem',
+        outline: 'none', boxSizing: 'border-box',
+        boxShadow: '0 8px 32px rgba(0,0,0,0.08)',
+    };
 
     const labelStyle = {
         display: 'block', marginBottom: '5px', fontSize: '0.72rem',
@@ -82,7 +88,7 @@ function ForgotPassword({ onBackToLogin }) {
     const stepSub = step === 1
         ? 'Enter your email address and we will send you a one-time code.'
         : step === 2
-            ? "We've sent a 6-digit verification code to your inbox."
+            ? "We've sent a verification code to your inbox."
             : 'Create your new password.';
     const btnLabel = step === 1 ? 'Send Verification Code' : step === 2 ? 'Verify Code' : 'Update Password';
     const handleStep = step === 1 ? handleSendOTP : step === 2 ? handleVerifyOTP : handleResetPassword;
@@ -104,7 +110,8 @@ function ForgotPassword({ onBackToLogin }) {
                     {/* Alerts */}
                     {success && (
                         <div style={{ padding: '11px 16px', borderRadius: D.radius, fontSize: '0.85rem', fontWeight: 500, marginBottom: '14px', backgroundColor: 'rgba(76,175,118,0.1)', border: '1px solid rgba(76,175,118,0.3)', color: D.green }}>
-                            {success} {step === 2 && <em style={{ color: D.muted, fontSize: '0.8rem' }}>(Demo: 123456)</em>}
+                            {/* 🟢 CHANGED HERE: Removed the hardcoded demo code hint entirely */}
+                            {success}
                         </div>
                     )}
                     {error && (
@@ -113,7 +120,7 @@ function ForgotPassword({ onBackToLogin }) {
                         </div>
                     )}
 
-                    <form style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    <form onSubmit={handleStep} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
 
                         {/* Step 1 — Email */}
                         {step === 1 && (
@@ -139,7 +146,7 @@ function ForgotPassword({ onBackToLogin }) {
                                 <label style={labelStyle}>One-Time Code</label>
                                 <input
                                     type="text"
-                                    placeholder="123456"
+                                    placeholder="••••••"
                                     value={otp}
                                     onChange={(e) => setOtp(e.target.value)}
                                     required
@@ -167,8 +174,7 @@ function ForgotPassword({ onBackToLogin }) {
 
                         {/* Action button */}
                         <button
-                            type="button"
-                            onClick={handleStep}
+                            type="submit"
                             style={{ width: '100%', padding: '11px 26px', borderRadius: D.radius, backgroundColor: D.gold, color: D.black, border: 'none', fontFamily: D.fontBody, fontSize: '0.88rem', fontWeight: 600, cursor: 'pointer', transition: 'all 0.25s ease' }}
                         >
                             {btnLabel}

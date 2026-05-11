@@ -109,20 +109,19 @@ function StudentProjects({ user, onBack, setCurrentView, setSelectedProject, lig
     };
 
     return (
-        <div style={{ padding: '100px 40px 40px 100px', maxWidth: '100%', margin: '0', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
-            <div style={{ width: '100%', maxWidth: '1100px' }}>
+        <div style={{ padding: '100px 20px 40px 20px', display: 'flex', justifyContent: 'center', boxSizing: 'border-box', maxWidth: '100%', margin: '0', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
+        <div style={{ width: '100%', maxWidth: '1100px' }}>
 
-                {/* Header */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '30px' }}>
-                     
-                    <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>My Projects</h2>
-                </div>
+            {/* Header */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '30px' }}>
+                <h2 style={{ margin: 0, fontFamily: D.fontDisplay, color: D.white, fontSize: '1.6rem', fontWeight: 700 }}>My Projects</h2>
+            </div>
 
-                {successMessage && <div style={{ backgroundColor: 'rgba(76,175,118,0.1)', color: D.green, padding: '12px', borderRadius: D.radius, marginBottom: '20px', textAlign: 'center' }}>{successMessage}</div>}
+            {successMessage && <div style={{ backgroundColor: 'rgba(76,175,118,0.1)', color: D.green, padding: '12px', borderRadius: D.radius, marginBottom: '20px', textAlign: 'center' }}>{successMessage}</div>}
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px' }}>
-                    <button onClick={() => { setForm(emptyForm); setEditingProject(null); setIsFormOpen(true); }} style={{ padding: '9px 20px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700 }}>+ Add New Project</button>
-                </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px' }}>
+                <button onClick={() => { setForm(emptyForm); setEditingProject(null); setIsFormOpen(true); }} style={{ padding: '9px 20px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700 }}>+ Add New Project</button>
+            </div>
 
                 {/* ── RESTORED ORIGINAL PROJECT CARDS ── */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

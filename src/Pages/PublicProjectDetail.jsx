@@ -4,16 +4,20 @@ import { toggleSaveProject, isProjectSaved, toggleSavePortfolio, isPortfolioSave
 // ✅ REAL VIDEO IMPORTS
 import aiResumeVid from '../assets/AI_Resume.mp4';
 import fintechVid from '../assets/Fintech.mp4';
+import CloudData from '../assets/CloudData.mp4';
+ 
+
+
 
 // ── VIDEO REGISTRY ──
 // ── VIDEO REGISTRY ──
 const DEMO_VIDEO_REGISTRY = {
   'rec-1': aiResumeVid, // AI Resume Analyzer
   'rec-2': fintechVid,  // Fintech Crypto Dashboard
-  'rec-3': 'https://www.w3schools.com/html/mov_bbb.mp4', // Data Pipeline (Fallback for now)
+  'rec-3': CloudData, // Data Pipeline (Fallback for now)
   'rec-4': 'https://www.w3schools.com/html/mov_bbb.mp4', // 3D RPG (Fallback for now)
   'rec-5': 'https://www.w3schools.com/html/mov_bbb.mp4', // Agile Manager (Fallback for now)
-  'default': 'https://www.w3schools.com/html/mov_bbb.mp4' 
+  'default':  CloudData
 };
 
 const getTheme = (light) => light ? {
@@ -326,6 +330,52 @@ useEffect(() => {
               </div>
             )}
           </div>
+          {/* ✨ Instructor Feedback Section ✨ */}
+{project.instructorFeedback && project.instructorFeedback.length > 0 && (
+    <div style={{ marginTop: '28px' }}>
+        <h3 style={{ 
+            fontFamily: D.fontDisplay, 
+            fontSize: '1.15rem', 
+            fontWeight: 700, 
+            color: D.white, 
+            marginBottom: '14px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+        }}>
+            <span></span> Instructor Feedback
+        </h3>
+        
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {project.instructorFeedback.map((feedback, index) => (
+                <div 
+                    key={index} 
+                    style={{ 
+                        backgroundColor: D.black2, 
+                        border: `1px solid rgba(201,168,76,0.3)`, // Subtle gold border
+                        borderRadius: D.radiusLg, 
+                        padding: '20px',
+                        position: 'relative'
+                    }}
+                >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <div style={{ fontWeight: 700, color: D.gold, fontSize: '0.95rem' }}>
+                            {feedback.instructorName || feedback.instructorEmail}
+                        </div>
+                        {feedback.updatedAt && (
+                            <div style={{ color: D.muted2, fontSize: '0.75rem' }}>
+                                {new Date(feedback.updatedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            </div>
+                        )}
+                    </div>
+                    <p style={{ color: D.muted, fontSize: '0.9rem', margin: 0, lineHeight: 1.6 }}>
+                        "{feedback.comment}"
+                    </p>
+                </div>
+            ))}
+        </div>
+    </div>
+)}
 
           {/* 3. DEMO VIDEO CARD - Placed exactly after Details */}
           <div style={{ ...card, padding: '20px' }}>

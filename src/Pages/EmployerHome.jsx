@@ -123,7 +123,7 @@ function EmployerHome({ user, setCurrentView, lightMode = false }) {
                                 {card.icon}
                                 <span style={{ fontSize: '0.68rem', fontWeight: 700, color: D.muted, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{card.label}</span>
                             </div>
-                            <div style={{ fontSize: '2.2rem', fontWeight: 800, color: D.muted, lineHeight: 1 }}>{card.value}</div>
+                            <div style={{ fontSize: '2.2rem', fontWeight: 800, color: D.white, lineHeight: 1 }}>{card.value}</div>
                         </div>
                     ))}
                 </div>

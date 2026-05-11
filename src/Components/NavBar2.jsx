@@ -50,9 +50,16 @@ function NavBar2({ user, setCurrentView, handleLogout, lightMode = false }) {
     ? `${userData.firstName} ${userData.lastName}` 
     : (userData?.companyName || userData?.name || userData?.email?.split('@')[0] || 'User');
 
-  // Aggressively check all possible profile picture keys
-  const profilePic = userData?.profilePicture || userData?.profilePic || userData?.avatar || userData?.image || null;
-
+  // 🟢 AGGRESSIVELY TARGET THE NESTED PROFILE PICTURE KEY
+ const profilePic = userData?.profileData?.profilePic || 
+                   userData?.profilePicture || 
+                   userData?.profilePic || 
+                   userData?.avatar || 
+                   userData?.image || 
+                   userData?.logo ||              // 👈 Added: Flat company logo
+                   userData?.companyLogo ||       // 👈 Added: Alternative logo key
+                   userData?.companyData?.logo || // 👈 Added: Nested company logo
+                   null;
   // --- BADGE COUNTS CALCULATIONS ---
   const [unreadNotifs, setUnreadNotifs] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
@@ -104,16 +111,31 @@ function NavBar2({ user, setCurrentView, handleLogout, lightMode = false }) {
       padding: '0 32px', boxSizing: 'border-box', zIndex: 990,
       fontFamily: D.fontBody
     }}>
-      {/* Left Column: Spacer */}
-      <div />
+      {/* 🟢 1. LEFT COLUMN: Add your brand title right here */}
+    <div style={{ display: 'flex', alignItems: 'center' }}>
+      <h1 
+        style={{ 
+          margin: 0, 
+          fontFamily: "'Lora', Georgia, serif", // Matches your Display font theme
+          fontSize: '1.1rem', 
+          fontWeight: 700, 
+          color: '#C9A84C', // Standard theme Gold
+          letterSpacing: '0.03em',
+          cursor: 'pointer' 
+        }}
+        onClick={() => setCurrentView('public-search')} // Optional: Clicking logo takes them home
+      >
+        GUC Portfolio
+      </h1>
+    </div>
 
-      {/* Center Column: Increased & Perfectly Centered Welcome Greeting */}
+      {/* Center Column: Perfectly Centered Welcome Greeting */}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', justifyContent: 'center' }}>
         <span style={{ fontSize: '1.1rem', color: D.muted, fontWeight: 500 }}>Welcome,</span>
         <span style={{ fontSize: '1.25rem', color: D.gold, fontWeight: 700, letterSpacing: '-0.01em' }}>{displayName}</span>
       </div>
 
-      {/* Right Column: Premium LinkedIn-style stacked actions perfectly aligned */}
+      {/* Right Column: Stacked actions perfectly aligned */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '22px', justifyContent: 'flex-end', height: '100%' }}>
         
         {/* Messages Action */}
@@ -174,7 +196,7 @@ function NavBar2({ user, setCurrentView, handleLogout, lightMode = false }) {
         {/* Profile Dropdown Container */}
         <div ref={dropdownRef} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
           
-          {/* Tightly aligned trigger centered exactly like the icon buttons */}
+          {/* Trigger centered exactly like the icon buttons */}
           <div 
             onClick={() => setDropdownOpen(!dropdownOpen)}
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', cursor: 'pointer', height: '44px' }}
@@ -229,9 +251,12 @@ function NavBar2({ user, setCurrentView, handleLogout, lightMode = false }) {
 
               {[
                 { label: 'My Profile', view: 'profile' },
-                { label: 'Saved Items', view: 'saved-items' },
-                { label: 'Settings', view: 'settings' }
-              ].map((item, i) => (
+                { label: 'Saved Items', view: 'saved-items' ,hideFor: 'Course Instructor' },
+                { label: 'Settings', view: 'settings'  }
+                 
+              ]
+              .filter(item => item.hideFor !== user?.role)
+              .map((item, i) => (
                 <div
                   key={i}
                   onClick={() => { setCurrentView(item.view); setDropdownOpen(false); }}

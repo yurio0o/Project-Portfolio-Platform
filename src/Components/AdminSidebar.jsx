@@ -31,8 +31,6 @@ function AdminSidebar({ setCurrentView, currentView, user, lightMode = false }) 
     return allUsers.reduce((s, u) => s + (u.projects || []).filter(p => p.appeal?.status === 'Pending').length, 0);
   })();
 
-  const toggle = (key) => setOpenGroups(prev => ({ ...prev, [key]: !prev[key] }));
-
   // ── sub-components ────────────────────────────────────────────
   const Badge = ({ n }) => n > 0 ? (
     <span style={{ backgroundColor: '#dc3545', color: '#fff', fontSize: '0.65em', padding: '1px 6px', borderRadius: '10px', fontWeight: 700, minWidth: '18px', textAlign: 'center', flexShrink: 0 }}>
@@ -80,18 +78,25 @@ function AdminSidebar({ setCurrentView, currentView, user, lightMode = false }) 
   };
 
   return (
-    <div style={{
-      width: '240px', backgroundColor: D.black2, borderRight: `1px solid ${D.border}`,
-      display: 'flex', flexDirection: 'column',
-      position: 'fixed', top: '64px', left: 0, height: 'calc(100vh - 64px)',
-      boxSizing: 'border-box', zIndex: 100, overflowY: 'auto',
-    }}>
-      {/* Logo strip */}
-      <div style={{ padding: '16px 20px', borderBottom: `1px solid ${D.border}`, flexShrink: 0 }}>
-        <div style={{ fontSize: '1.05em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>
-          GUC <span style={{ fontWeight: 400, color: D.muted }}>Portfolio</span>
-        </div>
-      </div>
+    <div 
+      className="admin-sidebar-no-scroll"
+      style={{
+        width: '240px', backgroundColor: D.black2, borderRight: `1px solid ${D.border}`,
+        display: 'flex', flexDirection: 'column',
+        position: 'fixed', top: '64px', left: 0, height: 'calc(100vh - 64px)',
+        boxSizing: 'border-box', zIndex: 100, overflowY: 'auto',
+      }}
+    >
+      {/* Injecting inline styles to hide the scrollbar cleanly across all browsers */}
+      <style>{`
+        .admin-sidebar-no-scroll::-webkit-scrollbar {
+          display: none;
+        }
+        .admin-sidebar-no-scroll {
+          -ms-overflow-style: none;  /* IE and Edge */
+          scrollbar-width: none;  /* Firefox */
+        }
+      `}</style>
 
       {/* ── Users ── */}
       <GroupHeader label="Users" />

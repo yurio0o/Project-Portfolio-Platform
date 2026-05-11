@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react'; // Added useMemo here
+import React, { useMemo } from 'react';
 
 // ── SYNCED DUMMY DATABASE ──
 const HARDCODED_USERS = [
@@ -60,34 +60,7 @@ const HARDCODED_USERS = [
       }
     ]
   },
-  {
-    email: 'ahmed.hassan@student.guc.edu.eg',
-    firstName: 'Ahmed',
-    lastName: 'Hassan',
-    role: 'Student',
-    profileData: {
-      major: 'Engineering',
-      faculty: 'IET',
-      skills: 'C++, Arduino, Python, Robotics',
-      status: 'Active',
-      profilePic: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop',
-    },
-    projects: [
-     {
-        id: 'dummy-3',
-        title: 'Smart City Traffic IoT',
-        visibility: 'public',
-        course: 'Embedded Systems',
-        programmingLanguages: 'C++, Arduino, Python',
-        description: 'An IoT system for dynamic traffic signal control.',
-        ratings: [{ stars: 5 }, { stars: 4 }, { stars: 5 }],
-        createdAt: '2026-03-20',
-        instructorFeedback: [
-          { instructorEmail: 'dr.karim@guc.edu.eg', instructorName: 'Dr. Karim Nabil', comment: 'Outstanding hardware-software integration. The traffic control algorithm handles edge cases well. The Python data logging component is particularly well-designed. Recommend exploring MQTT for more scalable sensor communication.', updatedAt: '2026-03-25T14:00:00Z' }
-        ]
-      }
-    ]
-  },
+   
   {
     email: 'laila.kamel@student.guc.edu.eg',
     firstName: 'Laila',
@@ -118,7 +91,7 @@ const HARDCODED_USERS = [
   }
 ];
 
-function PublicPortfolio({ ownerEmail, user, onBack, setCurrentView, setSelectedProject, lightMode = false }) {
+function PublicPortfolio({ ownerEmail, user, onBack, setCurrentView, setSelectedProject, setSearchSelectedProject, lightMode = false }) {
     const D = lightMode ? {
         black: '#F7F4ED', black2: '#FFFFFF', black3: '#EFF0E8',
         border: '#DEDAD0', gold: '#A67C1E',
@@ -232,6 +205,8 @@ function PublicPortfolio({ ownerEmail, user, onBack, setCurrentView, setSelected
                                                 avgRating: avg,
                                                 ratingCount: ratings.length
                                             });
+                                            // 1. Explicitly clear stale search data to fix the redirect bug
+                                            if (setSearchSelectedProject) setSearchSelectedProject(null);
                                             setCurrentView('public-project-detail');
                                         }
                                     }}

@@ -27,7 +27,16 @@ function InstructorSearch({ setCurrentView, setViewedInstructor, lightMode = fal
 
   useEffect(() => {
     const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
-    const instructorList = existingUsers.filter(u => u.role === 'Course Instructor');
+    
+    // BEFORE:
+    // const instructorList = existingUsers.filter(u => u.role === 'Course Instructor');
+
+    // 🟢 AFTER: Filter out the instructor role AND explicitly drop the dummy email account
+    const instructorList = existingUsers.filter(u => 
+      u.role === 'Course Instructor' && 
+      u.email.toLowerCase() !== 'dr.ahmed@guc.edu.eg' // ← Instantly removes him from the view
+    );
+    
     setInstructors(instructorList);
 
     const existingCourses = JSON.parse(localStorage.getItem('guc_courses')) || [];

@@ -34,20 +34,7 @@ const HARDCODED_USERS = [
     },
     projects: [{ id: 'rec-2', visibility: 'public' }] // Linked to Fintech project
   },
-  {
-    email: 'ahmed.hassan@student.guc.edu.eg',
-    firstName: 'Ahmed',
-    lastName: 'Hassan',
-    role: 'Student',
-    profileData: {
-      major: 'Engineering',
-      faculty: 'IET',
-      skills: 'C++, Arduino, Python, Robotics',
-      status: 'Active',
-      profilePic: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop',
-    },
-    projects: [{ id: 'dummy-3', visibility: 'public' }]
-  },
+  
   {
     email: 'laila.kamel@student.guc.edu.eg',
     firstName: 'Laila',

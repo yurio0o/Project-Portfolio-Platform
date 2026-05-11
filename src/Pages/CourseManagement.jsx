@@ -143,11 +143,11 @@ function CourseManagement({ user, onBack}) {
                                 <span style={{ color: D.white, fontWeight: 500 }}>{course.name}</span>
                                 <span style={{ color: D.gold, fontWeight: 700, backgroundColor: 'rgba(201,168,76,0.1)', padding: '3px 10px', borderRadius: '8px', fontSize: '0.9em', display: 'inline-block', border: '1px solid rgba(201,168,76,0.25)' ,width: '150px'}}>{course.code}</span>
                                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                                   <button onClick={() => openEdit(course)} style={{ padding: '8px 24px', minWidth: '90px', backgroundColor: 'transparent', color: D.gold, border: `1px solid ${D.gold}`, borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: D.fontBody }}>
+                                   <button onClick={() => openEdit(course)} style={{ padding: '8px 24px', minWidth: '90px', backgroundColor: 'transparent', color: D.gold, border: `1px solid ${D.gold}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: D.fontBody }}>
                                     Edit
                                     </button>
 
-                                    <button onClick={() => setDeleteConfirm(course)} style={{ padding: '8px 24px', minWidth: '90px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: "'Space Grotesk', sans-serif" }}>
+                                    <button onClick={() => setDeleteConfirm(course)} style={{ padding: '8px 24px', minWidth: '90px', backgroundColor: 'transparent', color: '#dc3545', border: '1px solid #dc3545', borderRadius: D.radius, cursor: 'pointer', fontWeight: 'bold', fontSize: '0.82em', fontFamily: "'Space Grotesk', sans-serif" }}>
                                         Delete
                                         </button>
                                 </div>
@@ -193,7 +193,7 @@ function CourseManagement({ user, onBack}) {
                         <div style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: 'rgba(217,79,79,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.red, margin: '0 auto 20px' }}>
                             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M3 6h18"></path>
-                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                             </svg>
                         </div>
                         <h3 style={{ marginTop: 0, marginBottom: '10px', color: D.white, fontFamily: D.fontBody }}>Delete Course?</h3>

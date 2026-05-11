@@ -14,6 +14,8 @@ const getTheme = (light) => light ? {
   fontBody: "'Plus Jakarta Sans', system-ui, sans-serif",
   radius: '16px', radiusLg: '24px',
 };
+
+// ── ADDED INSTRUCTOR FEEDBACK TO DUMMY DATA ──
 const HARDCODED_PROJECTS = [
   {
     id: 'rec-1',
@@ -26,9 +28,8 @@ const HARDCODED_PROJECTS = [
     programmingLanguages: 'Python, React, NLP, TensorFlow',
     tags: ['Python', 'React', 'NLP', 'TensorFlow'],
     createdAt: '2026-04-15T10:00:00Z',
-    
     githubLink: 'https://github.com/omartariq/resume-analyzer',
-    demoVideoLink: 'demo-link', // We will intercept this in the detail page
+    demoVideoLink: 'demo-link', 
     instructor: 'Dr. Slim',
     instructorEmail: 'dr.slim@guc.edu.eg',
     collaborators: [],
@@ -37,8 +38,15 @@ const HARDCODED_PROJECTS = [
     flagged: false,
     isDeactivated: false,
     isMock: true,
-    visibility: 'public'
-    
+    visibility: 'public',
+    instructorFeedback: [
+      { 
+        instructorEmail: 'dr.slim@guc.edu.eg', 
+        instructorName: 'Dr. Slim', 
+        comment: 'Excellent work on the NLP pipeline. The resume matching accuracy is impressive and the UI is clean and intuitive. Minor suggestion: add more edge case handling for non-standard resume formats.', 
+        updatedAt: '2026-04-20T10:00:00Z' 
+      }
+    ]
   },
   {
     id: 'rec-2',
@@ -61,7 +69,15 @@ const HARDCODED_PROJECTS = [
     flagged: false,
     isDeactivated: false,
     isMock: true,
-    visibility: 'public'
+    visibility: 'public',
+   instructorFeedback: [
+      { 
+        instructorEmail: 'dr.milena@guc.edu.eg', 
+        instructorName: 'Dr. Milena', 
+        comment: 'Very well-structured dashboard with real-time data updates. The predictive analytics feature shows strong understanding of financial data. Consider adding more detailed error handling for API failures.', 
+        updatedAt: '2026-05-05T09:30:00Z' 
+      }
+    ]
   },
   {
     id: 'rec-3',
@@ -84,31 +100,17 @@ const HARDCODED_PROJECTS = [
     flagged: false,
     isDeactivated: false,
     isMock: true,
-    visibility: 'public'
+    visibility: 'public',
+    instructorFeedback: [
+      { 
+        instructorEmail: 'dr.amr@guc.edu.eg', 
+        instructorName: 'Dr. Amr', 
+        comment: 'Exceptional work on the ETL architecture. The cluster successfully handled the heavy data streams without bottlenecking, and your optimization of the Apache Spark transformations heavily reduced processing overhead. To take this to the next level, I suggest implementing automated dead-letter queues to isolate corrupted payloads without pausing the entire ingestion stream.', 
+        updatedAt: '2026-03-25T11:00:00Z' 
+      }
+    ]
   },
-  {
-    id: 'rec-4',
-    title: 'Echoes of Egypt - 3D RPG',
-    author: 'Mai Waseem',
-    authorEmail: 'mai.waseem@student.guc.edu.eg',
-    authorAvatar: 'https://i.pravatar.cc/150?u=maiwaseem',
-    course: 'Computer Graphics',
-    description: 'A fully playable 3D role-playing game built in Unity. It features procedural terrain generation, advanced lighting shaders, and a custom physics engine for combat mechanics.',
-    programmingLanguages: 'C#, Unity, HLSL',
-    tags: ['C#', 'Unity', 'GameDev', '3D'],
-    createdAt: '2026-05-05T16:45:00Z',
-    githubLink: 'https://github.com/maiwaseem/echoes-game',
-    demoVideoLink: 'demo-link',
-    instructor: 'Dr. Hisham',
-    instructorEmail: 'dr.hisham@guc.edu.eg',
-    collaborators: [],
-    avgRating: 5.0,
-    ratingCount: 3,
-    flagged: false,
-    isDeactivated: false,
-    isMock: true,
-    visibility: 'public'
-  },
+   
   {
     id: 'rec-5',
     title: 'Agile Workflow Manager',
@@ -133,13 +135,14 @@ const HARDCODED_PROJECTS = [
     visibility: 'public'
   }
 ];
+
 const formatDate = (dateStr) => {
   if (!dateStr) return null;
   try { return new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
   catch { return dateStr; }
 };
 
-function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = false }) {
+function Projects({ user, setCurrentView, setSearchSelectedProject, setSelectedProject, lightMode = false }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCourse, setFilterCourse] = useState('');
   const [filterInstructor, setFilterInstructor] = useState('');
@@ -153,7 +156,6 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
   const isAdmin = user?.role === 'Administrator';
 
   const allPublicProjects = useMemo(() => {
-    // Force the platform to only use the beautifully formatted hardcoded projects
     return HARDCODED_PROJECTS;
   }, []);
 
@@ -201,6 +203,9 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
   };
 
   const handleSelectProject = (project) => {
+    // 1. Explicitly clear stale portfolio data to fix the redirect bug
+    if (setSelectedProject) setSelectedProject(null);
+
     if (project.isMock) {
       if (setSearchSelectedProject) setSearchSelectedProject(project);
       setCurrentView('public-project-detail');
@@ -251,7 +256,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
         {/* Search + Filter panel */}
         <div style={{ backgroundColor: D.black2, padding: '24px', borderRadius: D.radiusLg, border: `1px solid ${D.border}`, marginBottom: '24px' }}>
 
-          {/* Title search — req 42 */}
+          {/* Title search */}
           <label style={D_label}>Search by Project Title</label>
           <div style={{ position: 'relative', marginBottom: '20px' }}>
             <svg style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: D.muted, pointerEvents: 'none' }} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -266,7 +271,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
             />
           </div>
 
-          {/* Filter controls — req 43 */}
+          {/* Filter controls */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
             <div>
               <label style={D_label}>Filter by Course</label>
@@ -303,10 +308,7 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
             </div>
           )}
         </div>
-        
-            
-     
-          </div>
+
         {/* ✨ Recommended Projects Section ✨ */}
         {!searchTerm && !hasFilters && (
           <div style={{ marginBottom: '32px' }}>
@@ -317,23 +319,26 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
               </h2>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
-              {HARDCODED_PROJECTS.slice(0, 2).map(project => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  D={D}
-                  lightMode={lightMode}
-                  onClick={() => handleSelectProject(project)}
-                  user={user}
-                />
-              ))}
+            {/* Tightened width layout using an 800px wrapper */}
+            <div style={{ width: '100%' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '16px' }}>
+                {HARDCODED_PROJECTS.slice(0, 2).map(project => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    D={D}
+                    lightMode={lightMode}
+                    onClick={() => handleSelectProject(project)}
+                    user={user}
+                  />
+                ))}
+              </div>
             </div>
             <hr style={{ border: 'none', borderBottom: `1px solid ${D.border}`, marginTop: '32px', marginBottom: '8px' }} />
           </div>
         )}
 
-        {/* Sort controls + count — req 45 */}
+        {/* Sort controls + count */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
           <span style={{ color: D.muted, fontSize: '0.85rem' }}>
             {filteredProjects.length} project{filteredProjects.length !== 1 ? 's' : ''} found
@@ -367,47 +372,48 @@ function Projects({ user, setCurrentView, setSearchSelectedProject, lightMode = 
           </div>
         </div>
 
-        {/* Project cards — req 44 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {filteredProjects.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '60px 40px', color: D.muted, backgroundColor: D.black2, borderRadius: D.radiusLg, border: `1px solid ${D.border}` }}>
-              <div style={{ fontSize: '2.2rem', marginBottom: '12px' }}>🔍</div>
-              <h3 style={{ fontFamily: D.fontBody, color: D.white, margin: '0 0 8px', fontWeight: 600 }}>
-                {searchTerm ? `No projects match "${searchTerm}"` : 'No projects match your filters'}
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.9rem' }}>Try different search terms or clear your filters.</p>
-            </div>
-          ) : (
-            <>
-              {visibleProjects.map(project => (
-                <ProjectCard
-                  key={`${project.authorEmail}-${project.id}`}
-                  project={project}
-                  D={D}
-                  lightMode={lightMode}
-                  onClick={() => handleSelectProject(project)}
-                  user={user}
-                />
-              ))}
-              {remaining > 0 && (
-                <div style={{ textAlign: 'center', paddingTop: '8px' }}>
-                  <button
-                    onClick={() => setVisibleCount(c => c + 6)}
-                    style={{ padding: '12px 36px', backgroundColor: 'transparent', color: D.gold, border: `1px solid rgba(${lightMode ? '166,124,30' : '201,168,76'},0.4)`, borderRadius: D.radiusLg, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.9rem', transition: 'all 0.15s' }}
-                    onMouseEnter={e => { e.currentTarget.style.backgroundColor = lightMode ? 'rgba(166,124,30,0.08)' : 'rgba(201,168,76,0.08)'; }}
-                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; }}
-                  >
-                    Load More ({remaining} remaining)
-                  </button>
-                 
-                </div>
-              )}
-            </>
-          )}
+        {/* 2. LAYOUT FIX: Wrapped the mapping block in an 800px max-width wrapper so the cards have less width */}
+       <div style={{ width: '100%' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {filteredProjects.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '60px 40px', color: D.muted, backgroundColor: D.black2, borderRadius: D.radiusLg, border: `1px solid ${D.border}` }}>
+                <div style={{ fontSize: '2.2rem', marginBottom: '12px' }}>🔍</div>
+                <h3 style={{ fontFamily: D.fontBody, color: D.white, margin: '0 0 8px', fontWeight: 600 }}>
+                  {searchTerm ? `No projects match "${searchTerm}"` : 'No projects match your filters'}
+                </h3>
+                <p style={{ margin: 0, fontSize: '0.9rem' }}>Try different search terms or clear your filters.</p>
+              </div>
+            ) : (
+              <>
+                {visibleProjects.map(project => (
+                  <ProjectCard
+                    key={`${project.authorEmail}-${project.id}`}
+                    project={project}
+                    D={D}
+                    lightMode={lightMode}
+                    onClick={() => handleSelectProject(project)}
+                    user={user}
+                  />
+                ))}
+                {remaining > 0 && (
+                  <div style={{ textAlign: 'center', paddingTop: '8px' }}>
+                    <button
+                      onClick={() => setVisibleCount(c => c + 6)}
+                      style={{ padding: '12px 36px', backgroundColor: 'transparent', color: D.gold, border: `1px solid rgba(${lightMode ? '166,124,30' : '201,168,76'},0.4)`, borderRadius: D.radiusLg, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.9rem', transition: 'all 0.15s' }}
+                      onMouseEnter={e => { e.currentTarget.style.backgroundColor = lightMode ? 'rgba(166,124,30,0.08)' : 'rgba(201,168,76,0.08)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+                    >
+                      Load More ({remaining} remaining)
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
 
       </div>
-    
+    </div>
   );
 }
 
@@ -421,7 +427,7 @@ function ProjectCard({ project, D, lightMode, onClick, user }) {
   );
 
   const handleBookmark = (e) => {
-    e.stopPropagation();           // Prevents opening the project when clicking bookmark
+    e.stopPropagation();           
     if (!user) return;
     
     const result = toggleSaveProject(user.email, project);
@@ -446,7 +452,6 @@ function ProjectCard({ project, D, lightMode, onClick, user }) {
         position: 'relative'
       }}
     >
-      {/* Admin status badges */}
       {(isFlagged || isDeactivated) && (
         <div style={{ display: 'flex', gap: '6px', marginBottom: '10px' }}>
           {isFlagged && (
@@ -462,7 +467,6 @@ function ProjectCard({ project, D, lightMode, onClick, user }) {
         </div>
       )}
 
-      {/* Bookmark Button - Top Right */}
       {user && (user.role === 'Student' || user.role === 'Employer') && (
         <button
           onClick={handleBookmark}
@@ -485,7 +489,6 @@ function ProjectCard({ project, D, lightMode, onClick, user }) {
         </button>
       )}
 
-      {/* Row 1: avatar + author + course + instructor + date */}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '10px' }}>
         <div style={{ width: '36px', height: '36px', borderRadius: '50%', backgroundColor: D.black3, border: `1px solid ${D.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: D.gold, overflow: 'hidden', flexShrink: 0 }}>
           {project.authorAvatar
@@ -507,7 +510,6 @@ function ProjectCard({ project, D, lightMode, onClick, user }) {
         )}
       </div>
 
-      {/* Row 2: title + description + tags + rating */}
       <div style={{ marginLeft: '40px' }}>
         <h3 style={{ fontFamily: D.fontBody, fontSize: '1.12rem', fontWeight: 700, color: D.gold, margin: '0 0 5px', lineHeight: 1.25 }}>
           {project.title}

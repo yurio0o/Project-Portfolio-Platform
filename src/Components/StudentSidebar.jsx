@@ -35,8 +35,7 @@ function StudentSidebar({ setCurrentView, currentView, user, lightMode = false }
   return (
     <div style={{ width: '240px', backgroundColor: D.black2, borderRight: `1px solid ${D.border}`, padding: '24px 0', display: 'flex', flexDirection: 'column', position: 'fixed', top: '70px', left: 0, height: 'calc(100vh - 70px)', boxSizing: 'border-box', zIndex: 999 }}>
       <div style={{ padding: '0 20px 20px 20px', borderBottom: `1px solid ${D.border}`, marginBottom: '12px' }}>
-        <div style={{ fontSize: '1.1em', fontWeight: 700, color: D.white, fontFamily: D.fontBody }}>GUC <span style={{ fontWeight: 400, color: D.muted }}>Portfolio</span></div>
-      </div>
+         </div>
       <div style={{ flex: 1, overflowY: 'auto' }}>
         {navItems.map((item, i) => {
           const isActive = item.view === 'my-invitations' ? isInviteActive : currentView === item.view;

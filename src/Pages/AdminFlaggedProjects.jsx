@@ -181,7 +181,7 @@ function AdminFlaggedProjects({ user, onBack, lightMode = false }) {
                                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                                     <button
                                         onClick={() => handleReactivate(p.ownerEmail, p.id)}
-                                        style={{ padding: '8px 20px', backgroundColor: D.green, color: '#0C0C0C', border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }}
+                                        style={{ padding: '8px 20px', backgroundColor: D.green, color: '#ffeeee', border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '0.85rem' }}
                                         onMouseEnter={e => e.currentTarget.style.opacity = '0.85'}
                                         onMouseLeave={e => e.currentTarget.style.opacity = '1'}
                                     >

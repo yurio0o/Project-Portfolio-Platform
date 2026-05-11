@@ -233,14 +233,28 @@ function EmployerProfile({ user, onLogout, setCurrentView, lightMode = false }) 
   };
 
   // After crop modal applies
+ // AFTER CROP MODAL APPLIES:
   const handleCropApply = (dataUrl) => {
     const updated = { ...profile, [cropTarget]: dataUrl };
     setProfile(updated);
-    persist(updated);
+    
+    // 🟢 Update local storage flat AND nested so NavBar2 catches it instantly
+    const existingUsers = JSON.parse(localStorage.getItem('guc_users')) || [];
+    const updatedUsers = existingUsers.map(u => 
+      u.email === user.email 
+        ? { 
+            ...u, 
+            profilePic: dataUrl, // Flat sync for NavBar2
+            logo: dataUrl,       // Alternative flat sync for Employer logos
+            employerData: updated 
+          } 
+        : u
+    );
+    localStorage.setItem('guc_users', JSON.stringify(updatedUsers));
+    
     setCropTarget(null);
     setCropSrc(null);
   };
-
   const handleCropCancel = () => {
     setCropTarget(null);
     setCropSrc(null);

@@ -171,14 +171,14 @@ function EmployerApplications({ user, onBack, lightMode = false }) {
                         </div>
 
                         {/* Action buttons */}
-                        <div style={{ display: 'flex', gap: '10px', paddingTop: '10px', borderTop: `1px solid ${D.border}` }}>
-                            <button onClick={() => setIsRejectConfirmOpen(true)} style={{ flex: 1, padding: '12px', backgroundColor: 'transparent', color: D.red, border: `1px solid ${D.red}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
-                                Reject Application
-                            </button>
-                            <button onClick={handleApprove} style={{ flex: 1, padding: '12px', backgroundColor: D.green, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
-                                Approve Employer
-                            </button>
-                        </div>
+<div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '10px', borderTop: `1px solid ${D.border}` }}>
+    <button onClick={() => setIsRejectConfirmOpen(true)} style={{ padding: '8px 16px', fontSize: '0.85rem', backgroundColor: 'transparent', color: D.red, border: `1px solid ${D.red}`, borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
+        Reject Application
+    </button>
+    <button onClick={handleApprove} style={{ padding: '8px 16px', fontSize: '0.85rem', backgroundColor: D.green, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody }}>
+        Approve Employer
+    </button>
+</div>
                     </div>
                 )}
             </div>

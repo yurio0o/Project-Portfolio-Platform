@@ -66,7 +66,10 @@ function CreateAdmin({ user, onBack, lightMode = false }) {
     };
 
     return (
+        /* Kept the original full-width centered layout for the page */
         <div style={{ padding: '40px 20px', display: 'flex', justifyContent: 'center', fontFamily: D.fontBody, backgroundColor: D.black, minHeight: '100vh' }}>
+            
+    
             <div style={{ width: '100%', maxWidth: '1000px' }}>
 
                 {/* Header */}
@@ -125,9 +128,26 @@ function CreateAdmin({ user, onBack, lightMode = false }) {
                     {error && <p style={{ color: D.red, margin: '0', fontWeight: 700, fontSize: '0.85em' }}>{error}</p>}
                     {success && <p style={{ color: D.green, margin: '0', fontWeight: 700, fontSize: '0.85em' }}>{success}</p>}
 
-                    <button onClick={handleCreateAdmin} style={{ width: '100%', padding: '13px', backgroundColor: D.gold, color: D.black, border: 'none', borderRadius: D.radius, cursor: 'pointer', fontWeight: 700, fontFamily: D.fontBody, fontSize: '1em', marginTop: '8px' }}>
-                        Create Admin Account
-                    </button>
+                    {/* 🟢 CHANGED HERE: Wrapped the button in a flex container aligned to the right, and gave the button a compact fixed padding/width */}
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
+                        <button 
+                            onClick={handleCreateAdmin} 
+                            style={{ 
+                                padding: '12px 32px', // Compact padding instead of 100% width
+                                backgroundColor: D.gold, 
+                                color: D.black, 
+                                border: 'none', 
+                                borderRadius: D.radius, 
+                                cursor: 'pointer', 
+                                fontWeight: 700, 
+                                fontFamily: D.fontBody, 
+                                fontSize: '0.95em' 
+                            }}
+                        >
+                            Create Admin Account
+                        </button>
+                    </div>
+
                 </div>
             </div>
         </div>

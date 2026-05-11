@@ -81,7 +81,6 @@ function App() {
     localStorage.setItem('guc_global_theme', next ? 'light' : 'dark');
   };
 
-  // Automatically trigger the correct theme handler depending on role
   const handleToggleTheme = () => {
     if (user?.role === 'Employer') toggleEmployerTheme();
     else if (user?.role === 'Administrator') toggleAdminTheme();
@@ -139,7 +138,6 @@ function App() {
     }
   }, []);
 
-  // Shift main view area to prevent overlapping the permanently fixed sidebar for all 3 main roles
   const hasFixedSidebar = showSidebar && ['Student', 'Course Instructor', 'Employer', 'Administrator'].includes(user?.role);
 
   const mainStyle = {
@@ -151,7 +149,6 @@ function App() {
   return (
    <div style={{ backgroundColor: activeLightMode ? '#F7F4ED' : '#0C0C0C', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
       
-     {/* Universal Top Navbar for Student, Instructor, and Employer */}
       {showSidebar && ['Student', 'Course Instructor', 'Employer'].includes(user?.role) && (
         <NavBar2
           user={user}
@@ -161,7 +158,6 @@ function App() {
         />
       )}
 
-      {/* Top Navbar for Administrator */}
       {showSidebar && user?.role === 'Administrator' && (
         <AdminNavBar
           user={user}
@@ -171,7 +167,6 @@ function App() {
         />
       )}
 
-      {/* Role-specific sidebars */}
       {showSidebar && user.role === 'Student' && (
         <StudentSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} lightMode={globalLightMode} toggleTheme={toggleGlobalTheme} />
       )}
@@ -185,7 +180,6 @@ function App() {
         <AdminSidebar setCurrentView={setCurrentView} currentView={currentView} handleLogout={handleLogout} user={user} lightMode={adminLightMode} toggleTheme={toggleAdminTheme} />
       )}
 
-      {/* Pages shifted automatically when the fixed sidebar is present */}
       <main style={mainStyle}>
         {currentView === 'settings' && user && <Settings user={user} lightMode={activeLightMode} toggleTheme={handleToggleTheme} />}
         {currentView === 'home' && <Home setCurrentView={setCurrentView} />}
@@ -218,20 +212,29 @@ function App() {
           />
         )}
 
+        {/* 1. Projects passes a clearer for selectedProject to kill stale portfolio data */}
         {currentView === 'projects' && (
           <Projects
             setCurrentView={setCurrentView}
             user={user}
             lightMode={activeLightMode}
             setSearchSelectedProject={setSearchSelectedProject}
+            setSelectedProject={() => setSelectedProject(null)}
           />
         )}
 
+        {/* 2. Detail View accurately routes back depending on which state is currently holding the payload */}
         {currentView === 'public-project-detail' && (searchSelectedProject || selectedProject) && (
           <PublicProjectDetail
             project={searchSelectedProject || selectedProject}
             user={user}
-            onBack={() => setCurrentView('projects')}
+            onBack={() => {
+              if (searchSelectedProject) {
+                setCurrentView('projects');
+              } else {
+                setCurrentView('public-portfolio');
+              }
+            }}
             lightMode={activeLightMode}
           />
         )}
@@ -299,6 +302,7 @@ function App() {
           />
         )}
 
+        {/* 3. Portfolio passes a clearer for searchSelectedProject to kill stale search data */}
         {currentView === 'public-portfolio' && user && selectedPortfolio && (
           <PublicPortfolio
             ownerEmail={selectedPortfolio}
@@ -306,6 +310,7 @@ function App() {
             onBack={() => setCurrentView(previousView || 'portfolios')}
             setCurrentView={setCurrentView}
             setSelectedProject={setSelectedProject}
+            setSearchSelectedProject={() => setSearchSelectedProject(null)}
             lightMode={activeLightMode}
           />
         )}
