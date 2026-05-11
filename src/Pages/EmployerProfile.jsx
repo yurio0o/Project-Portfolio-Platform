@@ -581,6 +581,21 @@ function EmployerProfile({ user, onLogout, setCurrentView, lightMode = false }) 
           </div>
         </div>
       )}
+      {/* 🟢 ── IMAGE CROP MODAL (Add this block right here) ── */}
+      {cropSrc && cropTarget && (
+        <CropModal
+          src={cropSrc}
+          previewW={280}
+          previewH={280}
+          outputW={400}
+          outputH={400}
+          rounded={cropTarget === 'profilePic'}
+          onApply={handleCropApply}
+          onCancel={handleCropCancel}
+          D={D}
+          lightMode={lightMode}
+        />
+      )}
 
     </div>
   );
